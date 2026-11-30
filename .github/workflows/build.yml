@@ -842,9 +842,8 @@ jobs:
           echo "informe: $(wc -l < informe_apk.txt) lineas, $(wc -c < informe_apk.txt) bytes"
           # Lo esencial se publica como anotaciones del run (maximo 10 por paso), asi queda
           # legible desde la API aunque el log o el artefacto no sean descargables.
-          grep -E "ERROR|Traceback|rror:|libFTS15|^  (armeabi|arm64|x86|mips)|^  (AddComponent|LoadPlayers|LoadTeams|ms_pInstance|game new)|loadLibrary" informe_apk.txt \
-            | head -8 | sed 's/^[[:space:]]*/::notice title=informe::/'
-          tail -25 informe_apk.txt
+          grep "^RESUMEN|" informe_apk.txt | head -8 | sed 's/^RESUMEN|/::notice title=informe::/'
+          tail -30 informe_apk.txt
       - uses: actions/upload-artifact@v4
         with:
           name: FTS15_menuhook

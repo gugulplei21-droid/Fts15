@@ -54,6 +54,15 @@ EXPECTED_PROLOGUE = {
 
 FILTER = re.compile(r"CFE|CDataBase|Scroller|EXGSMemHeap|MScreen|TPointF", re.I)
 
+# Lineas compactas para publicar como anotaciones del run (grep '^RESUMEN|').
+SUMMARY = []
+
+
+def summary(fmt, *args):
+    line = fmt % args if args else fmt
+    SUMMARY.append(line)
+    print("RESUMEN|" + line)
+
 
 def hdr(title):
     print("\n== %s ==" % title)
@@ -189,6 +198,8 @@ def describe_elf(name, data):
     has_dynsym = any(s["name"] == ".dynsym" for s in secs)
     print("  %-34s %-8s %8.1f KiB  secciones=%d .dynsym=%s%s"
           % (name, arch, len(data) / 1024.0, len(secs), "si" if has_dynsym else "NO", extra))
+    summary("%s: %s%s%s", name, arch, extra, ""
+            if has_dynsym else " SIN .dynsym (los hooks no pueden resolver simbolos)")
     return e
 
 
@@ -202,6 +213,7 @@ def report_symbols(e, label):
         s = by_name.get(mangled)
         if not s or s["shndx"] == 0:
             print("  %-30s NO       -" % role)
+            summary("simbolo %s: NO EXPORTADO (revisar nombre manglado)", role)
             continue
         va = s["value"] & ~1
         thumb = bool(s["value"] & 1)
@@ -221,6 +233,8 @@ def report_symbols(e, label):
                 verdict = "MISMATCH esperado %08x %08x" % exp
         print("  %-30s si       %#010x %08x %08x %08x %08x  %s"
               % (role, s["value"], words[0], words[1], words[2], words[3], verdict))
+        if exp:
+            summary("%s @%#010x words=%08x %08x -> %s", role, s["value"], words[0], words[1], verdict)
     return by_name
 
 
@@ -240,6 +254,7 @@ def inspect_smali(root):
             hits.append(os.path.join(base, "MainActivity.smali"))
     if not hits:
         print("  no encontrado MainActivity.smali")
+        summary("MainActivity.smali: NO ENCONTRADO (revisar ruta del package)")
         return
     for path in hits:
         print("  archivo: %s" % os.path.relpath(path, root))
@@ -251,6 +266,7 @@ def inspect_smali(root):
               % (re.findall(r"\.locals (\d+)", text), re.findall(r"\.registers (\d+)", text)))
         libs = re.findall(r'const-string [vp]\d+, "([\w.\-]+)"\s*\n\s*invoke-static \{[^}]+\}, Ljava/lang/System;->loadLibrary', text)
         print("  loadLibrary: %s" % (libs or "ninguno"))
+        summary("MainActivity loadLibrary: %s", libs or "ninguno")
         m = re.search(r"\.method[^\n]* onCreate\(Landroid/os/Bundle;\)V\n.*?\n\.end method", text, re.S)
         if not m:
             print("  onCreate: NO (revisar otro entry point)")
@@ -285,6 +301,7 @@ def main():
             abis.setdefault(n.split("/")[1], []).append(n)
         if not abis:
             print("  ninguna libreria nativa en lib/")
+        summary("ABIs en el APK: %s", ", ".join(sorted(abis)) or "ninguna")
         for abi in sorted(abis):
             total = sum(z.getinfo(n).file_size for n in abis[abi])
             print("  %-14s %2d .so  %.1f MiB" % (abi, len(abis[abi]), total / 1048576.0))
@@ -322,6 +339,9 @@ def main():
     if decoded:
         inspect_smali(decoded)
 
+    hdr("RESUMEN")
+    for line in SUMMARY:
+        print("  " + line)
     print("\nFIN DEL REPORTE")
     return 0
 
