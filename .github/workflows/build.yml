@@ -10,6 +10,10 @@ on:
         description: (Opcional) ID del .obb en Google Drive para inventariarlo
         required: false
         default: ""
+      apk_id:
+        description: (Opcional) ID de un APK en Drive para compararlo con el de la Release
+        required: false
+        default: ""
 permissions:
   contents: write   # para publicar docs/informes/ en la rama
 jobs:
@@ -844,6 +848,75 @@ jobs:
           chmod +x build_apk.sh
           ./build_apk.sh com_firsttouchgames_fts15.apk
       # Informe de arquitectura: no bloquea el build, solo deja el dato en el log y como artefacto.
+      # Comparar un APK subido a mano con el de la Release: si el md5 coincide, es
+      # exactamente el mismo binario que ya se compila y verifica en este workflow.
+      - name: Comparar APK de Drive con el de la Release (opcional)
+        if: inputs.apk_id != ''
+        continue-on-error: true
+        env:
+          APK_ID: ${{ inputs.apk_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          {
+            echo "== APK de Drive =="
+            curl -sSL --retry 3 -o apk_drive.apk "https://drive.usercontent.google.com/download?id=${APK_ID}&export=download&confirm=t"
+            case "$(head -c 2 apk_drive.apk)" in
+              PK) ;;
+              *) echo "DIAGNOSTICO: Drive no entregó un zip"; echo "bytes: $(wc -c < apk_drive.apk)"; head -c 200 apk_drive.apk; exit 0 ;;
+            esac
+            echo "tamano: $(wc -c < apk_drive.apk) bytes"
+            echo "md5:    $(md5sum apk_drive.apk | cut -d' ' -f1)"
+            echo "sha256: $(sha256sum apk_drive.apk | cut -d' ' -f1)"
+            gh release download apk --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --output apk_release.apk --clobber
+            echo "== APK de la Release =="
+            echo "tamano: $(wc -c < apk_release.apk) bytes"
+            echo "md5:    $(md5sum apk_release.apk | cut -d' ' -f1)"
+            echo "sha256: $(sha256sum apk_release.apk | cut -d' ' -f1)"
+            if cmp -s apk_drive.apk apk_release.apk; then
+              echo "IDENTICOS: el APK de Drive es el mismo binario de la Release"
+              echo "RESUMEN|apk Drive = Release (byte a byte)"
+            else
+              echo "DISTINTOS: el APK de Drive no coincide con la Release"
+              echo "RESUMEN|apk Drive != Release (¡revisar!)"
+              echo "== diferencias de contenido =="
+              python3 - <<'EOF'
+import zipfile, hashlib
+def inv(p):
+    z = zipfile.ZipFile(p); d = {}
+    for i in z.infolist():
+        if i.is_dir(): continue
+        d[i.filename] = (i.file_size, hashlib.sha256(z.read(i.filename)).hexdigest()[:16])
+    return d
+a, b = inv("apk_drive.apk"), inv("apk_release.apk")
+for k in sorted(set(a) | set(b)):
+    if k not in a: print("  solo en Release:", k)
+    elif k not in b: print("  solo en Drive:  ", k)
+    elif a[k] != b[k]: print("  distinto:       ", k, a[k][0], "vs", b[k][0])
+EOF
+              python3 tools/inspect_apk.py apk_drive.apk > apk_drive_informe.txt 2>&1
+              head -80 apk_drive_informe.txt
+            fi
+          } > informe_comparacion_apk.txt 2>&1
+          grep "^RESUMEN|" informe_comparacion_apk.txt | head -6 | sed 's/^RESUMEN|/::notice title=apk::/'
+          tail -40 informe_comparacion_apk.txt
+
+      - name: Publicar comparacion de APK en la rama
+        if: inputs.apk_id != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          [ -f informe_comparacion_apk.txt ] || exit 0
+          mkdir -p docs/informes
+          cp informe_comparacion_apk.txt docs/informes/informe_comparacion_apk_ultimo.txt
+          cp informe_comparacion_apk.txt "docs/informes/informe_comparacion_apk_${GITHUB_SHA:0:7}.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/informes && git commit -m "comparacion APK Drive/Release ${GITHUB_SHA:0:7} (automatico)" || echo "::warning title=apk::nada que commitear"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning title=apk::no se pudo publicar"
+
       # El .obb suele pesar mas de 100 MiB: no se descarga entero, se lee por rangos
       # (tabla central del zip al final + primeras entradas) y se inventaria.
       - name: Inventariar obb de Drive (opcional)
