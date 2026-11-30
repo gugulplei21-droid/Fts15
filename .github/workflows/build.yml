@@ -1,5 +1,11 @@
 name: Construir FTS15 con hook
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      xapk_id:
+        description: (Opcional) ID de un .xapk en Google Drive para analizarlo
+        required: false
+        default: ""
 permissions:
   contents: write   # para publicar docs/informes/ en la rama
 jobs:
@@ -834,6 +840,43 @@ jobs:
           chmod +x build_apk.sh
           ./build_apk.sh com_firsttouchgames_fts15.apk
       # Informe de arquitectura: no bloquea el build, solo deja el dato en el log y como artefacto.
+      # Opcional: baja un .xapk de Google Drive y lo analiza. Los runners tienen red
+      # completa; el sandbox del agente no puede pasar de 100 MiB por archivo.
+      - name: Analizar xapk de Drive (opcional)
+        if: inputs.xapk_id != ''
+        continue-on-error: true
+        env:
+          FILE_ID: ${{ inputs.xapk_id }}
+        run: |
+          set +e
+          URL="https://drive.usercontent.google.com/download?id=${FILE_ID}&export=download&confirm=t"
+          curl -sSL --retry 3 --retry-delay 3 -o entrada.xapk "$URL"
+          ls -l entrada.xapk
+          case "$(head -c 2 entrada.xapk)" in
+            PK) echo "zip detectado: OK" ;;
+            *) echo "::warning title=xapk::Drive devolvio algo que no es un zip"; head -c 300 entrada.xapk; exit 0 ;;
+          esac
+          python3 tools/inspect_xapk.py entrada.xapk > informe_xapk.txt 2>&1
+          echo "informe xapk: $(wc -l < informe_xapk.txt) lineas"
+          grep "^RESUMEN|" informe_xapk.txt | head -6 | sed 's/^RESUMEN|/::notice title=xapk::/'
+          head -60 informe_xapk.txt
+
+      - name: Publicar informe xapk en la rama
+        if: inputs.xapk_id != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          [ -f informe_xapk.txt ] || exit 0
+          mkdir -p docs/informes
+          cp informe_xapk.txt docs/informes/informe_xapk_ultimo.txt
+          cp informe_xapk.txt "docs/informes/informe_xapk_${GITHUB_SHA:0:7}.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/informes && git commit -m "informe XAPK ${GITHUB_SHA:0:7} (automatico)" || echo "::warning title=xapk::nada que commitear"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning title=xapk::no se pudo publicar"
+
       - name: Informe del APK (ABI, ELF y simbolos del hook)
         continue-on-error: true
         run: |
