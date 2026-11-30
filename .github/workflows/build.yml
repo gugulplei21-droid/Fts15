@@ -851,6 +851,16 @@ jobs:
           set +e
           URL="https://drive.usercontent.google.com/download?id=${FILE_ID}&export=download&confirm=t"
           curl -sSL --retry 3 --retry-delay 3 -o entrada.xapk "$URL"
+          if [ "$(head -c 2 entrada.xapk)" != "PK" ]; then
+            echo "variante 1 fallo; probando drive.google.com/uc"
+            curl -sSL --retry 2 -o entrada2.xapk "https://drive.google.com/uc?export=download&id=${FILE_ID}&confirm=t" || true
+            [ "$(head -c 2 entrada2.xapk)" = "PK" ] && mv entrada2.xapk entrada.xapk
+          fi
+          if [ "$(head -c 2 entrada.xapk)" != "PK" ]; then
+            echo "variante 2 fallo; probando docs.google.com/uc"
+            curl -sSL --retry 2 -o entrada3.xapk "https://docs.google.com/uc?export=download&id=${FILE_ID}" || true
+            [ "$(head -c 2 entrada3.xapk)" = "PK" ] && mv entrada3.xapk entrada.xapk
+          fi
           ls -l entrada.xapk
           case "$(head -c 2 entrada.xapk)" in
             PK) echo "zip detectado: OK" ;;
