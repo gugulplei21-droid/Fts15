@@ -6,6 +6,7 @@
 .terabox_oauth.json
 .terabox_device.json
 terabox_qr.png
+rclone.conf
 
 # Python
 __pycache__/

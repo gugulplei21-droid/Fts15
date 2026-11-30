@@ -1,0 +1,98 @@
+name: Almacenamiento · rclone
+
+# Vía genérica multi-almacenamiento (OneDrive · MEGA) vía rclone.
+# Requiere el secreto RCLONE_REMOTE con el bloque de config generado en tu
+# computadora (ver docs/rclone.md). Sin secreto, falla explicando cómo crearlo.
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: 'Carpeta a crear en la raíz del remoto'
+        required: false
+        default: 'Fts Mods Ricos'
+      remote:
+        description: 'Sección [nombre] del config a usar (vacío = la primera)'
+        required: false
+        default: ''
+
+jobs:
+  rclone:
+    name: Crear carpeta (rclone)
+    runs-on: ubuntu-latest
+    env:
+      REMOTE_CFG: ${{ secrets.RCLONE_REMOTE }}
+      FOLDER: ${{ inputs.folder }}
+      WANT_REMOTE: ${{ inputs.remote }}
+    steps:
+      - name: Detectar configuración
+        id: gate
+        run: |
+          set -euo pipefail
+          FOLDER="${FOLDER:-Fts Mods Ricos}"
+          if [ -z "$REMOTE_CFG" ]; then
+            {
+              echo "## ⚠️ Falta el secreto \`RCLONE_REMOTE\`"
+              echo ""
+              echo "### OneDrive (5 GB, sin registro previo)"
+              echo '```'
+              echo "1. Instala rclone: https://rclone.org/downloads/"
+              echo "2. rclone config → n → nombre (p. ej. od) → tipo: onedrive →"
+              echo "   client_id y client_secret VACÍOS → y (navegador) →"
+              echo "   inicia sesión con tu cuenta Microsoft → elige tu OneDrive → y"
+              echo '```'
+              echo "### MEGA (20 GB)"
+              echo '```'
+              echo "1. Entra primero a mega.nz en tu navegador (genera tus llaves)"
+              echo "2. rclone config → n → nombre (p. ej. mg) → tipo: mega →"
+              echo "   email → contraseña (mejor sin caracteres especiales)"
+              echo '```'
+              echo "Copia el bloque \`[nombre] ...\` de \`rclone.conf\` y pégalo como"
+              echo "secreto **\`RCLONE_REMOTE\`** en Settings → Secrets and variables"
+              echo "→ Actions. Guía completa: \`docs/rclone.md\` del repo."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          CFG="$RUNNER_TEMP/rclone.conf"
+          printf '%s\n' "$REMOTE_CFG" > "$CFG"
+          if [ -n "$WANT_REMOTE" ]; then
+            if ! grep -q "^\[$WANT_REMOTE\]" "$CFG"; then
+              echo "No existe la sección \`[$WANT_REMOTE]\` en el secreto." >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            REMOTE="$WANT_REMOTE"
+          else
+            REMOTE=$(grep -oP '^\[\K[^\]]+' "$CFG" | head -1 || true)
+          fi
+          if [ -z "$REMOTE" ]; then
+            echo "El secreto no contiene ninguna sección \`[nombre]\`." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          TYPES=$(grep -E '^[[:space:]]*type[[:space:]]*=' "$CFG" | sed 's/^[^=]*=[[:space:]]*//' | sort -u | tr -d '[:space:]' | tr '\n' ',' | sed 's/,$//' || true)
+          echo "remote=$REMOTE" >> "$GITHUB_OUTPUT"
+          echo "type=$TYPES" >> "$GITHUB_OUTPUT"
+          echo "folder=$FOLDER" >> "$GITHUB_OUTPUT"
+          echo "Config ✓ — remoto \`$REMOTE\` (type: ${TYPES:-?}) · carpeta \`$FOLDER\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Instalar rclone
+        run: curl -s https://rclone.org/install.sh | sudo bash
+
+      - name: Crear carpeta
+        run: rclone --config "$RUNNER_TEMP/rclone.conf" mkdir "${{ steps.gate.outputs.remote }}:${{ steps.gate.outputs.folder }}"
+
+      - name: Listar raíz (confirmación)
+        run: |
+          set -euo pipefail
+          sleep 3
+          OUT=$(rclone --config "$RUNNER_TEMP/rclone.conf" lsd "${{ steps.gate.outputs.remote }}:")
+          echo "$OUT"
+          {
+            echo ""
+            echo "### ✅ Carpeta \`${{ steps.gate.outputs.folder }}\` creada en \`${{ steps.gate.outputs.remote }}:\`"
+            echo ""
+            echo "Raíz:"
+            echo '```'
+            echo "$OUT"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
