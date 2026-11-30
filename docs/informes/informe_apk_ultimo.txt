@@ -1,3 +1,10 @@
+== huella del APK de la Release ==
+tamano: 51075133 bytes
+md5:    b180b2fe6971769047375e6bdc5d4618
+sha256: f9a85bdeee70417b589a13faaca97b753fa20c6b35296a9425d2dddbe06f2779
+RESUMEN|release md5 b180b2fe6971769047375e6bdc5d4618
+RESUMEN|release sha256 f9a85bdeee70417b589a13faaca97b753fa20c6b35296a9425d2dddbe06f2779
+
 
 == APK ==
   archivo: com_firsttouchgames_fts15.apk
