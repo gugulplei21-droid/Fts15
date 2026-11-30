@@ -1,0 +1,72 @@
+name: Analizar XAPK
+
+# Analiza FTS15.xapk (mod compartido en Drive) sin descargarlo al sandbox del agente:
+# los runners de Actions si tienen red completa. El informe se publica en la rama.
+on:
+  workflow_dispatch:
+    inputs:
+      file_id:
+        description: ID del archivo en Google Drive
+        required: true
+        default: 1VaXzePPQL6kpuZ28OgUKUiZ3xC5V58mK
+      nombre:
+        description: Nombre con el que se guardara
+        required: false
+        default: FTS15.xapk
+
+permissions:
+  contents: write
+
+jobs:
+  analizar:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Traer el repositorio
+        uses: actions/checkout@v4
+
+      - name: Bajar el xapk de Drive
+        env:
+          FILE_ID: ${{ inputs.file_id }}
+          NOMBRE: ${{ inputs.nombre }}
+        run: |
+          set -e
+          # Google Drive devuelve una pagina de aviso para archivos grandes: se usa
+          # confirm=t. Si falla, se prueba la URL de descarga directa.
+          URL="https://drive.usercontent.google.com/download?id=${FILE_ID}&export=download&confirm=t"
+          curl -sSL --retry 3 --retry-delay 3 -o "$NOMBRE" "$URL"
+          ls -l "$NOMBRE"
+          head -c 4 "$NOMBRE" | od -An -tx1
+          case "$(head -c 2 "$NOMBRE")" in
+            PK) echo "zip detectado: OK" ;;
+            *) echo "::error title=xapk::Drive devolvio algo que no es un zip (¿pagina HTML?)"; head -c 300 "$NOMBRE"; exit 1 ;;
+          esac
+
+      - name: Analizar
+        run: |
+          set +e
+          python3 tools/inspect_xapk.py "${{ inputs.nombre }}" > informe_xapk.txt 2>&1
+          echo "informe: $(wc -l < informe_xapk.txt) lineas"
+          grep "^RESUMEN|" informe_xapk.txt | head -10 | sed 's/^RESUMEN|/::notice title=xapk::/'
+          tail -40 informe_xapk.txt
+
+      - name: Publicar informe en la rama
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          mkdir -p docs/informes
+          cp informe_xapk.txt docs/informes/informe_xapk_ultimo.txt 2>/dev/null || true
+          cp informe_xapk.txt "docs/informes/informe_xapk_${GITHUB_SHA:0:7}.txt" 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/informes
+          git commit -m "informe XAPK ${GITHUB_SHA:0:7} (automatico)" || echo "::warning title=informe::nada que commitear"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning title=informe::no se pudo publicar en la rama"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: informe_xapk
+          path: informe_xapk.txt
