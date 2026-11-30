@@ -874,6 +874,13 @@ jobs:
                 echo "--- primeros 400 bytes ---"
                 head -c 400 entrada.xapk
               } > informe_xapk.txt
+              # ayuda extra: que dice Drive de ese ID sin sesion (una linea, no el HTML)
+              {
+                echo "--- sonda sin sesion ---"
+                curl -sS -o /dev/null -w "usercontent: %{http_code}\n" "https://drive.usercontent.google.com/download?id=${FILE_ID}&export=download&confirm=t" || true
+                curl -sS -o /dev/null -w "docs/uc:     %{http_code}\n" "https://docs.google.com/uc?export=download&id=${FILE_ID}" || true
+                curl -sSL -o /dev/null -w "view:        %{http_code}\n" "https://drive.google.com/file/d/${FILE_ID}/view" || true
+              } >> informe_xapk.txt
               exit 0 ;;
           esac
           python3 tools/inspect_xapk.py entrada.xapk > informe_xapk.txt 2>&1
