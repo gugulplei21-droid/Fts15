@@ -1,0 +1,9 @@
+# Secretos de TeraBox — nunca commitear
+.terabox_ndus
+*.ndus
+.env
+.env.*
+
+# Python
+__pycache__/
+*.pyc

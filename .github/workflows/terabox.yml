@@ -1,0 +1,77 @@
+name: TeraBox · prueba de conexión
+
+on:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: "Carpeta a crear en la raíz de TeraBox"
+        required: false
+        default: "Fts Mods Ricos"
+  push:
+    branches:
+      - arena/b9198f39-fts15
+    paths:
+      - "terabox/**"
+      - ".github/workflows/terabox.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  conexion:
+    name: Conectar y crear carpeta
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: El runner alcanza terabox.com
+        run: |
+          code=$(curl -sS -A "Mozilla/5.0" -o /dev/null -w "%{http_code}" \
+                --max-time 20 https://www.terabox.com/ || true)
+          echo "terabox.com responde HTTP ${code:-000}"
+          if [ -z "$code" ] || [ "$code" = "000" ]; then
+            echo "::error::El runner de GitHub no puede alcanzar terabox.com"
+            exit 1
+          fi
+
+      - name: Comprobar secreto TERABOX_NDUS
+        id: sec
+        env:
+          TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
+        run: |
+          if [ -z "$TERABOX_NDUS" ]; then
+            echo "::error::Falta el secreto TERABOX_NDUS. Pega tu cookie ndus en Settings -> Secrets and variables -> Actions."
+            {
+              echo "## ⚠️ Falta el secreto \`TERABOX_NDUS\`"
+              echo ""
+              echo "1. Inicia sesión en https://www.terabox.com/login"
+              echo "2. F12 → Application → Cookies → \`https://www.terabox.com\` → copia el valor de \`ndus\`"
+              echo "3. Abre https://github.com/${{ github.repository }}/settings/secrets/actions"
+              echo "   → **New repository secret** → Name: \`TERABOX_NDUS\`, Secret: <valor de ndus>"
+              echo ""
+              echo "Luego vuelve a lanzar este trabajo (o haz push a \`terabox/\`)."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+          echo "Secreto presente."
+
+      - name: Validar cookie (check)
+        if: steps.sec.outputs.ok == 'true'
+        env:
+          TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
+        run: python3 terabox/terabox_tool.py check
+
+      - name: Crear carpeta
+        if: steps.sec.outputs.ok == 'true'
+        env:
+          TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
+          FOLDER: ${{ github.event.inputs.folder || 'Fts Mods Ricos' }}
+        run: python3 terabox/terabox_tool.py mkdir "/$FOLDER"
+
+      - name: Listar raíz (confirmación)
+        if: steps.sec.outputs.ok == 'true'
+        env:
+          TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
+        run: python3 terabox/terabox_tool.py ls /
