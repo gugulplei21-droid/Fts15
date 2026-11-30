@@ -278,6 +278,35 @@ def inspect_smali(root):
               % ("si" if (sup and re.search(r"\.locals \d+", body)) else "NO (revisar)"))
 
 
+def sha256_bytes(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def cross_check(candidates):
+    """Compara los bytes de los 3 simbolos hookeables entre las copias de libFTS15.so."""
+    arm = next((c for c in candidates if c[1] is not None and c[1].machine == 40), None)
+    others = [c for c in candidates if arm and c[1] is not None and c is not arm]
+    if not arm or not others:
+        return
+    hdr("Comparacion entre copias de libFTS15.so")
+    arm_names = {n for n, _ in (arm,)}
+    for name, e in others:
+        arm_syms = {s["name"]: s for s in arm[1].dynsyms()}
+        other_syms = {s["name"]: s for s in e.dynsyms()}
+        same = total = 0
+        for _role, mangled in HOOK_SYMBOLS:
+            a, b = arm_syms.get(mangled), other_syms.get(mangled)
+            if not a or not b or a["shndx"] == 0 or b["shndx"] == 0:
+                continue
+            total += 1
+            if arm[1].read_va(a["value"], 16) == e.read_va(b["value"], 16):
+                same += 1
+        print("  %s vs %s (%s): %d/%d simbolos con bytes identicos a la version ARM"
+              % (arm_names.pop(), name, MACHINES.get(e.machine, e.machine), same, total))
+        summary("%s (%s): %d/%d simbolos identicos a la copia ARM en la misma direccion",
+                name, MACHINES.get(e.machine, e.machine), same, total)
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
@@ -317,6 +346,10 @@ def main():
                 candidates.append((n, e))
         candidates.sort(key=lambda c: (0 if "armeabi-v7a" in c[0] else 1, c[0]))
 
+        for name, e in candidates:
+            if e is not None:
+                summary("sha256 %s = %s (%d bytes)", name, sha256_bytes(e.data), len(e.data))
+
         if not candidates:
             hdr("libFTS15.so")
             print("  no encontrada en el APK")
@@ -338,6 +371,11 @@ def main():
 
     if decoded:
         inspect_smali(decoded)
+
+    try:
+        cross_check(candidates)
+    except Exception as exc:                       # noqa: BLE001
+        print("  comparacion imposible: %s" % exc)
 
     hdr("RESUMEN")
     for line in SUMMARY:
