@@ -831,7 +831,19 @@ jobs:
           export ANDROID_BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           chmod +x build_apk.sh
           ./build_apk.sh com_firsttouchgames_fts15.apk
+      # Informe de arquitectura: no bloquea el build, solo deja el dato en el log y como artefacto.
+      - name: Informe del APK (ABI, ELF y simbolos del hook)
+        continue-on-error: true
+        run: |
+          python3 tools/inspect_apk.py com_firsttouchgames_fts15.apk work > informe_apk.txt 2>&1 || true
+          cat informe_apk.txt
       - uses: actions/upload-artifact@v4
         with:
           name: FTS15_menuhook
           path: FTS15_menuhook.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: informe_apk
+          path: informe_apk.txt

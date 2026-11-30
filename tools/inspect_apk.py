@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""Inspecciona el APK de FTS15 con Python puro (sin readelf ni apktool).
+
+Uso:
+    python3 tools/inspect_apk.py <apk> [<carpeta_decodificada_de_apktool>]
+
+Reporta:
+  1. Huella del APK (sha256, tamano, numero de entradas).
+  2. ABI por carpeta lib/ y tamano de cada .so.
+  3. Arquitectura / ABI de punto flotante de cada .so (ELF).
+  4. Simbolos que usan los hooks (menuhook / equiposk23) y sus primeros
+     words en .text: eso confirma o desmiente los prologos esperados.
+  5. Lista de simbolos exportados de interes (CFE*, CDataBase, Scroller, memoria).
+  6. Estado de MainActivity.smali (package, onCreate, loadLibrary).
+"""
+
+import hashlib
+import os
+import re
+import struct
+import sys
+import zipfile
+
+MACHINES = {3: "x86", 8: "MIPS", 40: "ARM", 62: "x86-64", 183: "AARCH64", 243: "RISC-V"}
+EF_ARM_EABI_VER5 = 0x05000000
+EF_ARM_FLOAT_SOFT = 0x200
+EF_ARM_FLOAT_HARD = 0x400
+PT_LOAD = 1
+
+# Simbolos exactos que resuelven los hooks del repo (menuhook.cpp / equiposk23.cpp)
+HOOK_SYMBOLS = [
+    ("AddComponent", "_ZN8CFEPanel12AddComponentEP12CFEComponentff7EOffsetbb"),
+    ("SetPosition", "_ZN12CFEComponent11SetPositionEff7EOffsetP8CFEPanel"),
+    ("SetW", "_ZN12CFEComponent4SetWEf"),
+    ("SetH", "_ZN12CFEComponent4SetHEf"),
+    ("SetScroller", "_ZN12CFEComponent11SetScrollerEP11CFEScrollerP9CFEScreen"),
+    ("Scroller_Init", "_ZN9CFEScreen13Scroller_InitEj"),
+    ("Scroller_SetScrollableArea", "_ZN9CFEScreen26Scroller_SetScrollableAreaEjffff"),
+    ("Scroller_SetTouchableArea?", "_ZN9CFEScreen25Scroller_SetTouchableAreaEjffff"),
+    ("Scroller_SetStyle?", "_ZN9CFEScreen15Scroller_SetStyleEjj5TPointFf"),
+    ("SetCharacteristics?", "_ZN12CFEComponent18SetCharacteristicsEbbbb"),
+    ("LoadPlayers", "_ZN9CDataBase11LoadPlayersEv"),
+    ("LoadTeams", "_ZN9CDataBase9LoadTeamsEv"),
+    ("ms_pInstance", "_ZN9CDataBase12ms_pInstanceE"),
+    ("game new[]", "_Znaj13EXGSMemHeapIDi"),
+]
+
+# Prologos esperados por los hooks actuales (primer par de instrucciones ARM).
+EXPECTED_PROLOGUE = {
+    "_ZN8CFEPanel12AddComponentEP12CFEComponentff7EOffsetbb": (0xE92D48F0, 0xE24DD018),
+    "_ZN9CDataBase11LoadPlayersEv": (0xE92D4BF0, 0xE24DDF86),
+    "_ZN9CDataBase9LoadTeamsEv": (0xE92D4FF0, 0xE24DDF89),
+}
+
+FILTER = re.compile(r"CFE|CDataBase|Scroller|EXGSMemHeap|MScreen|TPointF", re.I)
+
+
+def hdr(title):
+    print("\n== %s ==" % title)
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+class Elf:
+    """Lector minimo de ELF 32/64 bits: cabecera, segmentos, secciones y .dynsym."""
+
+    def __init__(self, data):
+        if data[:4] != b"\x7fELF":
+            raise ValueError("no es un ELF")
+        self.data = data
+        self.is64 = data[4] == 2
+        if data[5] != 1:
+            raise ValueError("ELF big-endian no soportado")
+        if self.is64:
+            self.machine = struct.unpack_from("<H", data, 18)[0]
+            self.e_type = struct.unpack_from("<H", data, 16)[0]
+            self.flags = struct.unpack_from("<I", data, 48)[0]
+            self.shoff = struct.unpack_from("<Q", data, 40)[0]
+            self.phentsize = struct.unpack_from("<H", data, 54)[0]
+            self.phnum = struct.unpack_from("<H", data, 56)[0]
+            self.shentsize = struct.unpack_from("<H", data, 58)[0]
+            self.shnum = struct.unpack_from("<H", data, 60)[0]
+            self.shstrndx = struct.unpack_from("<H", data, 62)[0]
+        else:
+            self.machine = struct.unpack_from("<H", data, 18)[0]
+            self.e_type = struct.unpack_from("<H", data, 16)[0]
+            self.flags = struct.unpack_from("<I", data, 36)[0]
+            self.shoff = struct.unpack_from("<I", data, 32)[0]
+            self.phentsize = struct.unpack_from("<H", data, 42)[0]
+            self.phnum = struct.unpack_from("<H", data, 44)[0]
+            self.shentsize = struct.unpack_from("<H", data, 46)[0]
+            self.shnum = struct.unpack_from("<H", data, 48)[0]
+            self.shstrndx = struct.unpack_from("<H", data, 50)[0]
+        self._segments = self._read_segments()
+
+    def _read_segments(self):
+        out = []
+        for i in range(self.phnum):
+            base = (struct.unpack_from("<Q", self.data, 32)[0]
+                    if self.is64 else struct.unpack_from("<I", self.data, 28)[0])
+            p = base + i * self.phentsize
+            if self.is64:
+                p_type, p_flags, p_offset, p_vaddr, _, p_filesz = struct.unpack_from("<IIQQQQ", self.data, p)
+            else:
+                p_type, p_offset, p_vaddr, _, p_filesz, _, p_flags, _ = struct.unpack_from("<IIIIIIII", self.data, p)
+            if p_type == PT_LOAD:
+                out.append((p_vaddr, p_offset, p_filesz, p_flags))
+        return out
+
+    def sections(self):
+        result = []
+        if not self.shnum or not self.shoff:
+            return result
+        raw = []
+        for i in range(self.shnum):
+            p = self.shoff + i * self.shentsize
+            if self.is64:
+                name, stype, flags, addr, off, size, link, info, _, entsize = struct.unpack_from("<IIQQQQIIQQ", self.data, p)
+            else:
+                name, stype, flags, addr, off, size, link, info, _, entsize = struct.unpack_from("<IIIIIIIIII", self.data, p)
+            raw.append((name, stype, addr, off, size, link, entsize))
+        strtab = raw[self.shstrndx] if self.shstrndx < len(raw) else None
+        for name, stype, addr, off, size, link, entsize in raw:
+            nm = ""
+            if strtab:
+                s = self.data[strtab[3] + name:]
+                nm = s.split(b"\x00", 1)[0].decode("ascii", "replace")
+            result.append({"name": nm, "type": stype, "addr": addr, "off": off,
+                           "size": size, "link": link, "entsize": entsize})
+        return result
+
+    def va_to_off(self, va):
+        for vaddr, off, filesz, _ in self._segments:
+            if vaddr <= va < vaddr + filesz:
+                return off + (va - vaddr)
+        return None
+
+    def read_va(self, va, n):
+        off = self.va_to_off(va)
+        if off is None:
+            return None
+        return self.data[off:off + n]
+
+    def dynsyms(self):
+        secs = self.sections()
+        dynsym = next((s for s in secs if s["name"] == ".dynsym"), None)
+        if not dynsym:
+            return []
+        strtab = secs[dynsym["link"]] if dynsym["link"] < len(secs) else None
+        if not strtab:
+            return []
+        ent = dynsym["entsize"] or (24 if self.is64 else 16)
+        syms = []
+        for i in range(dynsym["size"] // ent):
+            p = dynsym["off"] + i * ent
+            if self.is64:
+                st_name, st_info, st_other, st_shndx, st_value, st_size = struct.unpack_from("<IBBHQQ", self.data, p)
+            else:
+                st_name, st_value, st_size, st_info, st_other, st_shndx = struct.unpack_from("<IIIBBH", self.data, p)
+            if not st_name:
+                continue
+            nm = self.data[strtab["off"] + st_name:]
+            nm = nm.split(b"\x00", 1)[0].decode("ascii", "replace")
+            syms.append({"name": nm, "value": st_value, "size": st_size,
+                         "bind": st_info >> 4, "type": st_info & 0xF, "shndx": st_shndx})
+        return syms
+
+
+def describe_elf(name, data):
+    try:
+        e = Elf(data)
+    except Exception as exc:                       # noqa: BLE001
+        print("  %-34s ERROR: %s" % (name, exc))
+        return None
+    arch = MACHINES.get(e.machine, "machine=%d" % e.machine)
+    extra = ""
+    if e.machine == 40:
+        abi = "EABI5" if (e.flags & EF_ARM_EABI_VER5) else "EABI?"
+        fl = "softfp" if (e.flags & EF_ARM_FLOAT_SOFT) else ("hard-float" if (e.flags & EF_ARM_FLOAT_HARD) else "sin-marca-float")
+        abi4 = "  (ABI4: usar -march=armv5te)" if not (e.flags & EF_ARM_EABI_VER5) else ""
+        extra = " %s/%s flags=0x%08x%s" % (abi, fl, e.flags, abi4)
+    secs = e.sections()
+    has_dynsym = any(s["name"] == ".dynsym" for s in secs)
+    print("  %-34s %-8s %8.1f KiB  secciones=%d .dynsym=%s%s"
+          % (name, arch, len(data) / 1024.0, len(secs), "si" if has_dynsym else "NO", extra))
+    return e
+
+
+def report_symbols(e, label):
+    syms = e.dynsyms()
+    print("  %s: %d simbolos en .dynsym" % (label, len(syms)))
+    by_name = {s["name"]: s for s in syms}
+    hdr("Simbolos que usan los hooks")
+    print("  %-30s %-10s %-8s %s" % ("rol", "encontrado", "direccion", "primeros words / veredicto"))
+    for role, mangled in HOOK_SYMBOLS:
+        s = by_name.get(mangled)
+        if not s or s["shndx"] == 0:
+            print("  %-30s NO       -" % role)
+            continue
+        va = s["value"] & ~1
+        thumb = bool(s["value"] & 1)
+        raw = e.read_va(va, 16) or b""
+        words = struct.unpack_from("<IIII", raw, 0) if len(raw) >= 16 else ()
+        if not words:
+            print("  %-30s si       %#x  (no legible en .text)" % (role, s["value"]))
+            continue
+        verdict = ""
+        exp = EXPECTED_PROLOGUE.get(mangled)
+        if exp:
+            if thumb and e.machine == 40:
+                verdict = "THUMB: el hook ARM actual NO sirve"
+            elif (words[0], words[1]) == exp:
+                verdict = "OK: prologo coincide con el hook"
+            else:
+                verdict = "MISMATCH esperado %08x %08x" % exp
+        print("  %-30s si       %#010x %08x %08x %08x %08x  %s"
+              % (role, s["value"], words[0], words[1], words[2], words[3], verdict))
+    return by_name
+
+
+def report_exported(by_name):
+    hdr("Simbolos exportados de interes (CFE*, CDataBase, Scroller, memoria)")
+    names = sorted(n for n in by_name if FILTER.search(n) and by_name[n]["shndx"] != 0)
+    print("  total=%d (se listan hasta 400)" % len(names))
+    for n in names[:400]:
+        print("    %#010x %s" % (by_name[n]["value"], n))
+
+
+def inspect_smali(root):
+    hdr("MainActivity.smali")
+    hits = []
+    for base, _, files in os.walk(root):
+        if "MainActivity.smali" in files:
+            hits.append(os.path.join(base, "MainActivity.smali"))
+    if not hits:
+        print("  no encontrado MainActivity.smali")
+        return
+    for path in hits:
+        print("  archivo: %s" % os.path.relpath(path, root))
+        with open(path, encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        pkg = re.search(r"^\.class .*L([\w/]+)/MainActivity;", text, re.M)
+        print("  clase:   %s" % (pkg.group(1).replace("/", ".") if pkg else "?"))
+        print("  .locals: %s | .registers: %s"
+              % (re.findall(r"\.locals (\d+)", text), re.findall(r"\.registers (\d+)", text)))
+        libs = re.findall(r'const-string [vp]\d+, "([\w.\-]+)"\s*\n\s*invoke-static \{[^}]+\}, Ljava/lang/System;->loadLibrary', text)
+        print("  loadLibrary: %s" % (libs or "ninguno"))
+        m = re.search(r"\.method[^\n]* onCreate\(Landroid/os/Bundle;\)V\n.*?\n\.end method", text, re.S)
+        if not m:
+            print("  onCreate: NO (revisar otro entry point)")
+            continue
+        body = m.group(0)
+        sup = re.search(r"\n[ \t]*invoke-super \{[^}]+\}, L[^;]+;->onCreate\(Landroid/os/Bundle;\)V", body)
+        print("  onCreate presente, invoke-super: %s" % ("si" if sup else "NO"))
+        print("  patch_smali.py aplicable: %s"
+              % ("si" if (sup and re.search(r"\.locals \d+", body)) else "NO (revisar)"))
+
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__)
+        return 2
+    apk = sys.argv[1]
+    decoded = sys.argv[2] if len(sys.argv) > 2 else None
+    size = os.path.getsize(apk)
+
+    hdr("APK")
+    print("  archivo: %s" % os.path.basename(apk))
+    print("  tamano:  %d bytes (%.1f MiB)" % (size, size / 1048576.0))
+    print("  sha256:  %s" % sha256(apk))
+
+    with zipfile.ZipFile(apk) as z:
+        names = z.namelist()
+        libs = [n for n in names if n.startswith("lib/") and n.endswith(".so")]
+        hdr("ABIs en el APK")
+        print("  entradas totales: %d | librerias .so: %d" % (len(names), len(libs)))
+        abis = {}
+        for n in libs:
+            abis.setdefault(n.split("/")[1], []).append(n)
+        if not abis:
+            print("  ninguna libreria nativa en lib/")
+        for abi in sorted(abis):
+            total = sum(z.getinfo(n).file_size for n in abis[abi])
+            print("  %-14s %2d .so  %.1f MiB" % (abi, len(abis[abi]), total / 1048576.0))
+            for n in sorted(abis[abi]):
+                print("      %8.2f MiB  %s" % (z.getinfo(n).file_size / 1048576.0, n))
+
+        hdr("Arquitectura de cada .so")
+        candidates = []
+        for n in sorted(libs):
+            data = z.read(n)
+            e = describe_elf(n, data)
+            if n.endswith("libFTS15.so"):
+                candidates.append((n, e))
+        candidates.sort(key=lambda c: (0 if "armeabi-v7a" in c[0] else 1, c[0]))
+
+        if not candidates:
+            hdr("libFTS15.so")
+            print("  no encontrada en el APK")
+        for name, e in candidates:
+            hdr("libFTS15.so: simbolos del hook -> %s" % name)
+            if e is None:
+                print("  no se pudo parsear como ELF (reportar como error)")
+                continue
+            print("  (%d bytes)" % len(e.data))
+            by_name = report_symbols(e, name)
+            report_exported(by_name)
+
+        hdr("Entradas relevantes")
+        for n in names:
+            if re.search(r"assets/.*\.(txt|json|xml|cfg)$", n) and len(n) < 90:
+                info = z.getinfo(n)
+                if info.file_size < 200 * 1024:
+                    print("  %8d  %s" % (info.file_size, n))
+
+    if decoded:
+        inspect_smali(decoded)
+
+    print("\nFIN DEL REPORTE")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
