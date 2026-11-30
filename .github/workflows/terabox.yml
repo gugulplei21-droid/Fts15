@@ -1,10 +1,10 @@
-name: TeraBox · prueba de conexión
+name: TeraBox · OAuth (open platform)
 
 on:
   workflow_dispatch:
     inputs:
       folder:
-        description: "Carpeta a crear en la raíz de TeraBox"
+        description: "Nombre de la carpeta a crear en el espacio de la app"
         required: false
         default: "Fts Mods Ricos"
   push:
@@ -18,60 +18,89 @@ permissions:
   contents: read
 
 jobs:
-  conexion:
-    name: Conectar y crear carpeta
+  oauth:
+    name: Autorizar (QR) y crear carpeta
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: El runner alcanza terabox.com
-        run: |
-          code=$(curl -sS -A "Mozilla/5.0" -o /dev/null -w "%{http_code}" \
-                --max-time 20 https://www.terabox.com/ || true)
-          echo "terabox.com responde HTTP ${code:-000}"
-          if [ -z "$code" ] || [ "$code" = "000" ]; then
-            echo "::error::El runner de GitHub no puede alcanzar terabox.com"
-            exit 1
-          fi
-
-      - name: Comprobar secreto TERABOX_NDUS
-        id: sec
+      - name: Comprobar secretos OAuth
+        id: creds
         env:
-          TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
+          TERABOX_CLIENT_ID: ${{ secrets.TERABOX_CLIENT_ID }}
+          TERABOX_CLIENT_SECRET: ${{ secrets.TERABOX_CLIENT_SECRET }}
+          TERABOX_PRIVATE_SECRET: ${{ secrets.TERABOX_PRIVATE_SECRET }}
         run: |
-          if [ -z "$TERABOX_NDUS" ]; then
-            echo "::error::Falta el secreto TERABOX_NDUS. Pega tu cookie ndus en Settings -> Secrets and variables -> Actions."
+          if [ -z "$TERABOX_CLIENT_ID" ] || [ -z "$TERABOX_CLIENT_SECRET" ] || [ -z "$TERABOX_PRIVATE_SECRET" ]; then
+            echo "::error::Faltan secretos OAuth de TeraBox (CLIENT_ID / CLIENT_SECRET / PRIVATE_SECRET)."
             {
-              echo "## ⚠️ Falta el secreto \`TERABOX_NDUS\`"
+              echo "## ⚠️ Faltan credenciales del TeraBox Open Platform"
               echo ""
-              echo "1. Inicia sesión en https://www.terabox.com/login"
-              echo "2. F12 → Application → Cookies → \`https://www.terabox.com\` → copia el valor de \`ndus\`"
-              echo "3. Abre https://github.com/${{ github.repository }}/settings/secrets/actions"
-              echo "   → **New repository secret** → Name: \`TERABOX_NDUS\`, Secret: <valor de ndus>"
-              echo ""
-              echo "Luego vuelve a lanzar este trabajo (o haz push a \`terabox/\`)."
+              echo "1. Solicita tu aplicación en el formulario oficial:"
+              echo "   https://www.terabox.com/integrations/contact-us?from=0"
+              echo "   (servicio: *Product integration with TeraBox API*)"
+              echo "2. Cuando TeraBox te dé **client_id**, **client_secret**,"
+              echo "   **private_secret** y la **carpeta asignada**, guárdalos como secretos:"
+              echo "   - \`TERABOX_CLIENT_ID\` · \`TERABOX_CLIENT_SECRET\`"
+              echo "   - \`TERABOX_PRIVATE_SECRET\` · \`TERABOX_APP_FOLDER\`"
+              echo "   https://github.com/${{ github.repository }}/settings/secrets/actions"
+              echo "3 relanza este trabajo."
             } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
           echo "ok=true" >> "$GITHUB_OUTPUT"
-          echo "Secreto presente."
+          echo "Credenciales OAuth presentes."
 
-      - name: Validar cookie (check)
-        if: steps.sec.outputs.ok == 'true'
+      - name: Solicitar código de dispositivo + QR
+        if: steps.creds.outputs.ok == 'true'
         env:
-          TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
-        run: python3 terabox/terabox_tool.py check
+          TERABOX_CLIENT_ID: ${{ secrets.TERABOX_CLIENT_ID }}
+          TERABOX_CLIENT_SECRET: ${{ secrets.TERABOX_CLIENT_SECRET }}
+          TERABOX_PRIVATE_SECRET: ${{ secrets.TERABOX_PRIVATE_SECRET }}
+        run: python3 terabox/terabox_oauth.py device
+
+      - name: Publicar QR (artefacto)
+        if: steps.creds.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: terabox-qr
+          path: terabox_qr.png
+          retention-days: 1
+
+      - name: Esperar escaneo del QR
+        if: steps.creds.outputs.ok == 'true'
+        env:
+          TERABOX_CLIENT_ID: ${{ secrets.TERABOX_CLIENT_ID }}
+          TERABOX_CLIENT_SECRET: ${{ secrets.TERABOX_CLIENT_SECRET }}
+          TERABOX_PRIVATE_SECRET: ${{ secrets.TERABOX_PRIVATE_SECRET }}
+        run: python3 terabox/terabox_oauth.py wait
+
+      - name: Validar token (tokeninfo + cuota + raíz)
+        if: steps.creds.outputs.ok == 'true'
+        env:
+          TERABOX_CLIENT_ID: ${{ secrets.TERABOX_CLIENT_ID }}
+          TERABOX_CLIENT_SECRET: ${{ secrets.TERABOX_CLIENT_SECRET }}
+          TERABOX_PRIVATE_SECRET: ${{ secrets.TERABOX_PRIVATE_SECRET }}
+          TERABOX_APP_FOLDER: ${{ secrets.TERABOX_APP_FOLDER }}
+        run: python3 terabox/terabox_oauth.py check
 
       - name: Crear carpeta
-        if: steps.sec.outputs.ok == 'true'
+        if: steps.creds.outputs.ok == 'true'
         env:
-          TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
+          TERABOX_CLIENT_ID: ${{ secrets.TERABOX_CLIENT_ID }}
+          TERABOX_CLIENT_SECRET: ${{ secrets.TERABOX_CLIENT_SECRET }}
+          TERABOX_PRIVATE_SECRET: ${{ secrets.TERABOX_PRIVATE_SECRET }}
+          TERABOX_APP_FOLDER: ${{ secrets.TERABOX_APP_FOLDER }}
           FOLDER: ${{ github.event.inputs.folder || 'Fts Mods Ricos' }}
-        run: python3 terabox/terabox_tool.py mkdir "/$FOLDER"
+        run: python3 terabox/terabox_oauth.py mkdir "$FOLDER"
 
       - name: Listar raíz (confirmación)
-        if: steps.sec.outputs.ok == 'true'
+        if: steps.creds.outputs.ok == 'true'
         env:
-          TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
-        run: python3 terabox/terabox_tool.py ls /
+          TERABOX_CLIENT_ID: ${{ secrets.TERABOX_CLIENT_ID }}
+          TERABOX_CLIENT_SECRET: ${{ secrets.TERABOX_CLIENT_SECRET }}
+          TERABOX_PRIVATE_SECRET: ${{ secrets.TERABOX_PRIVATE_SECRET }}
+          TERABOX_APP_FOLDER: ${{ secrets.TERABOX_APP_FOLDER }}
+        run: python3 terabox/terabox_oauth.py ls

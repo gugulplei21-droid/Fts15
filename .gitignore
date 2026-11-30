@@ -3,6 +3,9 @@
 *.ndus
 .env
 .env.*
+.terabox_oauth.json
+.terabox_device.json
+terabox_qr.png
 
 # Python
 __pycache__/
