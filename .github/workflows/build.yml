@@ -994,7 +994,16 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          python3 tools/inspect_apk.py com_firsttouchgames_fts15.apk work > informe_apk.txt 2>&1
+          {
+            echo "== huella del APK de la Release =="
+            echo "tamano: $(wc -c < com_firsttouchgames_fts15.apk) bytes"
+            echo "md5:    $(md5sum com_firsttouchgames_fts15.apk | cut -d' ' -f1)"
+            echo "sha256: $(sha256sum com_firsttouchgames_fts15.apk | cut -d' ' -f1)"
+            echo "RESUMEN|release md5 $(md5sum com_firsttouchgames_fts15.apk | cut -d' ' -f1)"
+            echo "RESUMEN|release sha256 $(sha256sum com_firsttouchgames_fts15.apk | cut -d' ' -f1)"
+            echo
+            python3 tools/inspect_apk.py com_firsttouchgames_fts15.apk work
+          } > informe_apk.txt 2>&1
           echo "informe: $(wc -l < informe_apk.txt) lineas, $(wc -c < informe_apk.txt) bytes"
           # Lo esencial se publica como anotaciones del run (maximo 10 por paso), asi queda
           # legible desde la API aunque el log o el artefacto no sean descargables.
