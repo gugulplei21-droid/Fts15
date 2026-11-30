@@ -1,0 +1,127 @@
+
+== OBB ==
+  archivo: obb.zip
+  tamano:  115616867 bytes (110.3 MiB)
+  entradas: 607 (578 archivos, 29 carpetas)
+  comprimido: 110.1 MiB | descomprimido: 149.8 MiB (73.5%)
+  comentario: b''
+RESUMEN|obb: 578 archivos, 110.1 MiB comprimidos, 149.8 MiB reales
+
+== Familias de recursos (por tamano descomprimido) ==
+  familia                     files          MiB       %
+  otro (.bnk)                     1         55.3   36.9%
+  otro (.xgm)                   384         52.7   35.2%
+  otro (.pak)                     1         21.1   14.1%
+  textura                       185         20.5   13.7%
+RESUMEN|obb textura: 185 archivos, 20.5 MiB
+  otro (.bmp)                     6          0.2    0.1%
+  otro (.zl)                      1          0.0    0.0%
+
+== Extensiones mas comunes ==
+  .xgm         384
+  .png         184
+  .bmp           6
+  .bnk           1
+  .zl            1
+  .jpg           1
+  .pak           1
+
+== Shaders precompilados / fuentes GLSL ==
+    ninguno: los shaders van compilados dentro de libFTS15.so
+RESUMEN|obb: sin .glsl/.spv -> shaders dentro del .so
+
+== Recursos relacionados con campo/pasto/estadio ==
+      2.85 MiB  data/models/player/textures/hair_all.png
+      1.38 MiB  data/models/player/textures/kit_n.png
+      1.06 MiB  data/models/sky/sky_day_cloudy.png
+      1.00 MiB  data/models/sky/sky_night_stormy.png
+      0.87 MiB  data/models/sky/sky_sunset_bright.png
+      0.79 MiB  data/env/stadium/x_exterior_b.xgm
+      0.78 MiB  data/models/sky/sky_day_overcast.png
+      0.76 MiB  data/env/stadium/side_a_3_d.xgm
+      0.74 MiB  data/env/stadium/side_b_3_d.xgm
+      0.74 MiB  data/env/stadium/side_a_3_c.xgm
+      0.74 MiB  data/env/stadium/side_b_3_c.xgm
+      0.73 MiB  data/models/sky/sky_night_clear.png
+      0.72 MiB  data/env/stadium/side_a_3_a.xgm
+      0.70 MiB  data/env/stadium/side_b_3_a.xgm
+      0.70 MiB  data/env/stadium/side_a_3_b.xgm
+      0.70 MiB  data/env/stadium/side_b_3_b.xgm
+      0.69 MiB  data/env/stadium/side_m_1_a.xgm
+      0.69 MiB  data/models/sky/sky_night_fullmoon.png
+      0.66 MiB  data/models/sky/sky_sunset_overcast.png
+      0.65 MiB  data/models/pitch/grass_00.jpg
+      0.63 MiB  data/env/stadium/side_j_3_b.xgm
+      0.62 MiB  data/models/player/textures/kit_specular.png
+      0.62 MiB  data/env/stadium/side_j_3_a.xgm
+      0.56 MiB  data/env/stadium/side_a_2_b.xgm
+      0.55 MiB  data/env/stadium/side_g_3_a.xgm
+      0.55 MiB  data/env/stadium/end_a_3_a.xgm
+      0.55 MiB  data/models/sky/sky_day_clear.png
+      0.55 MiB  data/env/stadium/end_b_3_a.xgm
+      0.55 MiB  data/env/stadium/side_b_2_b.xgm
+      0.55 MiB  data/env/stadium/end_b_3_b.xgm
+      0.55 MiB  data/env/stadium/end_a_3_b.xgm
+      0.53 MiB  data/env/stadium/end_a_3_d.xgm
+      0.53 MiB  data/env/stadium/side_g_3_b.xgm
+      0.53 MiB  data/env/stadium/end_b_3_d.xgm
+      0.52 MiB  data/env/stadium/end_b_3_c.xgm
+      0.52 MiB  data/env/stadium/end_a_3_c.xgm
+      0.52 MiB  data/env/stadium/side_a_2_a.xgm
+      0.51 MiB  data/env/stadium/side_b_2_a.xgm
+      0.48 MiB  data/env/stadium/side_k_2_a.xgm
+      0.48 MiB  data/env/stadium/end_m_1_a.xgm
+RESUMEN|obb: 440 recursos de campo/estadio/texturas
+
+== Archivos mas grandes ==
+     55.30 MiB  data/audio/commentary.bnk
+     21.09 MiB  data/fe/teams.pak
+      2.85 MiB  data/models/player/textures/hair_all.png
+      1.38 MiB  data/models/player/textures/kit_n.png
+      1.06 MiB  data/models/sky/sky_day_cloudy.png
+      1.00 MiB  data/models/sky/sky_night_stormy.png
+      0.89 MiB  data/models/specialfx/crowd.png
+      0.87 MiB  data/models/sky/sky_sunset_bright.png
+      0.79 MiB  data/env/stadium/x_exterior_b.xgm
+      0.78 MiB  data/models/sky/sky_day_overcast.png
+      0.76 MiB  data/env/stadium/side_a_3_d.xgm
+      0.74 MiB  data/env/stadium/side_b_3_d.xgm
+      0.74 MiB  data/env/stadium/side_a_3_c.xgm
+      0.74 MiB  data/env/stadium/side_b_3_c.xgm
+      0.73 MiB  data/models/sky/sky_night_clear.png
+      0.72 MiB  data/env/stadium/side_a_3_a.xgm
+      0.70 MiB  data/env/stadium/side_b_3_a.xgm
+      0.70 MiB  data/env/stadium/side_a_3_b.xgm
+      0.70 MiB  data/env/stadium/side_b_3_b.xgm
+      0.69 MiB  data/env/stadium/side_m_1_a.xgm
+      0.69 MiB  data/models/sky/sky_night_fullmoon.png
+      0.66 MiB  data/models/sky/sky_sunset_overcast.png
+      0.65 MiB  data/models/pitch/grass_00.jpg
+      0.63 MiB  data/env/stadium/side_j_3_b.xgm
+      0.62 MiB  data/models/player/textures/kit_specular.png
+      0.62 MiB  data/env/stadium/side_j_3_a.xgm
+      0.56 MiB  data/env/stadium/side_a_2_b.xgm
+      0.55 MiB  data/env/stadium/side_g_3_a.xgm
+      0.55 MiB  data/env/stadium/end_a_3_a.xgm
+      0.55 MiB  data/models/sky/sky_day_clear.png
+      0.55 MiB  data/env/stadium/end_b_3_a.xgm
+      0.55 MiB  data/env/stadium/side_b_2_b.xgm
+      0.55 MiB  data/env/stadium/end_b_3_b.xgm
+      0.55 MiB  data/env/stadium/end_a_3_b.xgm
+      0.53 MiB  data/env/stadium/end_a_3_d.xgm
+      0.53 MiB  data/env/stadium/side_g_3_b.xgm
+      0.53 MiB  data/env/stadium/end_b_3_d.xgm
+      0.52 MiB  data/env/stadium/end_b_3_c.xgm
+      0.52 MiB  data/env/stadium/end_a_3_c.xgm
+      0.52 MiB  data/env/stadium/side_a_2_a.xgm
+
+== Fechas de los archivos (para detectar parches) ==
+  2015-06-30    84 archivos
+  2015-06-23   494 archivos
+
+== Carpetas de primer nivel ==
+  data                                       578 archivos
+
+== RESUMEN ==
+
+FIN DEL INFORME OBB
