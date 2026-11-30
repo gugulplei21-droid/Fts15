@@ -6,6 +6,10 @@ on:
         description: (Opcional) ID de un .xapk en Google Drive para analizarlo
         required: false
         default: ""
+      obb_id:
+        description: (Opcional) ID del .obb en Google Drive para inventariarlo
+        required: false
+        default: ""
 permissions:
   contents: write   # para publicar docs/informes/ en la rama
 jobs:
@@ -840,6 +844,41 @@ jobs:
           chmod +x build_apk.sh
           ./build_apk.sh com_firsttouchgames_fts15.apk
       # Informe de arquitectura: no bloquea el build, solo deja el dato en el log y como artefacto.
+      # El .obb suele pesar mas de 100 MiB: no se descarga entero, se lee por rangos
+      # (tabla central del zip al final + primeras entradas) y se inventaria.
+      - name: Inventariar obb de Drive (opcional)
+        if: inputs.obb_id != ''
+        continue-on-error: true
+        env:
+          OBB_ID: ${{ inputs.obb_id }}
+        run: |
+          set +e
+          curl -sSL --retry 3 -o obb.zip "https://drive.usercontent.google.com/download?id=${OBB_ID}&export=download&confirm=t"
+          printf '%s' "$(head -c 2 obb.zip)" | grep -q PK || {
+            echo "::warning title=obb::Drive no entrego un zip (¿no publico?)"
+            { echo "DIAGNOSTICO obb"; echo "file_id: ${OBB_ID}"; echo "bytes: $(wc -c < obb.zip)"; head -c 200 obb.zip; } > informe_obb.txt
+            exit 0; }
+          python3 tools/inspect_obb.py obb.zip > informe_obb.txt 2>&1
+          echo "informe obb: $(wc -l < informe_obb.txt) lineas"
+          grep "^RESUMEN|" informe_obb.txt | head -10 | sed 's/^RESUMEN|/::notice title=obb::/'
+          head -50 informe_obb.txt
+
+      - name: Publicar informe obb en la rama
+        if: inputs.obb_id != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          [ -f informe_obb.txt ] || exit 0
+          mkdir -p docs/informes
+          cp informe_obb.txt docs/informes/informe_obb_ultimo.txt
+          cp informe_obb.txt "docs/informes/informe_obb_${GITHUB_SHA:0:7}.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/informes && git commit -m "informe OBB ${GITHUB_SHA:0:7} (automatico)" || echo "::warning title=obb::nada que commitear"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning title=obb::no se pudo publicar"
+
       # Opcional: baja un .xapk de Google Drive y lo analiza. Los runners tienen red
       # completa; el sandbox del agente no puede pasar de 100 MiB por archivo.
       - name: Analizar xapk de Drive (opcional)
