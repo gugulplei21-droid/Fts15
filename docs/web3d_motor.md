@@ -52,6 +52,73 @@ completa. Cero riesgo, cero hooks.
 - ✅ Se puede entregar hoy mismo (ya está compilado y probado).
 - ❌ No es "el motor de FTS": es una vista paralela.
 
+---
+
+## 2-bis. Lo que dijo el informe ampliado (run #46504465660, `lib/armeabi-v7a`)
+
+### El juego **ya dibuja su propio pasto**
+
+```
+_Z14FEBU_DrawPitchffffjj            _ZN9CGfxPitch6RenderEv
+_ZN9CGfxPitch11RenderGrassEv  <--  _ZN9CGfxPitch13RenderPatternEi
+_ZN9CGfxPitch10RenderWearEi         _ZN8CFEPitch6RenderEv
+```
+
+`CGfxPitch::RenderGrass()` existe y es el punto exacto donde el juego pinta la hierba.
+Ese es el gancho natural de la vía B, y `CGfxPitch::Render()` el sitio para la vía A.
+
+### Banderas globales de dibujo: `dlsym` directo, **sin hooks**
+
+Son datos exportados (`STT_OBJECT`, tamaño 1 = `bool`). Con `dlsym` basta para apagarlas:
+
+| Símbolo | Dirección | Uso |
+|---|---|---|
+| `GFXRENDER_bRenderPitch` | `0x006cd874` | **apaga el campo nativo** (y su pasto) |
+| `GFXRENDER_bRenderPlayers` | `0x006cd875` | |
+| `GFXRENDER_bRenderBall` | `0x006cd877` | |
+| `GFXRENDER_bRenderEnv` | `0x006cd878` | |
+| `GFXRENDER_bRenderGoals` | `0x006cd87a` | |
+| `GFXRENDER_bRenderStadium` | `0x006cd87d` | |
+| `GFXRENDER_bRenderSky` | `0x006cd87f` | |
+| `GFXRENDER_bRenderHUD` | `0x006cd882` | |
+| `GFXRENDER_bRenderWeather` | `0x006cd884` | |
+
+> Las direcciones cambian con cada versión del APK: **resolver siempre por nombre**
+> (`dlsym(h, "GFXRENDER_bRenderPitch")`), nunca por offset fijo.
+
+### GL: ES2 dominante — la vía B necesita reescribir el pasto
+
+| Imports GL/EGL en `libFTS15.so` | 79 |
+|---|---|
+| De familia ES2 (`glDrawArrays`, `glDrawElements`, `glUseProgram`…) | **78** |
+| De ES3 (instanciado / VAO) | **1** |
+| Vulkan | 0 |
+
+Tu motor usa `#version 300 es`, `gl_InstanceID` y enteros sin signo: **eso no existe en
+ES2**. Portarlo al contexto del juego significa reescribir el instanciado (atributos por
+vértice, o `ANGLE_instanced_arrays` + GLSL 1.00). Es un port, no una copia.
+
+### Plan revisado
+
+| Paso | Qué | Riesgo |
+|---|---|---|
+| 1 | WebView con el motor + `GFXRENDER_bRenderPitch = false` por `dlsym` | Bajo: un booleano exportado, reversible |
+| 2 | Si el campo nativo se oculta limpio, añadir cámara del juego a la escena web | Medio: hay que pasar `GFXCAMERA_mProjMatrix`/`mViewMatrix` (también exportadas) |
+| 3 | Sólo si hace falta rendimiento: reescribir el pasto en ES2 y hookear `CGfxPitch::RenderGrass` | Alto: port completo |
+
+**`GFXCAMERA_mProjMatrix`, `GFXCAMERA_mViewMatrix`, `GFXCAMERA_vPos`, `GFXCAMERA_fFOV`
+también están exportadas** (datos, no funciones): la cámara del juego se puede leer con
+`dlsym` sin ningún hook, que era el otro bloqueo de la vía A.
+
+Fragmento listo para pegar en `menuhook.cpp`, dentro de `setup()`:
+
+```cpp
+static bool* g_renderPitch = nullptr;
+g_renderPitch = (bool*)dlsym(h, "GFXRENDER_bRenderPitch");
+if (g_renderPitch) { *g_renderPitch = false; LOG("campo nativo apagado"); }
+// volver a encender: *g_renderPitch = true;
+```
+
 ## 3. Lo que ya está hecho y probado
 
 | Pieza | Estado |
@@ -73,13 +140,11 @@ Dos fallos reales corregidos durante las pruebas:
 
 ## 4. Lo que falta para la vía A
 
-1. **Saber si el juego dibuja el campo con su propia escena o con un atlas 2D.** Si
-   el campo lo pinta `CFEScreen`, hay que localizar el punto de dibujo para ocultarlo
-   mientras la WebView está arriba.
-2. **Los símbolos de render**: `CFEScreen::Render`/`Process` no están entre los que ya
-   verificamos (`AddComponent`, `LoadPlayers`, `LoadTeams`). Hace falta el listado
-   completo, y ese listado sólo lo puede dar el `libFTS15.so`, que **no puedo bajar
-   de Drive** (166 MB frente a mi límite de 100 MB por archivo).
+1. ~~Saber cómo se dibuja el campo~~ → **resuelto**: `CGfxPitch::Render` y la bandera
+   `GFXRENDER_bRenderPitch`.
+2. ~~Los símbolos de render~~ → **resueltos** por el informe ampliado (ver 2-bis). El
+   informe completo vive en `docs/informes/informe_apk_ultimo.txt` del repo y se
+   regenera en cada corrida del workflow.
 
    Alternativa sin descargar nada: subir a Drive el `informe_apk.txt` completo del
    run, o correr el workflow ampliado que lista los símbolos `CFEScreen*`.
