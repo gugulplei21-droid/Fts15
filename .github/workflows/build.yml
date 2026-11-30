@@ -848,6 +848,26 @@ jobs:
         with:
           name: FTS15_menuhook
           path: FTS15_menuhook.apk
+      # El informe completo se publica en la rama: el log y los artefactos de Actions
+      # viven en dominios que no siempre son accesibles; el archivo en git si lo es.
+      - name: Publicar informe completo en la rama
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          mkdir -p docs/informes
+          DESTINO="docs/informes/informe_apk_${GITHUB_SHA:0:7}.txt"
+          cp informe_apk.txt "$DESTINO" 2>/dev/null || echo "sin informe" > "$DESTINO"
+          # indice con el ultimo informe, sin duplicar: se sobrescribe siempre
+          cp informe_apk.txt docs/informes/informe_apk_ultimo.txt 2>/dev/null || true
+          printf '# Informes de APK\n\nGenerado por el workflow. El archivo `_ultimo.txt` se\nsobrescribe en cada corrida; los demas llevan el commit en el nombre.\n' > docs/informes/README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/informes
+          git commit -m "informe APK ${GITHUB_SHA:0:7} (automatico)" || echo "sin cambios que publicar"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || echo "push rechazado (protegida o carrera); el artefacto sigue disponible"
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true

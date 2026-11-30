@@ -181,6 +181,92 @@ class Elf:
         return syms
 
 
+def vaciar_summary():
+    """Deja SUMMARY vacio (recorre las dos copias de libFTS15.so sin duplicar lineas)."""
+    del SUMMARY[:]
+
+
+GL_FAMILY = re.compile(r"gl[A-Z]|egl[A-Z]|EGL_|^egl", re.S)
+
+
+def graph_graphics(e, label):
+    """Que usa el binario para dibujar: GLES2, GLES3, EGL, Vulkan.
+
+    Se mira .dynsym (imports) y tambien los nombres de librerias en .dynamic/DT_NEEDED.
+    Los imports GLES aparecen como nombres sin manglar: glDrawArrays, eglSwapBuffers...
+    """
+    import re as _re
+    syms = e.dynsyms()
+    imports = [x["name"] for x in syms if x["shndx"] == 0]
+    gl = sorted({n for n in imports if _re.match(r"^(gl|egl)", n)})
+    # por familia
+    fam = {"GLES2 (gl… ES2)": 0, "GLES3 (gl*Instanced/VAO/Buffer3)": 0, "EGL": 0, "Vulkan": 0}
+    es3 = _re.compile(r"Instanced|VertexAttribDivisor|BindVertexArray|GenVertexArrays|BufferSubData|"
+                      r"MapBufferRange|DrawBuffers|FenceSync|UniformBlock|GetStringi", _re.I)
+    for n in imports:
+        if n.startswith("egl"):
+            fam["EGL"] += 1
+        elif n.startswith("vk"):
+            fam["Vulkan"] += 1
+        elif n.startswith("gl"):
+            fam["GLES3 (gl*Instanced/VAO/Buffer3)"] += 1 if es3.search(n) else 0
+            fam["GLES2 (gl… ES2)"] += 0 if es3.search(n) else 1
+
+    print("  %s: %d imports totales, %d de GL/EGL" % (label, len(imports), len(gl)))
+    for k, v in fam.items():
+        print("    %-38s %3d" % (k, v))
+    destacados = [n for n in gl if _re.search(
+        r"Instanced|Divisor|VertexArray|Shader|Program|TexImage|Framebuffer|SwapBuffers|"
+        r"CreateContext|GetString", n)]
+    print("    relevantes: %s" % (", ".join(destacados[:26]) or "ninguno"))
+    summary("GL %s: %d imports GL/EGL | ES2=%d ES3=%d EGL=%d Vulkan=%d",
+            label, len(gl), fam["GLES2 (gl… ES2)"], fam["GLES3 (gl*Instanced/VAO/Buffer3)"],
+            fam["EGL"], fam["Vulkan"])
+    if fam["GLES3 (gl*Instanced/VAO/Buffer3)"]:
+        summary("GL %s: el juego YA usa ES3/VAO/instanciado (el shader se podria portar)", label)
+    else:
+        summary("GL %s: sin VAO/instanciado -> ES2 (habria que reescribir el pasto)", label)
+    return gl
+
+
+def clase_de(mangled):
+    """Clase dueña de un simbolo Itanium: _ZN<len><Clase>... (respeta el prefijo de longitud)."""
+    import re as _re
+    m = _re.match(r"_ZN(\d+)", mangled)
+    if not m:
+        return "?"
+    n = int(m.group(1))
+    ini = 3 + len(m.group(1))
+    return mangled[ini:ini + n] or "?"
+
+
+def report_render_syms(e, label, limit=400):
+    """Simbolos de render / dibujo / pantalla que hacen falta para la via B."""
+    import re as _re
+    pat = _re.compile(r"Render|Draw|Paint|Present|Frame|Swap|BeginFrame|EndFrame|Update|"
+                      r"Scene|Camera|Mesh|Model|Sprite|Texture|GL|Screen|View", _re.I)
+    skip = _re.compile(r"Scroller_|SetW$|SetH$|SetPosition")
+    by = _re.findall
+    syms = [x for x in e.dynsyms() if x["shndx"] != 0 and pat.search(x["name"]) and not skip.search(x["name"])]
+    # agrupar por clase
+    grupos = {}
+    for x in syms:
+        cls = clase_de(x["name"])
+        grupos.setdefault(cls, []).append(x["name"])
+    print("  %s: %d simbolos de render/dibujo en %d clases" % (label, len(syms), len(grupos)))
+    for cls in sorted(grupos, key=lambda c: -len(grupos[c])):
+        nombres = sorted(grupos[cls])
+        print("\n  == %s (%d) ==" % (cls, len(nombres)))
+        for n in nombres[:limit]:
+            print("    " + n)
+        if len(nombres) > limit:
+            print("    ... %d mas" % (len(nombres) - limit))
+    summary("render %s: %d simbolos en %d clases", label, len(syms), len(grupos))
+    for cls in sorted(grupos, key=lambda c: -len(grupos[c]))[:6]:
+        summary("render %s: clase %s tiene %d simbolos", label, cls, len(grupos[cls]))
+    return grupos
+
+
 def describe_elf(name, data):
     try:
         e = Elf(data)
@@ -359,8 +445,15 @@ def main():
                 print("  no se pudo parsear como ELF (reportar como error)")
                 continue
             print("  (%d bytes)" % len(e.data))
+            vaciar_summary()                      # solo resumen de la copia ARM
+            if not any("armeabi-v7a" in c[0] for c in candidates):
+                pass
             by_name = report_symbols(e, name)
             report_exported(by_name)
+            graph_graphics(e, name)
+            if "armeabi-v7a" in name or len(candidates) == 1:
+                hdr("Simbolos de render (via B: portar el pasto al render nativo)")
+                report_render_syms(e, name)
 
         hdr("Entradas relevantes")
         for n in names:
