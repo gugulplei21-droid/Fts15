@@ -1,11 +1,27 @@
 name: Construir FTS15 con hook
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      xapk_id:
+        description: (Opcional) ID de un .xapk en Google Drive para analizarlo
+        required: false
+        default: ""
+      obb_id:
+        description: (Opcional) ID del .obb en Google Drive para inventariarlo
+        required: false
+        default: ""
+      apk_id:
+        description: (Opcional) ID de un APK en Drive para compararlo con el de la Release
+        required: false
+        default: ""
 permissions:
-  contents: read
+  contents: write   # para publicar docs/informes/ en la rama
 jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
+      - name: Traer el repositorio (tools/inspect_apk.py y scripts)
+        uses: actions/checkout@v4
       - name: Bajar el APK original (Release con tag apk)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -831,7 +847,212 @@ jobs:
           export ANDROID_BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           chmod +x build_apk.sh
           ./build_apk.sh com_firsttouchgames_fts15.apk
+      # Informe de arquitectura: no bloquea el build, solo deja el dato en el log y como artefacto.
+      # Comparar un APK subido a mano con el de la Release: si el md5 coincide, es
+      # exactamente el mismo binario que ya se compila y verifica en este workflow.
+      - name: Comparar APK de Drive con el de la Release (opcional)
+        if: inputs.apk_id != ''
+        continue-on-error: true
+        env:
+          APK_ID: ${{ inputs.apk_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          {
+            echo "== APK de Drive =="
+            curl -sSL --retry 3 -o apk_drive.apk "https://drive.usercontent.google.com/download?id=${APK_ID}&export=download&confirm=t"
+            case "$(head -c 2 apk_drive.apk)" in
+              PK) ;;
+              *) echo "DIAGNOSTICO: Drive no entregó un zip"; echo "bytes: $(wc -c < apk_drive.apk)"; head -c 200 apk_drive.apk; exit 0 ;;
+            esac
+            echo "tamano: $(wc -c < apk_drive.apk) bytes"
+            echo "md5:    $(md5sum apk_drive.apk | cut -d' ' -f1)"
+            echo "sha256: $(sha256sum apk_drive.apk | cut -d' ' -f1)"
+            gh release download apk --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --output apk_release.apk --clobber
+            echo "== APK de la Release =="
+            echo "tamano: $(wc -c < apk_release.apk) bytes"
+            echo "md5:    $(md5sum apk_release.apk | cut -d' ' -f1)"
+            echo "sha256: $(sha256sum apk_release.apk | cut -d' ' -f1)"
+            if cmp -s apk_drive.apk apk_release.apk; then
+              echo "IDENTICOS: el APK de Drive es el mismo binario de la Release"
+              echo "RESUMEN|apk Drive = Release (byte a byte)"
+            else
+              echo "DISTINTOS: el APK de Drive no coincide con la Release"
+              echo "RESUMEN|apk Drive != Release (¡revisar!)"
+              echo "== diferencias de contenido =="
+              python3 - <<'EOF'
+import zipfile, hashlib
+def inv(p):
+    z = zipfile.ZipFile(p); d = {}
+    for i in z.infolist():
+        if i.is_dir(): continue
+        d[i.filename] = (i.file_size, hashlib.sha256(z.read(i.filename)).hexdigest()[:16])
+    return d
+a, b = inv("apk_drive.apk"), inv("apk_release.apk")
+for k in sorted(set(a) | set(b)):
+    if k not in a: print("  solo en Release:", k)
+    elif k not in b: print("  solo en Drive:  ", k)
+    elif a[k] != b[k]: print("  distinto:       ", k, a[k][0], "vs", b[k][0])
+EOF
+              python3 tools/inspect_apk.py apk_drive.apk > apk_drive_informe.txt 2>&1
+              head -80 apk_drive_informe.txt
+            fi
+          } > informe_comparacion_apk.txt 2>&1
+          grep "^RESUMEN|" informe_comparacion_apk.txt | head -6 | sed 's/^RESUMEN|/::notice title=apk::/'
+          tail -40 informe_comparacion_apk.txt
+
+      - name: Publicar comparacion de APK en la rama
+        if: inputs.apk_id != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          [ -f informe_comparacion_apk.txt ] || exit 0
+          mkdir -p docs/informes
+          cp informe_comparacion_apk.txt docs/informes/informe_comparacion_apk_ultimo.txt
+          cp informe_comparacion_apk.txt "docs/informes/informe_comparacion_apk_${GITHUB_SHA:0:7}.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/informes && git commit -m "comparacion APK Drive/Release ${GITHUB_SHA:0:7} (automatico)" || echo "::warning title=apk::nada que commitear"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning title=apk::no se pudo publicar"
+
+      # El .obb suele pesar mas de 100 MiB: no se descarga entero, se lee por rangos
+      # (tabla central del zip al final + primeras entradas) y se inventaria.
+      - name: Inventariar obb de Drive (opcional)
+        if: inputs.obb_id != ''
+        continue-on-error: true
+        env:
+          OBB_ID: ${{ inputs.obb_id }}
+        run: |
+          set +e
+          curl -sSL --retry 3 -o obb.zip "https://drive.usercontent.google.com/download?id=${OBB_ID}&export=download&confirm=t"
+          printf '%s' "$(head -c 2 obb.zip)" | grep -q PK || {
+            echo "::warning title=obb::Drive no entrego un zip (¿no publico?)"
+            { echo "DIAGNOSTICO obb"; echo "file_id: ${OBB_ID}"; echo "bytes: $(wc -c < obb.zip)"; head -c 200 obb.zip; } > informe_obb.txt
+            exit 0; }
+          python3 tools/inspect_obb.py obb.zip > informe_obb.txt 2>&1
+          echo "informe obb: $(wc -l < informe_obb.txt) lineas"
+          grep "^RESUMEN|" informe_obb.txt | head -10 | sed 's/^RESUMEN|/::notice title=obb::/'
+          head -50 informe_obb.txt
+
+      - name: Publicar informe obb en la rama
+        if: inputs.obb_id != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          [ -f informe_obb.txt ] || exit 0
+          mkdir -p docs/informes
+          cp informe_obb.txt docs/informes/informe_obb_ultimo.txt
+          cp informe_obb.txt "docs/informes/informe_obb_${GITHUB_SHA:0:7}.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/informes && git commit -m "informe OBB ${GITHUB_SHA:0:7} (automatico)" || echo "::warning title=obb::nada que commitear"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning title=obb::no se pudo publicar"
+
+      # Opcional: baja un .xapk de Google Drive y lo analiza. Los runners tienen red
+      # completa; el sandbox del agente no puede pasar de 100 MiB por archivo.
+      - name: Analizar xapk de Drive (opcional)
+        if: inputs.xapk_id != ''
+        continue-on-error: true
+        env:
+          FILE_ID: ${{ inputs.xapk_id }}
+        run: |
+          set +e
+          URL="https://drive.usercontent.google.com/download?id=${FILE_ID}&export=download&confirm=t"
+          curl -sSL --retry 3 --retry-delay 3 -o entrada.xapk "$URL"
+          if [ "$(head -c 2 entrada.xapk)" != "PK" ]; then
+            echo "variante 1 fallo; probando drive.google.com/uc"
+            curl -sSL --retry 2 -o entrada2.xapk "https://drive.google.com/uc?export=download&id=${FILE_ID}&confirm=t" || true
+            [ "$(head -c 2 entrada2.xapk)" = "PK" ] && mv entrada2.xapk entrada.xapk
+          fi
+          if [ "$(head -c 2 entrada.xapk)" != "PK" ]; then
+            echo "variante 2 fallo; probando docs.google.com/uc"
+            curl -sSL --retry 2 -o entrada3.xapk "https://docs.google.com/uc?export=download&id=${FILE_ID}" || true
+            [ "$(head -c 2 entrada3.xapk)" = "PK" ] && mv entrada3.xapk entrada.xapk
+          fi
+          ls -l entrada.xapk
+          case "$(head -c 2 entrada.xapk)" in
+            PK) echo "zip detectado: OK" ;;
+            *)
+              echo "::warning title=xapk::Drive devolvio algo que no es un zip"
+              {
+                echo "DIAGNOSTICO: no se pudo bajar el xapk"
+                echo "file_id: ${FILE_ID}"
+                echo "tamano recibido: $(wc -c < entrada.xapk) bytes"
+                echo "cabecera: $(head -c 4 entrada.xapk | od -An -tx1)"
+                echo "--- primeros 400 bytes ---"
+                head -c 400 entrada.xapk
+              } > informe_xapk.txt
+              # ayuda extra: que dice Drive de ese ID sin sesion (una linea, no el HTML)
+              {
+                echo "--- sonda sin sesion ---"
+                curl -sS -o /dev/null -w "usercontent: %{http_code}\n" "https://drive.usercontent.google.com/download?id=${FILE_ID}&export=download&confirm=t" || true
+                curl -sS -o /dev/null -w "docs/uc:     %{http_code}\n" "https://docs.google.com/uc?export=download&id=${FILE_ID}" || true
+                curl -sSL -o /dev/null -w "view:        %{http_code}\n" "https://drive.google.com/file/d/${FILE_ID}/view" || true
+              } >> informe_xapk.txt
+              exit 0 ;;
+          esac
+          python3 tools/inspect_xapk.py entrada.xapk > informe_xapk.txt 2>&1
+          echo "informe xapk: $(wc -l < informe_xapk.txt) lineas"
+          grep "^RESUMEN|" informe_xapk.txt | head -6 | sed 's/^RESUMEN|/::notice title=xapk::/'
+          head -60 informe_xapk.txt
+
+      - name: Publicar informe xapk en la rama
+        if: inputs.xapk_id != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          [ -f informe_xapk.txt ] || exit 0
+          mkdir -p docs/informes
+          cp informe_xapk.txt docs/informes/informe_xapk_ultimo.txt
+          cp informe_xapk.txt "docs/informes/informe_xapk_${GITHUB_SHA:0:7}.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/informes && git commit -m "informe XAPK ${GITHUB_SHA:0:7} (automatico)" || echo "::warning title=xapk::nada que commitear"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning title=xapk::no se pudo publicar"
+
+      - name: Informe del APK (ABI, ELF y simbolos del hook)
+        continue-on-error: true
+        run: |
+          set +e
+          python3 tools/inspect_apk.py com_firsttouchgames_fts15.apk work > informe_apk.txt 2>&1
+          echo "informe: $(wc -l < informe_apk.txt) lineas, $(wc -c < informe_apk.txt) bytes"
+          # Lo esencial se publica como anotaciones del run (maximo 10 por paso), asi queda
+          # legible desde la API aunque el log o el artefacto no sean descargables.
+          grep "^RESUMEN|" informe_apk.txt | head -8 | sed 's/^RESUMEN|/::notice title=informe::/'
+          tail -30 informe_apk.txt
       - uses: actions/upload-artifact@v4
         with:
           name: FTS15_menuhook
           path: FTS15_menuhook.apk
+      # El informe completo se publica en la rama: el log y los artefactos de Actions
+      # viven en dominios que no siempre son accesibles; el archivo en git si lo es.
+      - name: Publicar informe completo en la rama
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          mkdir -p docs/informes
+          DESTINO="docs/informes/informe_apk_${GITHUB_SHA:0:7}.txt"
+          cp informe_apk.txt "$DESTINO" 2>/dev/null || echo "sin informe" > "$DESTINO"
+          # indice con el ultimo informe, sin duplicar: se sobrescribe siempre
+          cp informe_apk.txt docs/informes/informe_apk_ultimo.txt 2>/dev/null || true
+          printf '# Informes de APK\n\nGenerado por el workflow. El archivo `_ultimo.txt` se\nsobrescribe en cada corrida; los demas llevan el commit en el nombre.\n' > docs/informes/README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/informes
+          git commit -m "informe APK ${GITHUB_SHA:0:7} (automatico)" || echo "::warning title=informe::nada que commitear (revisar .gitignore)"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || { echo "::warning title=informe::no se pudo publicar el informe en la rama (permisos o rama protegida)"; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: informe_apk
+          path: informe_apk.txt

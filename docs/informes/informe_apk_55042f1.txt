@@ -1,0 +1,3583 @@
+
+== APK ==
+  archivo: com_firsttouchgames_fts15.apk
+  tamano:  51075133 bytes (48.7 MiB)
+  sha256:  f9a85bdeee70417b589a13faaca97b753fa20c6b35296a9425d2dddbe06f2779
+
+== ABIs en el APK ==
+  entradas totales: 371 | librerias .so: 2
+RESUMEN|ABIs en el APK: armeabi-v7a, x86
+  armeabi-v7a     1 .so  6.8 MiB
+          6.85 MiB  lib/armeabi-v7a/libFTS15.so
+  x86             1 .so  8.0 MiB
+          8.00 MiB  lib/x86/libFTS15.so
+
+== Arquitectura de cada .so ==
+  lib/armeabi-v7a/libFTS15.so        ARM        7011.6 KiB  secciones=21 .dynsym=si EABI5/softfp flags=0x05000202
+RESUMEN|lib/armeabi-v7a/libFTS15.so: ARM EABI5/softfp flags=0x05000202
+  lib/x86/libFTS15.so                x86        8190.1 KiB  secciones=21 .dynsym=si
+RESUMEN|lib/x86/libFTS15.so: x86
+RESUMEN|sha256 lib/armeabi-v7a/libFTS15.so = 5cba7b90d8815f25f54c18774e77ae19f12e5e695de2b8c8035118b6ea72e19b (7179908 bytes)
+RESUMEN|sha256 lib/x86/libFTS15.so = a052f1b78c1f98de2489b060c24e8594726eef4ec6e8cfb49defe21fbb0b2a38 (8386636 bytes)
+
+== libFTS15.so: simbolos del hook -> lib/armeabi-v7a/libFTS15.so ==
+  (7179908 bytes)
+  lib/armeabi-v7a/libFTS15.so: 18469 simbolos en .dynsym
+
+== Simbolos que usan los hooks ==
+  rol                            encontrado direccion primeros words / veredicto
+  AddComponent                   si       0x001f80e4 e92d48f0 e24dd018 e1a04000 e28d0008  OK: prologo coincide con el hook
+RESUMEN|AddComponent @0x001f80e4 words=e92d48f0 e24dd018 -> OK: prologo coincide con el hook
+  SetPosition                    si       0x001dd9dc e59dc000 e5801004 e5801084 e5802008  
+  SetW                           si       0x001da81c e92d4830 e1a04001 e1a05000 ebfd9d4a  
+  SetH                           si       0x001da83c e92d4830 e1a04001 e1a05000 ebfd8f7a  
+  SetScroller                    si       0x001de634 e5802014 e5801018 e12fff1e e5901018  
+  Scroller_Init                  si       0x00207294 e92d4ff0 e24dd004 e1a04000 e1a05001  
+  Scroller_SetScrollableArea     si       0x0020744c e92d4800 e24dd008 e590e014 e35e0000  
+  Scroller_SetTouchableArea      si       0x002074a0 e92d4800 e24dd008 e590e014 e35e0000  
+  Scroller_SetStyle              si       0x002074f4 e92d4830 ed2d8b02 e590c014 e35c0000  
+  Scroller_SetCharacteristics    si       0x00207584 e590c014 e35c0000 0a00000d e590001c  
+  LoadPlayers                    si       0x001aef6c e92d4bf0 e24ddf86 e1a06000 e59f0168  OK: prologo coincide con el hook
+RESUMEN|LoadPlayers @0x001aef6c words=e92d4bf0 e24ddf86 -> OK: prologo coincide con el hook
+  LoadTeams                      si       0x001aecb8 e92d4ff0 e24ddf89 e24dda01 e1a08000  OK: prologo coincide con el hook
+RESUMEN|LoadTeams @0x001aecb8 words=e92d4ff0 e24ddf89 -> OK: prologo coincide con el hook
+  ms_pInstance                   si       0x716200  (no legible en .text)
+  game new[]                     si       0x003b55ec e1a03000 e1a00001 e1a01003 eaf5ff54  
+
+== Simbolos exportados de interes (CFE*, CDataBase, Scroller, memoria) ==
+  total=2819 (se listan hasta 400)
+    0x0044d870 _Z11XGSNet_Init15EXGSNetConnTypeP24TXGSNetPlatformInitParamPFi19EXGSNetCallbackTypePvE13EXGSMemHeapIDS3_
+    0x00156c04 _Z11XMATH_Dot_FP9TPointF3DS0_
+    0x0015a268 _Z12XMLAddPosF3D9TPointF3D17CXGSXmlWriterNodePKcS2_
+    0x00159d78 _Z12XMLGetPosF3D17CXGSXmlReaderNodePKcS1_9TPointF3D
+    0x00153760 _Z15XMATH_NormalizeP7TPointFf
+    0x00156214 _Z17XMATH_Distance3DFP9TPointF3DS0_
+    0x001cef14 _Z18FEBU_PercentageBoxfffffbibP9CFEButton
+    0x00156ee4 _Z18XMATH_GetCurvePosF7TPointFS_S_f
+    0x0015430c _Z22XMATH_DistPointToLineF9TPointF3DS_S_PS_Pf
+    0x0017b79c _Z23GFXCAMERA_ScreenToWorldP12CXGSVector32P6TPointf
+    0x0030f1f8 _Z25GM_GetPlayerNearestPointFi6TPointiii
+    0x0030f2e4 _Z26GM_GetPlayerNearestPointFXi6TPointPbiiii
+    0x00207698 _Z29ScrollerHelper_ProcessTouchesP11CFEScroller7TPointF
+    0x0020785c _Z30ScrollerHelper_ProcessVelocityP11CFEScroller7TPointF
+    0x00207884 _Z30ScrollerHelper_ProcessWrappingP11CFEScroller
+    0x00207e70 _Z35ScrollerHelper_ProcessTouchHeldDownP11CFEScroller7TPointF
+    0x002080a8 _Z35ScrollerHelper_ProcessTouchReleasedP11CFEScroller7TPointF5TRect
+    0x0020797c _Z36ScrollerHelper_ProcessSnapToBoundaryP11CFEScrolleri
+    0x00207d34 _Z36ScrollerHelper_ProcessTouchPressDownP11CFEScroller7TPointF5TRect
+    0x001deef4 _ZN10CFEControl17RenderControlTextE6TImagefffiiiii
+    0x001deb0c _ZN10CFEControl4InitEv
+    0x001deb10 _ZN10CFEControl6RenderEv
+    0x001df138 _ZN10CFEControl7ProcessEv
+    0x001deac4 _ZN10CFEControlC1E14EFEControlMode
+    0x001deac4 _ZN10CFEControlC2E14EFEControlMode
+    0x001deafc _ZN10CFEControlD0Ev
+    0x001deaf8 _ZN10CFEControlD1Ev
+    0x001deaf8 _ZN10CFEControlD2Ev
+    0x001e0dec _ZN10CFEEditKit11SetHomeAwayEb
+    0x001e1630 _ZN10CFEEditKit11SetKitTexIDEbi
+    0x007307a4 _ZN10CFEEditKit11s_eViewModeE
+    0x001e1240 _ZN10CFEEditKit12RenderPlayerEbb
+    0x006c428c _ZN10CFEEditKit12s_iKitTexIDsE
+    0x00730728 _ZN10CFEEditKit12s_pCharacterE
+    0x0073072c _ZN10CFEEditKit13s_tPlayerInfoE
+    0x007307a8 _ZN10CFEEditKit14s_ePlayerStateE
+    0x007306d8 _ZN10CFEEditKit17s_p3DModelTextureE
+    0x001e11e8 _ZN10CFEEditKit18UpdatePlayerRenderEv
+    0x001e1720 _ZN10CFEEditKit19CreateRenderTargetsEv
+    0x007306d0 _ZN10CFEEditKit22s_p3DModelRenderTargetE
+    0x001e0c90 _ZN10CFEEditKit24UpdateNameNumberTexturesEiPi
+    0x007306e4 _ZN10CFEEditKit4s_fHE
+    0x007306e0 _ZN10CFEEditKit4s_fWE
+    0x001e1030 _ZN10CFEEditKit6RenderEv
+    0x001e15b8 _ZN10CFEEditKit7ProcessEv
+    0x006c4288 _ZN10CFEEditKit7s_bHomeE
+    0x006c4294 _ZN10CFEEditKit7s_fYRotE
+    0x001e0cf4 _ZN10CFEEditKit8SetStateE14EKEPlayerState
+    0x006c4284 _ZN10CFEEditKit8s_fScaleE
+    0x007306cc _ZN10CFEEditKit9s_bActiveE
+    0x006c4298 _ZN10CFEEditKit9s_iTeamIDE
+    0x007306e8 _ZN10CFEEditKit9s_mMatrixE
+    0x007307a0 _ZN10CFEEditKit9s_pPlayerE
+    0x001e0974 _ZN10CFEEditKitC1EffffiPi
+    0x001e0974 _ZN10CFEEditKitC2EffffiPi
+    0x001e1020 _ZN10CFEEditKitD0Ev
+    0x001e0e60 _ZN10CFEEditKitD1Ev
+    0x001e0e60 _ZN10CFEEditKitD2Ev
+    0x001c489c _ZN10CFEEffects11LogicUpdateEv
+    0x001c5e98 _ZN10CFEEffects11ParticleAddE11EFEParticleP12CXGSVector32S2_S2_iffjfffS2_f
+    0x001c6624 _ZN10CFEEffects12RotatePointZER12CXGSVector32PS0_f
+    0x00716484 _ZN10CFEEffects13ms_tParticlesE
+    0x001c4be0 _ZN10CFEEffects14ParticleRenderEv
+    0x0071d244 _ZN10CFEEffects14ms_pVertexListE
+    0x0071d248 _ZN10CFEEffects14ms_tTicketAnimE
+    0x001c48b8 _ZN10CFEEffects15ParticleProcessEv
+    0x001c7a20 _ZN10CFEEffects16StopAllParticlesEv
+    0x0071647c _ZN10CFEEffects16ms_fXScaleAdjustE
+    0x00716480 _ZN10CFEEffects16ms_fYScaleAdjustE
+    0x001c7164 _ZN10CFEEffects17InitStaticTwinkleEffffiii
+    0x001c6258 _ZN10CFEEffects17ParticleRenderGenEP11TFEParticle
+    0x001c7a58 _ZN10CFEEffects17StopAllAnimationsEv
+    0x001c7220 _ZN10CFEEffects18InitRectTracerAnimEP5TRectbbfib
+    0x001c7d2c _ZN10CFEEffects18StopCreditFountainEv
+    0x0071cc84 _ZN10CFEEffects18ms_tRectTraceAnimsE
+    0x001c66ac _ZN10CFEEffects19InitTicketAnimationEfff
+    0x001c80a0 _ZN10CFEEffects19StopRectTracerAnimsEv
+    0x001c8198 _ZN10CFEEffects19StopTicketAnimationEv
+    0x0071d224 _ZN10CFEEffects19ms_tVIPPurchaseAnimE
+    0x001c4ac8 _ZN10CFEEffects20FEParticleMaterialCBEPK12CXGSMatLibIDiRP11CXGSTexturePv
+    0x001c6ca8 _ZN10CFEEffects20InitParticleFountainEff11EFEParticlei
+    0x001c6018 _ZN10CFEEffects20StopTwinkleAnimationEP18TStaticTwinkleAnim
+    0x001c69dc _ZN10CFEEffects21InitFireworkAnimationEffj
+    0x001c7d94 _ZN10CFEEffects21StopTwinkleAnimationsEv
+    0x001c5af0 _ZN10CFEEffects22ProcessTicketAnimationEv
+    0x0071d240 _ZN10CFEEffects22ms_pVertexListAdvancedE
+    0x0071cf84 _ZN10CFEEffects22ms_tStaticTwinkleAnimsE
+    0x001c7228 _ZN10CFEEffects23InitHorizontalPulseAnimEffiiii
+    0x001c8130 _ZN10CFEEffects23StopRectTracerAnimationEP19TRectangleTraceAnim
+    0x001c7420 _ZN10CFEEffects24InitVIPPurchaseAnimationEv
+    0x001c74b4 _ZN10CFEEffects24ProcessConfettiAnimationEv
+    0x001c7230 _ZN10CFEEffects24ProcessLevelUpCircleAnimEfff
+    0x001c77b0 _ZN10CFEEffects24StopVIPPurchaseAnimationEv
+    0x0071d0e4 _ZN10CFEEffects24ms_tHorizontalPulseAnimsE
+    0x001c51b4 _ZN10CFEEffects26ProcessRectangleAnimationsEv
+    0x001c77d4 _ZN10CFEEffects26ProcessVerticalXPWaterfallEfff
+    0x001c6138 _ZN10CFEEffects28StopHorizontalPulseAnimationEP20THorizontalPulseAnim
+    0x001c7df4 _ZN10CFEEffects29StopHorizontalPulseAnimationsEv
+    0x001c54c8 _ZN10CFEEffects30ProcessStaticTwinkleAnimationsEv
+    0x001c5d3c _ZN10CFEEffects31ProcessVIPPassPurchaseAnimationEv
+    0x001c57f0 _ZN10CFEEffects32ProcessHorizontalPulseAnimationsEv
+    0x001c4dd0 _ZN10CFEEffects32ProcessParticleRectangleMovementEP11TFEParticleP19TRectangleTraceAnimfb
+    0x001c4590 _ZN10CFEEffects4InitEv
+    0x001c4b08 _ZN10CFEEffects6RenderEv
+    0x001c487c _ZN10CFEEffects6UpdateEf
+    0x001c47e4 _ZN10CFEEffects8ShutdownEv
+    0x0026d958 _ZN10CFESLineup10SetupPitchEv
+    0x00737988 _ZN10CFESLineup10ms_eTMModeE
+    0x0026d614 _ZN10CFESLineup11SetupTablesEv
+    0x0026e728 _ZN10CFESLineup12InitHelpTextEv
+    0x00271c28 _ZN10CFESLineup12IsFullscreenEv
+    0x0026e874 _ZN10CFESLineup12ReinitScreenEv
+    0x0026e4a0 _ZN10CFESLineup12SetupButtonsEv
+    0x007379d8 _ZN10CFESLineup12m_pPanelMenuE
+    0x00270648 _ZN10CFESLineup13ProcessTablesEP14CFEPanelScreenb
+    0x0026fd30 _ZN10CFESLineup13ReSetupTablesEP14CFEPanelScreenb
+    0x00737980 _ZN10CFESLineup13ms_pRolesMenuE
+    0x0073795c _ZN10CFESLineup13ms_pTeamTableE
+    0x0027122c _ZN10CFESLineup14EditShirtNumCBEiPv
+    0x0026dd04 _ZN10CFESLineup14SetupRolesMenuEv
+    0x00270acc _ZN10CFESLineup14UnlistPlayerCBEiPv
+    0x0073798c _ZN10CFESLineup14ms_eLineupModeE
+    0x002717f8 _ZN10CFESLineup15InvestConfirmCBEiPv
+    0x00270944 _ZN10CFESLineup15OfferContractCBEiPv
+    0x00270dfc _ZN10CFESLineup15ReleasePlayerCBEiPv
+    0x007379b8 _ZN10CFESLineup15ms_bSetupTablesE
+    0x007379d0 _ZN10CFESLineup15ms_iPlayerCountE
+    0x00737964 _ZN10CFESLineup15ms_pTacticsMenuE
+    0x0073796c _ZN10CFESLineup15ms_uPlayerCountE
+    0x0026da74 _ZN10CFESLineup16SetupTacticsMenuEv
+    0x00737984 _ZN10CFESLineup16ms_bReInitScreenE
+    0x00737990 _ZN10CFESLineup16ms_pPlayerDialogE
+    0x0026e2dc _ZN10CFESLineup17SetupPlayerDialogEi
+    0x007379b9 _ZN10CFESLineup17ms_bUpdateButtonsE
+    0x007379b0 _ZN10CFESLineup17ms_pCurrentPlayerE
+    0x00271310 _ZN10CFESLineup18HealPlayerCallbackEiPv
+    0x00737970 _ZN10CFESLineup18m_iLineupFormationE
+    0x007379d4 _ZN10CFESLineup18ms_bUpdateScrollerE
+    0x00737978 _ZN10CFESLineup19m_iInitialFormationE
+    0x00737974 _ZN10CFESLineup19m_iLineupPhilosophyE
+    0x00270c60 _ZN10CFESLineup20TransferListPlayerCBEiPv
+    0x0073797c _ZN10CFESLineup20m_iInitialPhilosophyE
+    0x00737994 _ZN10CFESLineup20ms_tBuildKitTexturesE
+    0x0026e638 _ZN10CFESLineup22DisableOptionsIfNeededEv
+    0x00271894 _ZN10CFESLineup22RenewContractConfirmCBEiPv
+    0x007379b4 _ZN10CFESLineup22ms_pCurrentPlayerStateE
+    0x007379bc _ZN10CFESLineup22ms_tTableSelectionInfoE
+    0x0027174c _ZN10CFESLineup33SetRenewPlayerContractButtonStateEv
+    0x00271458 _ZN10CFESLineup4ExitEv
+    0x0026d178 _ZN10CFESLineup4InitEPvS0_
+    0x00271628 _ZN10CFESLineup6RenderEv
+    0x0026e8a8 _ZN10CFESLineup7ProcessEv
+    0x00271684 _ZN10CFESLineup8Render3DEv
+    0x00737968 _ZN10CFESLineup8ms_pTeamE
+    0x00737960 _ZN10CFESLineup9ms_pPitchE
+    0x0026d124 _ZN10CFESLineupC1Ev
+    0x0026d124 _ZN10CFESLineupC2Ev
+    0x00271c18 _ZN10CFESLineupD0Ev
+    0x0023cf9c _ZN10CFESReplay11SetDebugCamEb
+    0x0023cfcc _ZN10CFESReplay12InitHelpTextEv
+    0x0023cfd0 _ZN10CFESReplay12IsFullscreenEv
+    0x007345cc _ZN10CFESReplay12ms_pKeyboardE
+    0x0023ab78 _ZN10CFESReplay14InitialiseSaveEv
+    0x0023a9dc _ZN10CFESReplay18ReplaySaveCallbackEiPv
+    0x006c4cfc _ZN10CFESReplay21ms_bHideReplayButtonsE
+    0x0023ab40 _ZN10CFESReplay28ReplaySaveFTSAccountCallbackEiPv
+    0x0023cf3c _ZN10CFESReplay4ExitEv
+    0x0023ab9c _ZN10CFESReplay4InitEPvS0_
+    0x0023c740 _ZN10CFESReplay6RenderEv
+    0x0023acec _ZN10CFESReplay7ProcessEv
+    0x0023cfbc _ZN10CFESReplayD0Ev
+    0x001d8578 _ZN11CFE3DPlayer13Render3DPropsEv
+    0x001d7da0 _ZN11CFE3DPlayer14SetFaceForwardEv
+    0x001d80fc _ZN11CFE3DPlayer15LoadKitTexturesERK18CXGSTexLoadOptions
+    0x001d7db8 _ZN11CFE3DPlayer15SetFaceBackwardEv
+    0x001d87cc _ZN11CFE3DPlayer16SetPlayerKitTypeE12EPlayerKitID
+    0x001d8858 _ZN11CFE3DPlayer17UpdatePlayerAtlasEP11TPlayerInfo
+    0x001d89a0 _ZN11CFE3DPlayer18GetHeadshotTextureEv
+    0x001d833c _ZN11CFE3DPlayer18UpdatePlayerRenderEv
+    0x001d8264 _ZN11CFE3DPlayer21CalculatePlayerMatrixEv
+    0x001d7dc8 _ZN11CFE3DPlayer4InitEiiP11TPlayerInfo12EPlayerKitIDP21TBuildKitTeamTexturesb
+    0x001d85b0 _ZN11CFE3DPlayer6RenderEb
+    0x001d8948 _ZN11CFE3DPlayer6SetPosEffff
+    0x001d7d80 _ZN11CFE3DPlayer7GetYRotEv
+    0x001d8360 _ZN11CFE3DPlayer7ProcessEv
+    0x001d7d98 _ZN11CFE3DPlayer7SetYRotEf
+    0x001d7d88 _ZN11CFE3DPlayer8GetDestYEv
+    0x001d8548 _ZN11CFE3DPlayer8Render2DEv
+    0x001d7db0 _ZN11CFE3DPlayer8RotatingEv
+    0x001d7d90 _ZN11CFE3DPlayer8SetDestYEf
+    0x001d8940 _ZN11CFE3DPlayer8SetScaleEf
+    0x001d7b0c _ZN11CFE3DPlayer8ShutdownEv
+    0x001d8868 _ZN11CFE3DPlayer9UpdateKitEP11TPlayerInfo12EPlayerKitID
+    0x001d7ae8 _ZN11CFE3DPlayerC1Ev
+    0x001d7ae8 _ZN11CFE3DPlayerC2Ev
+    0x001d7d6c _ZN11CFE3DPlayerD1Ev
+    0x001d7d6c _ZN11CFE3DPlayerD2Ev
+    0x001e9564 _ZN11CFEHelpText12GetTextWidthEv
+    0x007307b0 _ZN11CFEHelpText25m_pPageSelectorTotalPagesE
+    0x007307ac _ZN11CFEHelpText26m_pPageSelectorCurrentPageE
+    0x001e8150 _ZN11CFEHelpText4InitE15EHelpTextButtonPKwiii
+    0x001e846c _ZN11CFEHelpText6RenderEbb
+    0x001e9560 _ZN11CFEHelpText6RenderEv
+    0x001eaef0 _ZN11CFEHelpText7ProcessEv
+    0x001e8438 _ZN11CFEHelpText7SetTextEPKw
+    0x001e80b0 _ZN11CFEHelpTextC1Ev
+    0x001e80b0 _ZN11CFEHelpTextC2Ev
+    0x001eaee0 _ZN11CFEHelpTextD0Ev
+    0x001ecaf0 _ZN11CFEKeyboard10GetKeyRectEhP5TRectb
+    0x001ecfa8 _ZN11CFEKeyboard12ShowKeyboardEb
+    0x001edb94 _ZN11CFEKeyboard13GetKeyTextureEP6TImageh
+    0x001ed6e0 _ZN11CFEKeyboard13HideTextFieldEv
+    0x001ed6d4 _ZN11CFEKeyboard13ShowTextFieldEv
+    0x001edb8c _ZN11CFEKeyboard14SetMaxNumCharsEi
+    0x001ecfb0 _ZN11CFEKeyboard15GetStringLengthEv
+    0x001ecf1c _ZN11CFEKeyboard16GetKeyArrayIndexEh
+    0x001edac0 _ZN11CFEKeyboard18CheckMinimumLengthEv
+    0x001ec3c0 _ZN11CFEKeyboard18SetPlaceHolderTextEPKw
+    0x001edc34 _ZN11CFEKeyboard19GetKeyTextureHandleEP6TImageh
+    0x001edcf0 _ZN11CFEKeyboard19SetEnteringPasswordEb
+    0x001ec2c8 _ZN11CFEKeyboard21RecalculateRowOffsetsEv
+    0x001edb88 _ZN11CFEKeyboard25ClearTextfieldOnBeginEditEb
+    0x001edcec _ZN11CFEKeyboard4HideEv
+    0x001edce8 _ZN11CFEKeyboard4ShowEv
+    0x001ec214 _ZN11CFEKeyboard5SetupEv
+    0x001ecf28 _ZN11CFEKeyboard5SpaceEv
+    0x001edcd4 _ZN11CFEKeyboard6GetKeyEhh
+    0x001ecfb8 _ZN11CFEKeyboard6RenderEv
+    0x001ec3c4 _ZN11CFEKeyboard7ProcessEv
+    0x001ecf74 _ZN11CFEKeyboard9BackSpaceEv
+    0x001edb48 _ZN11CFEKeyboard9GetStringEv
+    0x001ed6ec _ZN11CFEKeyboard9RenderKeyEhb
+    0x001edb50 _ZN11CFEKeyboard9SetStringEPKw
+    0x001ec078 _ZN11CFEKeyboardC1EbPKw13EKeyboardTypefb
+    0x001ec078 _ZN11CFEKeyboardC2EbPKw13EKeyboardTypefb
+    0x001ec26c _ZN11CFEKeyboardD0Ev
+    0x001ec218 _ZN11CFEKeyboardD1Ev
+    0x001ec218 _ZN11CFEKeyboardD2Ev
+    0x007309ac _ZN11CFENewsFeed10ms_fHeightE
+    0x001f60d4 _ZN11CFENewsFeed12ClearStringsEv
+    0x001f6444 _ZN11CFENewsFeed16RenderAllStringsEiff
+    0x00730998 _ZN11CFENewsFeed16ms_ppNewsStringsE
+    0x0073099c _ZN11CFENewsFeed17ms_iNextNewsAddedE
+    0x006c46b4 _ZN11CFENewsFeed19ms_iMaxNumberOfNewsE
+    0x007309a0 _ZN11CFENewsFeed20ms_iStartingPositionE
+    0x001f6680 _ZN11CFENewsFeed25RandomiseStartingPositionEv
+    0x001f6188 _ZN11CFENewsFeed4InitEv
+    0x001f5f78 _ZN11CFENewsFeed5SetupEfff
+    0x007309a4 _ZN11CFENewsFeed5ms_fXE
+    0x007309a8 _ZN11CFENewsFeed5ms_fYE
+    0x001f62d4 _ZN11CFENewsFeed6RenderEv
+    0x001f659c _ZN11CFENewsFeed7AddNewsEPw
+    0x001f6298 _ZN11CFENewsFeed7ProcessEv
+    0x001f5fe0 _ZN11CFENewsFeed8ShutDownEv
+    0x001f6798 _ZN11CFENewsFeed9ClearNewsEv
+    0x006c46b8 _ZN11CFENewsFeed9ms_iSpeedE
+    0x00227f08 _ZN11CFESControl12InitHelpTextEv
+    0x0022877c _ZN11CFESControl12IsFullscreenEv
+    0x00227e78 _ZN11CFESControl12SetSelectionEv
+    0x002285d8 _ZN11CFESControl13GetCurrentTabEv
+    0x00228680 _ZN11CFESControl17GetControlOptionsEi
+    0x00227704 _ZN11CFESControl22SetupOnTouchDescTablesEv
+    0x00228450 _ZN11CFESControl37LogFlurryEventsControlSettingsChangedEv
+    0x00227f58 _ZN11CFESControl4ExitEv
+    0x00227060 _ZN11CFESControl4InitEPvS0_
+    0x002285e0 _ZN11CFESControl6RenderEv
+    0x00227fe8 _ZN11CFESControl7ProcessEv
+    0x00227640 _ZN11CFESControl8InitMenuEv
+    0x0022876c _ZN11CFESControlD0Ev
+    0x00228784 _ZN11CFESCredits12InitHelpTextEv
+    0x00229338 _ZN11CFESCredits12IsFullscreenEv
+    0x00228b8c _ZN11CFESCredits15LoadCreditsTextEi
+    0x00228b90 _ZN11CFESCredits16FTSCreditsStringEi
+    0x00228c38 _ZN11CFESCredits4ExitEv
+    0x002287ac _ZN11CFESCredits4InitEPvS0_
+    0x00228f00 _ZN11CFESCredits6RenderEv
+    0x00228c68 _ZN11CFESCredits7ProcessEv
+    0x00229328 _ZN11CFESCreditsD0Ev
+    0x0022b39c _ZN11CFESFTSInfo12InitHelpTextEv
+    0x0022b4b4 _ZN11CFESFTSInfo12IsFullscreenEv
+    0x0022b3c4 _ZN11CFESFTSInfo4ExitEv
+    0x0022b350 _ZN11CFESFTSInfo4InitEPvS0_
+    0x0022b410 _ZN11CFESFTSInfo6RenderEv
+    0x0022b3c8 _ZN11CFESFTSInfo7ProcessEv
+    0x0022b4a4 _ZN11CFESFTSInfoD0Ev
+    0x00235160 _ZN11CFESOptions12InitHelpTextEv
+    0x00236580 _ZN11CFESOptions12IsFullscreenEv
+    0x00236174 _ZN11CFESOptions13InformationCBEiPv
+    0x00234fe8 _ZN11CFESOptions13InitPanelMenuEv
+    0x002362cc _ZN11CFESOptions14GetGameOptionsEi
+    0x002351a0 _ZN11CFESOptions14UpdateHelpTextEv
+    0x002354a8 _ZN11CFESOptions17ForceSaveSettingsEv
+    0x002351e4 _ZN11CFESOptions18SetAdvancedOptionsEv
+    0x002354c4 _ZN11CFESOptions22DeleteTwitterUsernamesEv
+    0x002361b8 _ZN11CFESOptions26InitialiseTwitterMenuItemsEv
+    0x00235ad4 _ZN11CFESOptions34LogFlurryEventsGameSettingsChangedEv
+    0x00235360 _ZN11CFESOptions4ExitEv
+    0x002346b8 _ZN11CFESOptions4InitEPvS0_
+    0x002361bc _ZN11CFESOptions6RenderEv
+    0x002354c8 _ZN11CFESOptions7ProcessEv
+    0x00234818 _ZN11CFESOptions8InitMenuEi
+    0x002362c8 _ZN11CFESOptions8Render3DEv
+    0x0023653c _ZN11CFESOptionsD0Ev
+    0x00236500 _ZN11CFESOptionsD2Ev
+    0x0023a924 _ZN11CFESPreGame11GetLoadGameEv
+    0x0023a65c _ZN11CFESPreGame11SetLoadGameEv
+    0x007334ac _ZN11CFESPreGame11s_bLoadGameE
+    0x00239cd8 _ZN11CFESPreGame12InitHelpTextEv
+    0x0023a9d4 _ZN11CFESPreGame12IsFullscreenEv
+    0x0023a82c _ZN11CFESPreGame13ApplySyncDataEv
+    0x006c4cec _ZN11CFESPreGame14m_iTHScoreAwayE
+    0x006c4ce8 _ZN11CFESPreGame14m_iTHScoreHomeE
+    0x0023a790 _ZN11CFESPreGame20PreGamePacketReceiveEv
+    0x00239814 _ZN11CFESPreGame20SquadConfirmCallbackEiPv
+    0x00239408 _ZN11CFESPreGame21SimulateMatchCallbackEiPv
+    0x00239d5c _ZN11CFESPreGame4ExitEv
+    0x0023986c _ZN11CFESPreGame4InitEPvS0_
+    0x0023a968 _ZN11CFESPreGame6RenderEv
+    0x00239e20 _ZN11CFESPreGame7ProcessEv
+    0x00239944 _ZN11CFESPreGame8InitMenuEv
+    0x0023a944 _ZN11CFESPreGame8Render3DEv
+    0x0023982c _ZN11CFESPreGameC1Ev
+    0x0023982c _ZN11CFESPreGameC2Ev
+    0x0023a9c4 _ZN11CFESPreGameD0Ev
+    0x00206d10 _ZN11CFEScroller10ResetTouchEv
+    0x00206cac _ZN11CFEScroller11IsScrollingEv
+    0x00206bb4 _ZN11CFEScroller12ResetOffsetsEv
+    0x00206c54 _ZN11CFEScroller12SetStartPageEi
+    0x00206ca4 _ZN11CFEScroller12WasScrollingEv
+    0x00206bc8 _ZN11CFEScroller16SetTouchableAreaEffff
+    0x00206bc0 _ZN11CFEScroller17SetScrollableAreaEffff
+    0x00206c34 _ZN11CFEScroller18SetCharacteristicsEbfffb
+    0x00206bd0 _ZN11CFEScroller8SetStyleEii7TPointFf
+    0x00206d2c _ZN11CFEScroller9FindRealXEf
+    0x00206de4 _ZN11CFEScroller9FindRealYEf
+    0x00206ad0 _ZN11CFEScrollerC1Ev
+    0x00206ad0 _ZN11CFEScrollerC2Ev
+    0x00214d64 _ZN11CFEStatsBox11GetStatPosXEP5CStat
+    0x00210784 _ZN11CFEStatsBox11GetStatPosYEP5CStatb
+    0x00215264 _ZN11CFEStatsBox11IsScrollingEv
+    0x0020f978 _ZN11CFEStatsBox11PrintFloatsEiz
+    0x002137b8 _ZN11CFEStatsBox11RenderSquadEP5CStatb
+    0x00214e88 _ZN11CFEStatsBox11RenderTitleEiiiiPwfjjb
+    0x002116c0 _ZN11CFEStatsBox12RenderResultEP5CStatb
+    0x00210e8c _ZN11CFEStatsBox13RenderFixtureEP5CStatb
+    0x00215384 _ZN11CFEStatsBox14PauseScrollingEv
+    0x0020fff0 _ZN11CFEStatsBox14ProcessDefaultEv
+    0x00212ad8 _ZN11CFEStatsBox14RenderTeamInfoEP5CStatb
+    0x0021535c _ZN11CFEStatsBox15IsTransitioningEv
+    0x002143f4 _ZN11CFEStatsBox15RenderAgentListEP5CStatb
+    0x00210ac8 _ZN11CFEStatsBox15RenderBasicTextEP5CStatb
+    0x002148ac _ZN11CFEStatsBox15RenderCoachListEP5CStatb
+    0x002105d8 _ZN11CFEStatsBox15ShouldDuplicateEP5CStat
+    0x0020fa34 _ZN11CFEStatsBox16ProcessScrollingEv
+    0x002108b0 _ZN11CFEStatsBox16RenderBackgroundEiiiifj
+    0x00215114 _ZN11CFEStatsBox17GetTotalTextWidthEv
+    0x002125a0 _ZN11CFEStatsBox17RenderFixtureListEP5CStatb
+    0x00211f2c _ZN11CFEStatsBox17RenderLeagueTableEP5CStatb
+    0x00213eb8 _ZN11CFEStatsBox17RenderManagerInfoEP5CStatb
+    0x002150a8 _ZN11CFEStatsBox18GetTotalTextHeightEv
+    0x00214f7c _ZN11CFEStatsBox19GetAlphaFromTextPosEfff
+    0x00213090 _ZN11CFEStatsBox19RenderTransfersInfoEP5CStatb
+    0x0020fe88 _ZN11CFEStatsBox20ProcessTransitioningEv
+    0x0021510c _ZN11CFEStatsBox22GetTotalTextWidthSpaceEv
+    0x0020e784 _ZN11CFEStatsBox23CalculateStatDimensionsEP5CStati
+    0x00215104 _ZN11CFEStatsBox23GetTotalTextHeightSpaceEv
+    0x0020e628 _ZN11CFEStatsBox5SetupE12EStatBoxTypeiP5CStat20EStatScrollDirection
+    0x0021006c _ZN11CFEStatsBox6RenderEv
+    0x0021516c _ZN11CFEStatsBox7AddStatEP5CStat
+    0x0020f97c _ZN11CFEStatsBox7ProcessEv
+    0x0020f930 _ZN11CFEStatsBox7SetStatEiP5CStat
+    0x00210944 _ZN11CFEStatsBox8GetAlphaEfff
+    0x0020e544 _ZN11CFEStatsBox9SetupRectE5TRectb
+    0x0020e420 _ZN11CFEStatsBoxC1E5TRectb
+    0x0020e420 _ZN11CFEStatsBoxC2E5TRectb
+    0x0020e5dc _ZN11CFEStatsBoxD0Ev
+    0x0020e598 _ZN11CFEStatsBoxD1Ev
+    0x0020e598 _ZN11CFEStatsBoxD2Ev
+    0x0021cbfc _ZN11CFETeamInfo15SetStatsBarsPosEffff
+    0x0021c508 _ZN11CFETeamInfo4InitEi5TRectbbb
+    0x0021c690 _ZN11CFETeamInfo6RenderEv
+    0x0021c688 _ZN11CFETeamInfo7ProcessEv
+    0x0021c424 _ZN11CFETeamInfoC1Ev
+    0x0021c424 _ZN11CFETeamInfoC2Ev
+    0x0021c4ac _ZN11CFETeamInfoD0Ev
+    0x0021c458 _ZN11CFETeamInfoD1Ev
+    0x0021c458 _ZN11CFETeamInfoD2Ev
+    0x003a831c _ZN11CXGSTexture15MallocDataSpaceEiiii13EXGSMemHeapIDb
+    0x003a8260 _ZN11CXGSTextureC1Eiiii13EXGSMemHeapIDb
+    0x003a8260 _ZN11CXGSTextureC2Eiiii13EXGSMemHeapIDb
+    0x001d8d94 _ZN12CFE3DStadium11SetViewModeE16EStadiumViewMode
+    0x001d95ec _ZN12CFE3DStadium12ProcessTouchER12CXGSVector32
+    0x001d8e30 _ZN12CFE3DStadium16GetSectionEditedE15EStadiumSection
+    0x001d8e3c _ZN12CFE3DStadium16SetSectionEditedE15EStadiumSectionb
+    0x001d8d8c _ZN12CFE3DStadium17GetCurrentSectionEv
+    0x001d8e48 _ZN12CFE3DStadium17SetCurrentSectionE15EStadiumSectionP12CXGSVector32
+    0x001d9e90 _ZN12CFE3DStadium18CalcCurrentSectionEv
+    0x001d8dd0 _ZN12CFE3DStadium19GetAnySectionEditedEv
+    0x001d8f40 _ZN12CFE3DStadium20ProcessTouchOverviewER18ESeasonStadiumModeP8CFEPanel
+    0x001d8d38 _ZN12CFE3DStadium4InitERK10TEnvConfigiPFvvE
+  lib/armeabi-v7a/libFTS15.so: 329 imports totales, 79 de GL/EGL
+    GLES2 (gl… ES2)                         78
+    GLES3 (gl*Instanced/VAO/Buffer3)         1
+    EGL                                      0
+    Vulkan                                   0
+    relevantes: glAttachShader, glBindFramebuffer, glCheckFramebufferStatus, glCompileShader, glCompressedTexImage2D, glCreateProgram, glCreateShader, glDeleteFramebuffers, glDeleteProgram, glDeleteShader, glFramebufferRenderbuffer, glFramebufferTexture2D, glGenFramebuffers, glGetProgramInfoLog, glGetProgramiv, glGetShaderInfoLog, glGetShaderiv, glGetString, glLinkProgram, glShaderSource, glTexImage2D, glUseProgram, glValidateProgram
+RESUMEN|GL lib/armeabi-v7a/libFTS15.so: 79 imports GL/EGL | ES2=78 ES3=1 EGL=0 Vulkan=0
+RESUMEN|GL lib/armeabi-v7a/libFTS15.so: dominante ES2 (78 de 79); instanciado/VAO=1 -> el pasto habria que REESCRIBIRLO
+
+== Simbolos de render (via B: portar el pasto al render nativo) ==
+  lib/armeabi-v7a/libFTS15.so: 2226 simbolos de render/dibujo en 296 clases
+
+  == ? (649) ==
+    BN_BLINDING_update
+    BN_consttime_swap
+    BN_swap
+    CAM_iViewAngle
+    CAM_iViewRot
+    CMAC_Update
+    Curl_global_host_cache_dtor
+    Curl_global_host_cache_init
+    Curl_pgrsUpdate
+    Curl_single_getsock
+    Curl_updateconninfo
+    DSO_global_lookup
+    EVP_CipherUpdate
+    EVP_DecodeUpdate
+    EVP_DecryptUpdate
+    EVP_DigestUpdate
+    EVP_EncodeUpdate
+    EVP_EncryptUpdate
+    FE_bGoToInfoScreen
+    FTGLogo
+    GFXAID_bOffsideLineDraw
+    GFXBALL_pModelBall
+    GFXCAMERA_bOverrideViewport
+    GFXCAMERA_fDOFDistance
+    GFXCAMERA_fDefaultFarClipPlane
+    GFXCAMERA_fDefaultNearClipPlane
+    GFXCAMERA_fFOV
+    GFXCAMERA_iViewPortHeight
+    GFXCAMERA_iViewPortWidth
+    GFXCAMERA_mInvView
+    GFXCAMERA_mProjMatrix
+    GFXCAMERA_mViewMatrix
+    GFXCAMERA_vCamDir
+    GFXCAMERA_vCamRight
+    GFXCAMERA_vCamUp
+    GFXCAMERA_vPos
+    GFXCAMERA_vTarget
+    GFXCAMERA_vUp
+    GFXNET_iBallCollidedFrames
+    GFXPLAYER_fLODBiasGlobal
+    GFXPLAYER_iKitTextureID
+    GFXPLAYER_pDebugLineList
+    GFXPLAYER_tGameKitTextures
+    GFXPLAYER_vScreenPos
+    GFXRENDER_bAllowSkipRender
+    GFXRENDER_bEnableScissor
+    GFXRENDER_bForceRender
+    GFXRENDER_bIsDepthPass
+    GFXRENDER_bNetDisturbed
+    GFXRENDER_bRenderBall
+    GFXRENDER_bRenderCameraFlashes
+    GFXRENDER_bRenderCornerFlags
+    GFXRENDER_bRenderEffects
+    GFXRENDER_bRenderEnv
+    GFXRENDER_bRenderGameBloom
+    GFXRENDER_bRenderGoals
+    GFXRENDER_bRenderHUD
+    GFXRENDER_bRenderLensFlare
+    GFXRENDER_bRenderOffsideLine
+    GFXRENDER_bRenderOther
+    GFXRENDER_bRenderPitch
+    GFXRENDER_bRenderPlayerMarkers
+    GFXRENDER_bRenderPlayerShadows
+    GFXRENDER_bRenderPlayers
+    GFXRENDER_bRenderShadows
+    GFXRENDER_bRenderSky
+    GFXRENDER_bRenderStadium
+    GFXRENDER_bRenderStadiumProps
+    GFXRENDER_bRenderWeather
+    GFXRENDER_bSkinPlayers
+    GFXRENDER_fFPS
+    GFXRENDER_iFrameSkipCount
+    GFXRENDER_iTargetTime
+    GFXRENDER_pPostProcess
+    GFXRENDER_tScissorRect
+    GFXRENDER_uLastTime
+    GFXSCENE_bDebugLightingEnabled
+    GFXSCENE_cDayAmbient
+    GFXSCENE_cDayDiffuse
+    GFXSCENE_cDayOvercastAmbient
+    GFXSCENE_cDayOvercastDiffuse
+    GFXSCENE_cDayOvercastSpecular
+    GFXSCENE_cDaySpecular
+    GFXSCENE_cNightAmbient
+    GFXSCENE_cNightDiffuse
+    GFXSCENE_cNightSpecular
+    GFXSCENE_vLightDir
+    GFXSCENE_vNightPos
+    GFXSCENE_vSimpleLightingDir
+    GFXSCENE_vSimpleLightingParams
+    GFXSHADOW_vRenderTarget
+    HMAC_Update
+    Java_com_firsttouchgames_fts15_JNI_SetScreen
+    Java_com_firsttouchgames_fts15_JNI_SetScreenSize
+    Java_com_firsttouchgames_fts15_JNI_areConnectedToGoogle
+    Java_com_firsttouchgames_fts15_JNI_getAreConnectedToGoogle
+    Java_com_firsttouchgames_fts15_JNI_setDeviceModel
+    MC_tSingleTournamentInfo
+    MD4_Update
+    MD5_Update
+    MDC2_Update
+    MR_bReplayViewer
+    NIS_tSceneFlagsInfo
+    OCSP_SINGLERESP_free
+    OCSP_SINGLERESP_it
+    OCSP_SINGLERESP_new
+    RIPEMD160_Update
+    SHA1_Update
+    SHA224_Update
+    SHA256_Update
+    SHA384_Update
+    SHA512_Update
+    SHA_Update
+    SYSIGM_bStartScreenSet
+    SYSIGM_iStartScreen
+    WHIRLPOOL_BitUpdate
+    WHIRLPOOL_Update
+    X509_CRL_set_lastUpdate
+    X509_CRL_set_nextUpdate
+    XGS2D_CurrentTextureUV
+    XGS2D_Platform_bDrawFilled
+    XGS2D_Platform_pCurTexture
+    XGS2D_iOpenScenes
+    XGS2D_pCurrentTexture
+    XNET_bTeamsSwapped
+    X_iCommXRef_GOAL_LATE_DRAW
+    X_iCommXRef_INTRO_DERBY_GLASGOW
+    X_iCommXRef_OUTRO_DRAW
+    X_iCommXRef_player_poss_daglish
+    X_iCommXRef_player_shot_daglish
+    _Z10CAM_Updatei
+    _Z10CanSaveJpgP11CXGSTexturePiS1_Pc
+    _Z10CanSavePngP11CXGSTexturePiS1_Pc
+    _Z10CheckAlphaP9CXGSModel
+    _Z10CheckModelP9CXGSModelib
+    _Z10GL_SetFoulP7CPlayerS0_iii6TPoint
+    _Z10GM_SwapIntRiS_
+    _Z10NIS_Renderv
+    _Z11GL_NewSceneb
+    _Z11GL_SetTouchiib9EKickTypePKc
+    _Z11GetFaceDataP9TXGSModelRPtRii
+    _Z11XGSEndScenev
+    _Z11jpeg_updateP22jpeg_decompress_structPhi
+    _Z12CAM_GetAnglei
+    _Z12FE_GetScreenv
+    _Z12GL_SwapTeamsb
+    _Z12GM_TendAngleii
+    _Z12GPIAP_Updatev
+    _Z13ApplyMatricesP9CXGSModeliP12CXGSVector32S2_ib
+    _Z13CAM_UpdateAllv
+    _Z13FTS2D_DrawBoxffffjf
+    _Z13FTS2D_DrawTexP11CXGSTextureff
+    _Z13FTS2D_DrawTexP6TImageff
+    _Z13GFXCAMERA_SetP8TPoint3DS0_S0_ii
+    _Z13GFXNET_Renderv
+    _Z13GFXNET_Updatev
+    _Z13GFXSCENE_Initv
+    _Z13GM_BlendAngleiii
+    _Z13GenerateNormsP9TXGSModelP12CXGSVector32i
+    _Z13REWIND_Updateb
+    _Z13SYSIGM_Renderv
+    _Z13SaveJpgToFileP11CXGSTextureP8CXGSFile22EXGSTextureSaveQuality
+    _Z13SavePngToFileP11CXGSTextureP8CXGSFile22EXGSTextureSaveQuality
+    _Z13XGSBeginSceneP16CXGSRenderTarget
+    _Z13XGSEnd3DScenev
+    _Z13XGSResetScenev
+    _Z13XGSSetTextureiP11CXGSTexture
+    _Z14AppRenderScenePv
+    _Z14BallMaterialCBPK12CXGSMatLibIDiRP11CXGSTexturePv
+    _Z14Context_Renderv
+    _Z14FEBU_DrawPitchffffjj
+    _Z14GFXBALL_Renderv
+    _Z14GFXFADE_Renderv
+    _Z14GFXFADE_Updateb
+    _Z14GFXRENDER_Initv
+    _Z14GFXSCENE_Applyb
+    _Z14GL_ForfeitGamei
+    _Z14GL_GoallyResetv
+    _Z14GL_IdleProcessv
+    _Z14GL_NewPlayMode9EPlayModeib
+    _Z14GL_PenaltyInitv
+    _Z14GM_BlendAngleFfff
+    _Z14STAT_SwapTeamsv
+    _Z14XGS2D_DrawLineffff
+    _Z14XGS2D_DrawRectffffjfff
+    _Z14XGS2D_EndScenev
+    _Z15CAM_UpdateShakeP7TCameraj
+    _Z15FESU_PrintfGlowffPKwj
+    _Z15FE_BackToScreenbbb
+    _Z15FE_ChangeScreenib
+    _Z15GL_GoallyPushUpi
+    _Z15GL_OffsideResetv
+    _Z15GL_OffsideSetupi
+    _Z15GL_ResetPlayersb
+    _Z15GL_ShootoutInitv
+    _Z15MR_ScaleFrame32v
+    _Z15PitchMaterialCBPK12CXGSMatLibIDiRP11CXGSTexturePv
+    _Z15ReviewRequestCBiPv
+    _Z15SUB_UpdatePropsv
+    _Z15XGS2D_DrawRect4ffffjjjjfff
+    _Z15XGS3D_RenderBoxRK10CXGSAABB32PK12CXGSMatrix32jb
+    _Z15XGSPresentSceneb
+    _Z15XMATH_TendAngleii
+    _Z16AppResetViewportPv
+    _Z16CAM_SetViewPointbi
+    _Z16DrawLineInternalffffjjb
+    _Z16DrawTexInternal2P11CXGSTextureffffjffff
+    _Z16DrawTexInternal4P11CXGSTextureffffjjjjfffffff
+    _Z16DrawTexInternal5P11CXGSTextureffffjjjjjfffffff
+    _Z16FETU_GetTeamLogoPP11CXGSTextureiiiPK18CXGSTexLoadOptions
+    _Z16FE_ScreenInStacki
+    _Z16FTS2D_DrawTexColP11CXGSTextureffj
+    _Z16FTS2D_DrawTexColP6TImageffj
+    _Z16FreeBumpTangentsP9CXGSModel
+    _Z16GFXBALL_RenderFE12CXGSVector32
+    _Z16GFXRENDER_Renderv
+    _Z16GL_CornerProcessv
+    _Z16GL_IsEnergyValidi
+    _Z16GL_OffsideUpdatev
+    _Z16GL_RefGetUrgencyP7CPlayer
+    _Z16GL_ShootoutLogicv
+    _Z16GravelMaterialCBPK12CXGSMatLibIDiRP11CXGSTexturePv
+    _Z16MR_RotateFrame32v
+    _Z16MR_SaveXVIDFramev
+    _Z16MakeViewMatrix32RK12CXGSVector32S1_S1_
+    _Z16PlayerMaterialCBPK12CXGSMatLibIDiRP11CXGSTexturePv
+    _Z16SAT_BlendSamplesP15TSATFrameSampleiP18TSATFrameSample_FPS2_f
+    _Z16SAT_BlendSamplesP15TSATFrameSampleiS0_S0_f
+    _Z16XGS2D_BeginScenev
+    _Z16XGS2D_DrawCircleffftbj
+    _Z16XGS2D_OnFrameEndv
+    _Z16XGS2D_SetTextureP11CXGSTextureP16CXGS2D_TextureUVt
+    _Z16XGS2D_SetTextureP11CXGSTexturet
+    _Z16XGS2D_SetTextureP16CXGSTextureAtlastP16CXGS2D_TextureUVt
+    _Z16XGS2D_SetTextureP16CXGSTextureAtlastt
+    _Z16XGS3D_RenderHullPfiPtiPK12CXGSMatrix32j
+    _Z16XGS3D_RenderLineRK12CXGSVector32S1_j
+    _Z16XGSAnimGetMatrixP9CXGSModeli
+    _Z16XGSAnimGetMatrixP9CXGSModelii
+    _Z16XMATH_BlendAngleiii
+    _Z16XMATH_ClampAngleiii
+    _Z17FEBU_ToggleButtonffffPwjbbb
+    _Z17FESU_DrawTextBoldPKwffj
+    _Z17FE_ReturnToScreenib
+    _Z17FTS2D_DrawLineColffffjb
+    _Z17FTS2D_DrawRectColffffj
+    _Z17FTS2D_DrawRectColffffjjjj
+    _Z17GL_BookingIsValidii
+    _Z17GL_ClearDribblersv
+    _Z17GL_EndHalfProcessv
+    _Z17GL_KickOffProcessv
+    _Z17GL_OfficialsSetupv
+    _Z17GL_OffsideTriggeri
+    _Z17GL_PenaltyProcessv
+    _Z17GL_StaminaProcessv
+    _Z17GL_ThrowInProcessv
+    _Z17GL_UpdatePlayModev
+    _Z17NISTEST_RenderCamv
+    _Z17PlatformMesh_FreeP16CXGSPlatformMesh
+    _Z17SAT_CreateSamplesP15TSATFrameSampleP12TSATAnim_TSXf
+    _Z17XGS2D_DrawLineColffffj
+    _Z17XGS2D_DrawLineP2Pffff
+    _Z17XGSAnimGetBonePosP12CXGSVector32P9CXGSModelii
+    _Z17XGSAnimGetNodePosP12CXGSVector32P9CXGSModeli
+    _Z17XMATH_InterpAngleiiiii
+    _Z17XNET_UpdateAdvertv
+    _Z18AT_GenerateNormalsP9CXGSModel
+    _Z18CAM_CalculateShakeP7TCamera8TPoint3Dj
+    _Z18FESU_DrawCurveTextPKwfff
+    _Z18FETU_ResizeTextureP11CXGSTextureS0_
+    _Z18FETU_ResizeTextureP11CXGSTextureiibb
+    _Z18FE_ForwardToScreenibPvS_
+    _Z18FTS2D_DrawTexScaleP11CXGSTextureffff
+    _Z18FTS2D_DrawTexScaleP6TImageffff
+    _Z18GFXBALL_SetTexture5EBall
+    _Z18GFXRENDER_Shutdownv
+    _Z18GL_FreeKickProcessv
+    _Z18GL_GoalKickProcessv
+    _Z18GL_NewPlayModeStep13EPlayModeStep
+    _Z18GL_OpenPlayProcessv
+    _Z18GL_PossessionCheckv
+    _Z18GL_ValidatePlayersv
+    _Z18ParticleMaterialCBPK12CXGSMatLibIDiRP11CXGSTexturePv
+    _Z18RebuildMipMaps_DX9P11CXGSTexture20EXGSTex_MipGenFilter
+    _Z18SAT_CreateMatricesP12TSATAnim_TSXP12CXGSMatrix32P15TSATFrameSampleiP19TXGSHierarchyHeaderS2_
+    _Z18StripRedundantDataP9CXGSModelb
+    _Z18XGS2D_DrawLineCol2ffffjj
+    _Z18XGS2D_DrawTriangleffffffbj
+    _Z18XGS2D_SetTextureUVP16CXGS2D_TextureUVt
+    _Z18XGS3D_RenderSphereRK12CXGSSphere32PK12CXGSMatrix32jb
+    _Z18XGSFont_GetTexturett
+    _Z19CAM_SetupGameCameraiiiR8TPoint3DS0_S0_Ri
+    _Z19FETU_ResizeTextureIRiii
+    _Z19FTS2D_SetValidImageP6TImageP16CXGS2D_TextureUV
+    _Z19GFXRENDER_PreRenderv
+    _Z19GFXRENDER_UpdateFPSv
+    _Z19GFXUTIL_CopyTextureP11CXGSTextureS0_
+    _Z19GFXUTIL_MorphModel2P9CXGSModelS0_S0_f
+    _Z19GFXUTIL_MorphModel4P9CXGSModelS0_S0_S0_S0_ff
+    _Z19GL_FreeKickIsDirect6TPoint
+    _Z19GL_GameLogicProcessv
+    _Z19GL_NewPlayModeState14EPlayModeState
+    _Z19GL_OfficialsProcessb
+    _Z19GL_OffsideCheckKickii
+    _Z19GL_SetFoulAdvantageP7CPlayerS0_iii6TPoint
+    _Z19GL_SetupNewPlayMode9EPlayMode
+    _Z19GoalFrameConstantCBPK12CXGSMatLibIDS1_R15CShaderRegisterPv
+    _Z19MR_ScaleFrameFast32v
+    _Z19NIS_GetCurrentScenev
+    _Z19RebuildMipMaps_DX11P11CXGSTexture20EXGSTex_MipGenFilter
+    _Z19XGS2D_DrawTriangle3ffffffbjjj
+    _Z19XGSNet_UpdateAdvertPvj
+    _Z20CAM_SetAllViewPointsb
+    _Z20FEBU_DrawCornerImageffffiPKc
+    _Z20FE_DeleteScreenStackiPi
+    _Z20FTS2D_DrawRectColRotffffjfff
+    _Z20FTS2D_DrawTexColCropP11CXGSTextureffjffff
+    _Z20FTS2D_DrawTexColCropP6TImageffjffff
+    _Z20GFXNET_GoalFrameInitv
+    _Z20GFXNET_GoalFrameKillv
+    _Z20GFXUTIL_ClearTextureP11CXGSTexture
+    _Z20GFX_FastOnScreenTestR12CXGSMatrix32R12CXGSVector32S2_
+    _Z20GL_BookingCardPlayerii
+    _Z20GL_CalculateAggScorePh
+    _Z20GL_CalculateBackLinev
+    _Z20GL_KickOffGetPlayersPi
+    _Z20GL_KickOffSetPlayersv
+    _Z20GL_PenaltySetPlayersv
+    _Z20GL_ShootoutSetTakersiPi
+    _Z20GenerateBumpTangentsP9CXGSModel
+    _Z20XDBG_RenderPlayerHUDv
+    _Z20XGS2D_DrawLineP2PColffffj
+    _Z20XGS3D_RenderCylinderRK12CXGSVector32ffPK12CXGSMatrix32jb
+    _Z20XMATH_IsCrossingLineiii
+    _Z21FETU_GetTeamLogoThumbPP11CXGSTextureiiPK18CXGSTexLoadOptions
+    _Z21FTS2D_DrawTexScaleColP11CXGSTextureffffj
+    _Z21FTS2D_DrawTexScaleColP6TImageffffj
+    _Z21FTS2D_DrawTexScaleRotP11CXGSTexturefffffff
+    _Z21FTS2D_DrawTexScaleRotP6TImagefffffff
+    _Z21GFXRENDER_RenderDebugv
+    _Z21GFXRENDER_RenderScenev
+    _Z21GFXUTIL_StencilRenderPFvvE
+    _Z21GL_CheckFoulAdvantagev
+    _Z21GL_ClearFoulAdvantageb
+    _Z21GL_KickOffMovePlayersv
+    _Z21GL_LinesmanGetUrgencyP7CPlayer
+    _Z21GL_PenaltyMovePlayersv
+    _Z21GL_ShootoutSetPlayersb
+    _Z21IGM_MPPauseUpdateLinkv
+    _Z21RebuildMipMaps_IPhoneP11CXGSTexture20EXGSTex_MipGenFilter
+    _Z21SUB_SwapLineupPlayersbi
+    _Z21XGS2D_DrawLineP2PCol2ffffjj
+    _Z21XGS2D_RenderBillboardfffffj
+    _Z21XGSAnimTransformCoordP12CXGSVector32P9CXGSModeli
+    _Z21XGSAnimTransformCoordP12CXGSVector32P9CXGSModelii
+    _Z21XGSShaderOnBeginScenev
+    _Z22CPUAI_UpdateDifficultyi
+    _Z22FETU_PreLoadFETexturesv
+    _Z22FTS2D_DrawTexScaleCropP11CXGSTextureffffffff
+    _Z22FTS2D_DrawTexScaleCropP6TImageffffffff
+    _Z22FTS2D_DrawUnfilledRectffffjfff
+    _Z22GFXCAMERA_GameToScreenP6TPointP8TPoint3D
+    _Z22GFXCAMERA_GameToScreenP6TPointS0_
+    _Z22GFXCAMERA_ScreenToGameP8TPoint3DP6TPointi
+    _Z22GFXNET_GoalFrameRenderi
+    _Z22GFXUTIL_RenderLightDirv
+    _Z22GL_ForfeitGameSetScorei
+    _Z22GL_FreeKickMovePlayersv
+    _Z22GL_InjuryReduceFitnessP11TPlayerInfoP7CPlayer
+    _Z22GL_ProcessAddedTimeNISv
+    _Z22GL_ShootoutMovePlayersb
+    _Z22NISCallback_SubProcessP9CNISScenei
+    _Z22NIS_GetLastFrameActivev
+    _Z22Soccer_Platform_Updatev
+    _Z22XDBG_RenderPlayerDebugv
+    _Z22XGS2D_DrawTexturedRectffffjfff
+    _Z22XGS2D_DrawUnfilledRectffffjfff
+    _Z22XGSAnimTransformNormalP12CXGSVector32P9CXGSModeli
+    _Z22XGSAnimTransformNormalP12CXGSVector32P9CXGSModelii
+    _Z22XGSNet_UpdateMatchDataPvj
+    _Z22XGSSetRenderStateBlocki
+    _Z22XGSTexHandle_PalettiseP11CXGSTextureiibb
+    _Z22XMATH_IsCrossingLine2D6TPointS_S_S_
+    _Z23CreateNativeTexture_DX9P11CXGSTexture
+    _Z23FEBU_DrawPlainTextEmail5TRect9CDateInfoPKwS2_S2_S2_
+    _Z23FESU_DrawTextDropShadowPKwfft10EFontAlignjffj
+    _Z23FETU_RenderLoadingWheelff
+    _Z23FE_SetNextForwardScreenib
+    _Z23GC_SelectPlayerNewScenev
+    _Z23GFXCAMERA_ScreenToWorldP12CXGSVector32P6TPointf
+    _Z23GFXCAMERA_WorldToScreenP6TPointP12CXGSVector32
+    _Z23GFXPLAYER_DrawDebugLineP12CXGSVector32S0_j
+    _Z23GFXRENDER_EnableScissorbiiii
+    _Z23GFX_PreciseOnScreenTestR12CXGSMatrix32R12CXGSVector32S2_
+    _Z23GL_BookingUpdateSentOffv
+    _Z23GL_FreeKickSetUpPlayersb
+    _Z23SAT_CreateMatrixPartialiiP12CXGSMatrix32P15TSATFrameSampleP19TXGSHierarchyHeader
+    _Z23SUB_GetPlayerSwapRatingPK11TPlayerInfoS1_
+    _Z23XGS2D_DrawTexturedRect4ffffjjjjfff
+    _Z23XGS2D_DrawTexturedRect5ffffjjjjjfff
+    ... 249 mas
+
+  == CXGSCamera (56) ==
+    _ZN10CXGSCamera10GetFrustumER13CXGSFrustum32
+    _ZN10CXGSCamera10InitialiseEv
+    _ZN10CXGSCamera10s_tFrustumE
+    _ZN10CXGSCamera11GetPositionER12CXGSVector32
+    _ZN10CXGSCamera11GetViewportERiS0_
+    _ZN10CXGSCamera11SetViewportEiif
+    _ZN10CXGSCamera11s_fFarPlaneE
+    _ZN10CXGSCamera11s_fOrthoTopE
+    _ZN10CXGSCamera11s_tPositionE
+    _ZN10CXGSCamera12SetDirectionERK12CXGSVector32PS1_
+    _ZN10CXGSCamera12s_fNearPlaneE
+    _ZN10CXGSCamera12s_fOrthoLeftE
+    _ZN10CXGSCamera13s_bOrthagonalE
+    _ZN10CXGSCamera13s_fOrthoRightE
+    _ZN10CXGSCamera13s_tViewMatrixE
+    _ZN10CXGSCamera14GetFrustumConeER10CXGSCone32
+    _ZN10CXGSCamera14GetOrientationER12CXGSMatrix32
+    _ZN10CXGSCamera14GetUpDirectionER12CXGSVector32
+    _ZN10CXGSCamera14IsOrthographicEv
+    _ZN10CXGSCamera14SetOrientationERK12CXGSMatrix32
+    _ZN10CXGSCamera14s_fFieldOfViewE
+    _ZN10CXGSCamera14s_fOrthoBottomE
+    _ZN10CXGSCamera14s_tOrientationE
+    _ZN10CXGSCamera15SetOrthographicEffb
+    _ZN10CXGSCamera15SetOrthographicEffffff
+    _ZN10CXGSCamera16GetFrustumSphereER12CXGSSphere32
+    _ZN10CXGSCamera16GetOrthoSettingsERfS0_S0_S0_
+    _ZN10CXGSCamera16s_iViewportWidthE
+    _ZN10CXGSCamera17GetRightDirectionER12CXGSVector32
+    _ZN10CXGSCamera17IsSphereInFrustumERK12CXGSSphere32Pb
+    _ZN10CXGSCamera17s_iViewportHeightE
+    _ZN10CXGSCamera18s_fWidthOverHeightE
+    _ZN10CXGSCamera19ApplyCameraSettingsEv
+    _ZN10CXGSCamera19GetForwardDirectionER12CXGSVector32
+    _ZN10CXGSCamera19GetNearAndFarPlanesERfS0_
+    _ZN10CXGSCamera19SetNearAndFarPlanesEff
+    _ZN10CXGSCamera19s_tProjectionMatrixE
+    _ZN10CXGSCamera20IsAABBInFrustum_FastERK10CXGSAABB32Pb
+    _ZN10CXGSCamera20s_bViewMatrixChangedE
+    _ZN10CXGSCamera21GetPerspectiveOffsetsERfS0_
+    _ZN10CXGSCamera21SetPerspectiveOffsetsEff
+    _ZN10CXGSCamera21s_fPerspectiveXOffsetE
+    _ZN10CXGSCamera21s_fPerspectiveYOffsetE
+    _ZN10CXGSCamera22s_tFrustumBoundingConeE
+    _ZN10CXGSCamera23IsAABBInFrustum_PreciseERK10CXGSAABB32Pb
+    _ZN10CXGSCamera23WorldSpaceToScreenSpaceERK12CXGSVector32RS0_b
+    _ZN10CXGSCamera23s_tViewProjectionMatrixE
+    _ZN10CXGSCamera24s_tFrustumBoundingSphereE
+    _ZN10CXGSCamera26EvaluateMatricesAndFrustumEv
+    _ZN10CXGSCamera26s_bProjectionMatrixChangedE
+    _ZN10CXGSCamera5ResetEv
+    _ZN10CXGSCamera6GetFOVEv
+    _ZN10CXGSCamera6LookAtERK12CXGSVector32PS1_
+    _ZN10CXGSCamera6LookAtERK12CXGSVector32S2_fPS1_
+    _ZN10CXGSCamera6SetFOVEf
+    _ZN10CXGSCamera8ShutdownEv
+
+  == CXGSModel (49) ==
+    _ZN9CXGSModel10AssetMovedEi
+    _ZN9CXGSModel10RenderPartEP12CXGSMatrix32fPbi
+    _ZN9CXGSModel11AllocArraysEi
+    _ZN9CXGSModel11InitMembersEv
+    _ZN9CXGSModel12PrebuildSkinEfi
+    _ZN9CXGSModel13FreeHWBuffersEb
+    _ZN9CXGSModel13SetVertexTypeEv
+    _ZN9CXGSModel14BufferInstanceEP12CXGSMatrix32j
+    _ZN9CXGSModel14GetMaterialIDsEPiii
+    _ZN9CXGSModel14RenderMaterialEP12CXGSMatrix32fi
+    _ZN9CXGSModel15BuildRenderDataEjPK16CXGSMatSetupData
+    _ZN9CXGSModel15RenderInstancesEv
+    _ZN9CXGSModel16PrePhysiqueVertsEf
+    _ZN9CXGSModel16SetPhysiqueVertsEii
+    _ZN9CXGSModel17LoadPlatformModelEP8CXGSFileP17TXGSPlatformModeliRPPtRi
+    _ZN9CXGSModel17PostPhysiqueVertsEv
+    _ZN9CXGSModel17SetOverrideShaderEi
+    _ZN9CXGSModel17SetupRenderStatesEitt
+    _ZN9CXGSModel18GetMaxNumMaterialsEv
+    _ZN9CXGSModel18InitModel_FilenameEPKcRK16CXGSMatSetupData15EModelLoadFlags
+    _ZN9CXGSModel18LoadExtendedHeaderEP8CXGSFilei
+    _ZN9CXGSModel19ProcessPhysiqueVertEP12CXGSMatrix32S1_PfS2_ii
+    _ZN9CXGSModel19RestoreRenderStatesEt
+    _ZN9CXGSModel20InitModel_FileHandleEP8CXGSFileRK16CXGSMatSetupData15EModelLoadFlags
+    _ZN9CXGSModel21GenerateAnimationDataEfPP14TXGSAnimHeader
+    _ZN9CXGSModel21LoadMaterialResourcesERK16CXGSMatSetupData
+    _ZN9CXGSModel22CreateManagedResourcesEv
+    _ZN9CXGSModel22DeleteManagedResourcesEv
+    _ZN9CXGSModel22GenerateAnimationDataTEfPP14TXGSAnimHeader
+    _ZN9CXGSModel23CreateVolatileResourcesEv
+    _ZN9CXGSModel23DeleteVolatileResourcesEv
+    _ZN9CXGSModel23UnloadMaterialResourcesEv
+    _ZN9CXGSModel30GenerateAnimationData_PhysiqueEiifiPP14TXGSAnimHeader
+    _ZN9CXGSModel34GenerateAnimationData_HierarchicalEiifiPP14TXGSAnimHeader
+    _ZN9CXGSModel6RenderEP12CXGSMatrix32f
+    _ZN9CXGSModel8SetVertsEb
+    _ZN9CXGSModel9CopyModelEPKS_RK16CXGSMatSetupData15EModelCopyFlags
+    _ZN9CXGSModel9InitModelEP8CXGSFileRK16CXGSMatSetupData15EModelLoadFlags
+    _ZN9CXGSModelC1EP8CXGSFileRK16CXGSMatSetupData15EModelLoadFlags
+    _ZN9CXGSModelC1EPKS_RK16CXGSMatSetupData15EModelCopyFlags
+    _ZN9CXGSModelC1EPKcRK16CXGSMatSetupData15EModelLoadFlags
+    _ZN9CXGSModelC1Et15EModelLoadFlags
+    _ZN9CXGSModelC2EP8CXGSFileRK16CXGSMatSetupData15EModelLoadFlags
+    _ZN9CXGSModelC2EPKS_RK16CXGSMatSetupData15EModelCopyFlags
+    _ZN9CXGSModelC2EPKcRK16CXGSMatSetupData15EModelLoadFlags
+    _ZN9CXGSModelC2Et15EModelLoadFlags
+    _ZN9CXGSModelD0Ev
+    _ZN9CXGSModelD1Ev
+    _ZN9CXGSModelD2Ev
+
+  == CLoadingScreen (45) ==
+    _ZN14CLoadingScreen10RenderInfoEv
+    _ZN14CLoadingScreen10SetMessageEPKc
+    _ZN14CLoadingScreen10SetPercentEf
+    _ZN14CLoadingScreen10ms_bInitedE
+    _ZN14CLoadingScreen10ms_iTeamIDE
+    _ZN14CLoadingScreen11RenderTeamsEv
+    _ZN14CLoadingScreen11SetupPanelsEv
+    _ZN14CLoadingScreen11SetupTablesEv
+    _ZN14CLoadingScreen11ms_bStartedE
+    _ZN14CLoadingScreen12RenderPanelsEv
+    _ZN14CLoadingScreen12SetMatchInfoEv
+    _ZN14CLoadingScreen12ms_pTeamInfoE
+    _ZN14CLoadingScreen13GetKitForSideEi
+    _ZN14CLoadingScreen13RenderDetailsEv
+    _ZN14CLoadingScreen13SetKitForSideEii
+    _ZN14CLoadingScreen13SetPanelSizesEv
+    _ZN14CLoadingScreen13ms_fStartTimeE
+    _ZN14CLoadingScreen13ms_fTotalTimeE
+    _ZN14CLoadingScreen13ms_pKitRenderE
+    _ZN14CLoadingScreen14ms_iHintAndTipE
+    _ZN14CLoadingScreen15RemoveMatchInfoEv
+    _ZN14CLoadingScreen15ms_bNumberTeamsE
+    _ZN14CLoadingScreen15ms_bSetupTablesE
+    _ZN14CLoadingScreen15ms_fLoadPercentE
+    _ZN14CLoadingScreen15ms_pKitSelectorE
+    _ZN14CLoadingScreen15ms_pPlayerTableE
+    _ZN14CLoadingScreen16m_bSimulatePanelE
+    _ZN14CLoadingScreen17RemoveExtraPanelsEv
+    _ZN14CLoadingScreen18MaximizeTableSizesEv
+    _ZN14CLoadingScreen18m_bStarPlayerPanelE
+    _ZN14CLoadingScreen18ms_cLoadingMessageE
+    _ZN14CLoadingScreen19ms_pHelpTextManagerE
+    _ZN14CLoadingScreen20DeleteMatchInfoTableEv
+    _ZN14CLoadingScreen21RenderInitialFlowTextEv
+    _ZN14CLoadingScreen4InitEf
+    _ZN14CLoadingScreen5StartEv
+    _ZN14CLoadingScreen6RenderEb
+    _ZN14CLoadingScreen6UpdateEv
+    _ZN14CLoadingScreen7ProcessEf
+    _ZN14CLoadingScreen8GetPanelEi
+    _ZN14CLoadingScreen8Render3DEv
+    _ZN14CLoadingScreen8ShutdownEb
+    _ZN14CLoadingScreen8m_pTableE
+    _ZN14CLoadingScreen9ms_pPanelE
+    _ZN14CLoadingScreen9ms_pTitleE
+
+  == CGfxEnv (39) ==
+    _ZN7CGfxEnv10MaterialCBEPK12CXGSMatLibIDiRP11CXGSTexturePv
+    _ZN7CGfxEnv11ModelExistsEPKc
+    _ZN7CGfxEnv12ObjectRenderEP10TEnvObject
+    _ZN7CGfxEnv12ObjectUpdateEP10TEnvObject
+    _ZN7CGfxEnv13EnvConfigLoadEP10TEnvConfig17CXGSXmlReaderNode
+    _ZN7CGfxEnv13RenderStateCBEPK12CXGSMatLibID18EMatLibRenderStateRjPv
+    _ZN7CGfxEnv14GetObjectModelEi
+    _ZN7CGfxEnv14ms_iModelCountE
+    _ZN7CGfxEnv15GetSectionModelE15EStadiumSection
+    _ZN7CGfxEnv16EditSeatsTextureEj
+    _ZN7CGfxEnv16ObjectUpdateLiveEiP16TEnvConfigObject
+    _ZN7CGfxEnv17InitCameraFlashesEv
+    _ZN7CGfxEnv17ObjectsConfigLoadEP10TEnvConfigP17CXGSXmlReaderNode
+    _ZN7CGfxEnv17StadiumConfigLoadEP10TEnvConfigP17CXGSXmlReaderNode
+    _ZN7CGfxEnv18ObjectShadowRenderEP10TEnvObjectb
+    _ZN7CGfxEnv19GetStadiumModelInfoE15EStadiumSectionPKc
+    _ZN7CGfxEnv19LoadSectionTexturesEP9TEnvModeli
+    _ZN7CGfxEnv19ms_tAvailableModelsE
+    _ZN7CGfxEnv20StadiumElementRenderEibj
+    _ZN7CGfxEnv20UpdateStadiumSectionEPK10TEnvConfig15EStadiumSection
+    _ZN7CGfxEnv22RenderObjStaticShadowsEv
+    _ZN7CGfxEnv22ms_iStadiumSeatTextureE
+    _ZN7CGfxEnv22ms_pConstructionModelsE
+    _ZN7CGfxEnv23RenderObjDynamicShadowsEv
+    _ZN7CGfxEnv24FindModelInfoDescriptionEPKc
+    _ZN7CGfxEnv24UpdateStadiumFloodlightsEv
+    _ZN7CGfxEnv26ScanStadiumModelsDirectoryEv
+    _ZN7CGfxEnv26StadiumElementShadowRenderEi
+    _ZN7CGfxEnv26ms_pStadiumDressingTextureE
+    _ZN7CGfxEnv27CountModelDressingMaterialsEP9CXGSModel
+    _ZN7CGfxEnv27FreeStadiumDressingTexturesEv
+    _ZN7CGfxEnv29CreateStadiumDressingTexturesEi
+    _ZN7CGfxEnv29InsertionSortStadiumModelInfoEP20TEnvStadiumModelInfoi
+    _ZN7CGfxEnv29RenderStadiumElementWireFrameEij
+    _ZN7CGfxEnv31CreateStadiumDressingBackgroundEiiiiiRjS0_bP11CXGSTexture
+    _ZN7CGfxEnv31GetAvailableIndexFromModelIndexE15EStadiumSection
+    _ZN7CGfxEnv6RenderEb
+    _ZN7CGfxEnv8ModelGetEPKcbi
+    _ZN7CGfxEnv9ms_tModelE
+
+  == CNISScene (38) ==
+    _ZN9CNISScene10LoadCameraEP17CXGSXmlReaderNode
+    _ZN9CNISScene11AddSequenceEP13CNISPlayerSeqNS_5ETeamENS_7EPlayerEi
+    _ZN9CNISScene11LoadPlayersEP17CXGSXmlReaderNode
+    _ZN9CNISScene12GetPlinthPosEv
+    _ZN9CNISScene12GetPlinthRotEv
+    _ZN9CNISScene12GetPodiumPosEv
+    _ZN9CNISScene12GetPodiumRotEv
+    _ZN9CNISScene13LoadClearAreaEP17CXGSXmlReaderNode
+    _ZN9CNISScene13ProcessCameraEi
+    _ZN9CNISScene13QSortDistanceEPKvS1_
+    _ZN9CNISScene14CreateSequenceENS_5ETeamENS_7EPlayerEiP10CNISActionP14CNISHeadAction
+    _ZN9CNISScene14GetConfettiPosEv
+    _ZN9CNISScene14GetFountainPosEi
+    _ZN9CNISScene14SetUserPlayersEv
+    _ZN9CNISScene15GetFireworksPosEv
+    _ZN9CNISScene15SetOtherPlayersEv
+    _ZN9CNISScene16AddCameraActionsEP13CNISCamAction
+    _ZN9CNISScene16AddTeamSequencesENS_5ETeamEP17CXGSXmlReaderNode
+    _ZN9CNISScene16LoadOtherPlayersEP17CXGSXmlReaderNode
+    _ZN9CNISScene16SetRandomPlayersEv
+    _ZN9CNISScene17SetClosestPlayersEv
+    _ZN9CNISScene17ms_bForceX2CameraE
+    _ZN9CNISScene17ms_tStoredCamerasE
+    _ZN9CNISScene18QSortSimilarHeightEPKvS1_
+    _ZN9CNISScene21ms_bRenderPlayerDebugE
+    _ZN9CNISScene23SetSimilarHeightPlayersEv
+    _ZN9CNISScene3EndEv
+    _ZN9CNISScene4InitEv
+    _ZN9CNISScene7ProcessEi
+    _ZN9CNISScene8LoadMiscEP17CXGSXmlReaderNode
+    _ZN9CNISScene9CacheDataEv
+    _ZN9CNISScene9ClearAreaEv
+    _ZN9CNISScene9LoadSoundEP17CXGSXmlReaderNode
+    _ZN9CNISScene9SetPlayerEiiib
+    _ZN9CNISSceneC1EP17CXGSXmlReaderNodeP7CNISAct
+    _ZN9CNISSceneC2EP17CXGSXmlReaderNodeP7CNISAct
+    _ZN9CNISSceneD1Ev
+    _ZN9CNISSceneD2Ev
+
+  == CGfxCharacter (38) ==
+    _ZN13CGfxCharacter10SkinModelsEv
+    _ZN13CGfxCharacter11RenderBatchEv
+    _ZN13CGfxCharacter11RenderPropsER12CXGSMatrix32
+    _ZN13CGfxCharacter12RenderShadowEP12CXGSMatrix32
+    _ZN13CGfxCharacter12UpdateMatrixEP12CXGSMatrix32
+    _ZN13CGfxCharacter12s_pPropModelE
+    _ZN13CGfxCharacter14UpdateMatricesEP12CXGSMatrix32
+    _ZN13CGfxCharacter15GenerateSamplesEP15TSATFrameSampleP13TCharAnimSpec
+    _ZN13CGfxCharacter15UpdateAnimationEb
+    _ZN13CGfxCharacter15s_iSkinTexturesE
+    _ZN13CGfxCharacter15s_iSuitTexturesE
+    _ZN13CGfxCharacter16s_iBootsTexturesE
+    _ZN13CGfxCharacter17LoadDefaultModelsEv
+    _ZN13CGfxCharacter17s_iGlovesTexturesE
+    _ZN13CGfxCharacter18s_iHairMegaTextureE
+    _ZN13CGfxCharacter19CreateAtlasTexturesEP11TPlayerInfoiiii
+    _ZN13CGfxCharacter19DeleteDefaultModelsEv
+    _ZN13CGfxCharacter19s_iKitNormalTextureE
+    _ZN13CGfxCharacter19s_pDefaultBodyModelE
+    _ZN13CGfxCharacter19s_pDefaultHairModelE
+    _ZN13CGfxCharacter19s_pDefaultHeadModelE
+    _ZN13CGfxCharacter20s_iHairNormalTextureE
+    _ZN13CGfxCharacter20s_iSuitNormalTextureE
+    _ZN13CGfxCharacter21s_iAtlasNormalTextureE
+    _ZN13CGfxCharacter21s_iCoachNormalTextureE
+    _ZN13CGfxCharacter21s_iFacialHairTexturesE
+    _ZN13CGfxCharacter21s_iKitSpecularTextureE
+    _ZN13CGfxCharacter21s_pDefaultShadowModelE
+    _ZN13CGfxCharacter22s_bDefaultModelsLoadedE
+    _ZN13CGfxCharacter22s_iHairSpecularTextureE
+    _ZN13CGfxCharacter22s_iSuitSpecularTextureE
+    _ZN13CGfxCharacter23s_iAtlasSpecularTextureE
+    _ZN13CGfxCharacter23s_iCoachSpecularTextureE
+    _ZN13CGfxCharacter6RenderER12CXGSMatrix32i
+    _ZN13CGfxCharacter8SetVertsEP9CXGSModel
+    _ZN13CGfxCharacter8SkinPropE16EPlayerPropModel
+    _ZN13CGfxCharacter9UpdateUVsEPP9CXGSModeliPP3TUV
+    _ZN13CGfxCharacter9UpdateUVsEv
+
+  == CPlayer (34) ==
+    _ZN7CPlayer10UpdateFaceEv
+    _ZN7CPlayer10UpdateFallEv
+    _ZN7CPlayer10UpdateIdleEv
+    _ZN7CPlayer10UpdateTakeEv
+    _ZN7CPlayer11UpdateAvoidEv
+    _ZN7CPlayer11UpdateLogicEv
+    _ZN7CPlayer12UpdateActionEv
+    _ZN7CPlayer12UpdatePosVelEv
+    _ZN7CPlayer12UpdateSprintEv
+    _ZN7CPlayer13UpdateHeadRotEv
+    _ZN7CPlayer13UpdateUrgencyEv
+    _ZN7CPlayer14UpdateFinaliseEv
+    _ZN7CPlayer14UpdateMovementEv
+    _ZN7CPlayer15UpdateAnimationEv
+    _ZN7CPlayer15UpdateFuturePosEv
+    _ZN7CPlayer15UpdateReactionsEv
+    _ZN7CPlayer15s_iMaxTendFrameE
+    _ZN7CPlayer16UpdateActionDeekEi
+    _ZN7CPlayer16UpdateActionKickEi
+    _ZN7CPlayer17UpdateBallInHandsEv
+    _ZN7CPlayer17UpdateJostlePointEv
+    _ZN7CPlayer18UpdateActionGKKickEi
+    _ZN7CPlayer18UpdateActionGKSaveEi
+    _ZN7CPlayer19ActionUpdateDynamicEv
+    _ZN7CPlayer19UpdateActionControlEi
+    _ZN7CPlayer19UpdateActionDribbleEi
+    _ZN7CPlayer19UpdateBallReactionsEv
+    _ZN7CPlayer21UpdateDribbleFootTiltEv
+    _ZN7CPlayer23UpdateActionSlideTackleEi
+    _ZN7CPlayer24UpdateActionSlideTackleXEi
+    _ZN7CPlayer30UpdateActionConservativeTackleEi
+    _ZN7CPlayer6UpdateEv
+    _ZN7CPlayer8UpdateFEEv
+    _ZN7CPlayer9UpdateRotEv
+
+  == CFESReplayViewer (31) ==
+    _ZN16CFESReplayViewer11GetFileInfoEiR11TReplayInfo
+    _ZN16CFESReplayViewer12InitHelpTextEv
+    _ZN16CFESReplayViewer12InitScrollerEv
+    _ZN16CFESReplayViewer12IsFullscreenEv
+    _ZN16CFESReplayViewer13ms_bInitTableE
+    _ZN16CFESReplayViewer13s_pReplayInfoE
+    _ZN16CFESReplayViewer14ms_pViewButtonE
+    _ZN16CFESReplayViewer15YoutubeUploadCBEiPv
+    _ZN16CFESReplayViewer15ms_pReplayTableE
+    _ZN16CFESReplayViewer16EndMatchCallbackEv
+    _ZN16CFESReplayViewer16ms_pDeleteButtonE
+    _ZN16CFESReplayViewer18PlaySelectedReplayEv
+    _ZN16CFESReplayViewer18ms_bReInitScrollerE
+    _ZN16CFESReplayViewer18ms_bReplaysDeletedE
+    _ZN16CFESReplayViewer19ms_pHelpTextManagerE
+    _ZN16CFESReplayViewer22ms_bBackToReplayViewerE
+    _ZN16CFESReplayViewer24DeleteAllReplaysCallbackEiPv
+    _ZN16CFESReplayViewer26ReplayViewerDeleteCallbackEiPv
+    _ZN16CFESReplayViewer30ReplayViewerCellDeleteCallbackEii
+    _ZN16CFESReplayViewer31ReplayViewerCellYoutubeCallbackEii
+    _ZN16CFESReplayViewer4ExitEv
+    _ZN16CFESReplayViewer4InitEPvS0_
+    _ZN16CFESReplayViewer6RenderEv
+    _ZN16CFESReplayViewer7ProcessEv
+    _ZN16CFESReplayViewer9FindFilesEv
+    _ZN16CFESReplayViewer9FreeFilesEv
+    _ZN16CFESReplayViewer9InitTableEv
+    _ZN16CFESReplayViewer9ms_iCountE
+    _ZN16CFESReplayViewerC1Ev
+    _ZN16CFESReplayViewerC2Ev
+    _ZN16CFESReplayViewerD0Ev
+
+  == CXGSTexture (30) ==
+    _ZN11CXGSTexture10FileExistsEPKcb
+    _ZN11CXGSTexture10LoadBufferEPKviRK18CXGSTexLoadOptionsP23TXGSTexture_FileHandlerb
+    _ZN11CXGSTexture10MoveToVRAMEv
+    _ZN11CXGSTexture10StorePixelEPhjib
+    _ZN11CXGSTexture11CanSaveNameEPKcPiS2_Pc
+    _ZN11CXGSTexture11GetPixelMipEiii
+    _ZN11CXGSTexture11RemoveAlphaEv
+    _ZN11CXGSTexture12SetMagFilterE17EXGSTex_MagFilter
+    _ZN11CXGSTexture12SetMinFilterE17EXGSTex_MinFilter
+    _ZN11CXGSTexture13ResetAllFlagsEi
+    _ZN11CXGSTexture14AddFileHandlerEP23TXGSTexture_FileHandler
+    _ZN11CXGSTexture14RebuildMipMapsE20EXGSTex_MipGenFilter
+    _ZN11CXGSTexture15MallocDataSpaceEiiii13EXGSMemHeapIDb
+    _ZN11CXGSTexture16ms_pFileHandlersE
+    _ZN11CXGSTexture19ApplyTexAddressModeEv
+    _ZN11CXGSTexture19ApplyTexLoadOptionsERK18CXGSTexLoadOptions
+    _ZN11CXGSTexture19OpenBestTextureFileEPKcPP23TXGSTexture_FileHandler
+    _ZN11CXGSTexture20FreeLocalTextureDataEv
+    _ZN11CXGSTexture24DetermineBestTextureFileEPKcPc
+    _ZN11CXGSTexture8AddFlagsEi
+    _ZN11CXGSTexture8GetPixelEii
+    _ZN11CXGSTexture8LoadNameEPKcRK18CXGSTexLoadOptionsbb
+    _ZN11CXGSTexture8SaveNameEPKc22EXGSTextureSaveQuality
+    _ZN11CXGSTexture9LoadPixelEPhib
+    _ZN11CXGSTextureC1Eiiii13EXGSMemHeapIDb
+    _ZN11CXGSTextureC1Ev
+    _ZN11CXGSTextureC2Eiiii13EXGSMemHeapIDb
+    _ZN11CXGSTextureC2Ev
+    _ZN11CXGSTextureD1Ev
+    _ZN11CXGSTextureD2Ev
+
+  == CXGSTextureCache (30) ==
+    _ZN16CXGSTextureCache10EmptyCacheEv
+    _ZN16CXGSTextureCache10GetTextureEPKcRK18CXGSTexLoadOptionsj
+    _ZN16CXGSTextureCache10InitialiseEv
+    _ZN16CXGSTextureCache11FindTextureEj
+    _ZN16CXGSTextureCache11ManageCacheEv
+    _ZN16CXGSTextureCache11UnlockMutexEv
+    _ZN16CXGSTextureCache13InsertTextureEP15CXGSCachedImage
+    _ZN16CXGSTextureCache13SetInitParamsEjjjPFvPP11CXGSTextureE
+    _ZN16CXGSTextureCache13TextureCachedEPKc
+    _ZN16CXGSTextureCache14IsDummyTextureEP11CXGSTexture
+    _ZN16CXGSTextureCache14ReleaseTextureEj
+    _ZN16CXGSTextureCache14s_bInitialisedE
+    _ZN16CXGSTextureCache14s_uMaxTexturesE
+    _ZN16CXGSTextureCache15s_fCurrentAlphaE
+    _ZN16CXGSTextureCache15s_pCachedImagesE
+    _ZN16CXGSTextureCache15s_pDummyTextureE
+    _ZN16CXGSTextureCache15s_uUsedTexturesE
+    _ZN16CXGSTextureCache17AsyncLoadCallbackEP14CXGSAsyncEventI22TXGSFileAsyncEventDataEPKS1_Pv
+    _ZN16CXGSTextureCache17s_uFadeInPeriodMSE
+    _ZN16CXGSTextureCache19GetUsedTextureCountEv
+    _ZN16CXGSTextureCache20ReleaseOldestTextureEb
+    _ZN16CXGSTextureCache20s_tTextureCacheMutexE
+    _ZN16CXGSTextureCache20s_uMaxMainHeapMemoryE
+    _ZN16CXGSTextureCache21s_uUsedMainHeapMemoryE
+    _ZN16CXGSTextureCache22CheckForLoadCompletionEP15CXGSCachedImage
+    _ZN16CXGSTextureCache22s_pCurrentAlphaTextureE
+    _ZN16CXGSTextureCache37m_fpPreCacheTextureProcessingCallbackE
+    _ZN16CXGSTextureCache8GetIndexEP15CXGSCachedImage
+    _ZN16CXGSTextureCache8ShutdownEv
+    _ZN16CXGSTextureCache9LockMutexEv
+
+  == CContext (24) ==
+    _ZN8CContext10End2DSceneEv
+    _ZN8CContext10RenderCoreEv
+    _ZN8CContext11SetViewportEv
+    _ZN8CContext12Begin2DSceneEv
+    _ZN8CContext12ChangeScreenEib
+    _ZN8CContext12RenderScreenEib
+    _ZN8CContext13FreeAllModelsEv
+    _ZN8CContext14s_tRenderMutexE
+    _ZN8CContext15DeleteTopScreenEv
+    _ZN8CContext16RenderBackgroundEb
+    _ZN8CContext16s_fViewportWidthE
+    _ZN8CContext17ResolveScreenDimsEv
+    _ZN8CContext17s_fViewportHeightE
+    _ZN8CContext18RenderAdBackgroundEv
+    _ZN8CContext19RenderDebugTopRightEv
+    _ZN8CContext19s_iAdvertFrameCountE
+    _ZN8CContext20SetNextForwardScreenEib
+    _ZN8CContext21CheckAdvertFrameCountEv
+    _ZN8CContext21SetupScreenResolutionEv
+    _ZN8CContext26CurrentScreenHasBackButtonEv
+    _ZN8CContext42UpdateScreenDimenionsFromProfileResolutionEv
+    _ZN8CContext6RenderEv
+    _ZN8CContext8Render3DEi
+    _ZN8CContext9NewScreenEi
+
+  == CUI3D (23) ==
+    _ZN5CUI3D10AddTextureEPc12CXGSVector3212EUI3DPosModeS1_ij9EUI3DMove
+    _ZN5CUI3D10RenderItemEP9TUI3DItemb
+    _ZN5CUI3D11m_pModelBoxE
+    _ZN5CUI3D11m_pModelRTTE
+    _ZN5CUI3D12RemoveScreenEPv15EUI3DRemoveMode
+    _ZN5CUI3D12RemoveScreenEi15EUI3DRemoveMode
+    _ZN5CUI3D13m_fModelWidthE
+    _ZN5CUI3D14CalculateWidthEP9CXGSModel
+    _ZN5CUI3D15m_iActiveScreenE
+    _ZN5CUI3D16m_fRTTModelScaleE
+    _ZN5CUI3D17GetScreenWorldPosER12CXGSVector32i
+    _ZN5CUI3D22m_iModelRTTTextureHashE
+    _ZN5CUI3D6RenderEb
+    _ZN5CUI3D6UpdateEf
+    _ZN5CUI3D8AddModelEPcS0_PFjtP12CXGSMaterialPvE12CXGSVector3212EUI3DPosModeS6_i
+    _ZN5CUI3D8m_pModelE
+    _ZN5CUI3D9AddScreenEPv12CXGSMatrix32i
+    _ZN5CUI3D9AddScreenEPv12CXGSVector32S1_S1_i
+    _ZN5CUI3D9AddScreenEPvi
+    _ZN5CUI3D9GetScreenEv
+    _ZN5CUI3D9SetScreenEi
+    _ZN5CUI3D9UpdateRTTEv
+    _ZN5CUI3D9m_tScreenE
+
+  == CXGSAndroidGooglePlus (22) ==
+    _ZN21CXGSAndroidGooglePlus10LoadScoresEibi
+    _ZN21CXGSAndroidGooglePlus11GetFriendIDEiPw
+    _ZN21CXGSAndroidGooglePlus11GetGoogleIDEPw
+    _ZN21CXGSAndroidGooglePlus11SubmitScoreEii
+    _ZN21CXGSAndroidGooglePlus13GetFriendNameEiPw
+    _ZN21CXGSAndroidGooglePlus13GetGoogleNameEPw
+    _ZN21CXGSAndroidGooglePlus13GetScoresNameEiiPw
+    _ZN21CXGSAndroidGooglePlus13m_googleClassE
+    _ZN21CXGSAndroidGooglePlus14GetScoresValueEiPc
+    _ZN21CXGSAndroidGooglePlus15ShowLeaderboardEi
+    _ZN21CXGSAndroidGooglePlus16GetOurPictureURLEPc
+    _ZN21CXGSAndroidGooglePlus16GetScorePlayerIDEiPc
+    _ZN21CXGSAndroidGooglePlus16ShowAchievementsEv
+    _ZN21CXGSAndroidGooglePlus17GetScoresPositionEiPc
+    _ZN21CXGSAndroidGooglePlus17UnlockAchievementEPKw
+    _ZN21CXGSAndroidGooglePlus18GetNumberOfFriendsEv
+    _ZN21CXGSAndroidGooglePlus19GetPictureURLFromIDEPcS0_i
+    _ZN21CXGSAndroidGooglePlus4PostEPwPKc
+    _ZN21CXGSAndroidGooglePlus5LoginEv
+    _ZN21CXGSAndroidGooglePlus6LogoutEv
+    _ZN21CXGSAndroidGooglePlus6m_pEnvE
+    _ZN21CXGSAndroidGooglePlus8LoggedInEv
+
+  == CFEScreen (22) ==
+    _ZN9CFEScreen11HasHelpTextE15EHelpTextButton
+    _ZN9CFEScreen11SetAdOffsetEi
+    _ZN9CFEScreen11SetScreenIDEi
+    _ZN9CFEScreen12RenderOver3DEv
+    _ZN9CFEScreen13SetupBannerAdE20EFELastFlowDirection9EFEScreen
+    _ZN9CFEScreen14ShutdownStaticEv
+    _ZN9CFEScreen14m_pMusicPlayerE
+    _ZN9CFEScreen15GetTesthookMenuEv
+    _ZN9CFEScreen15InitCompControlEv
+    _ZN9CFEScreen15m_pTesthookMenuE
+    _ZN9CFEScreen16SetupMusicPlayerEv
+    _ZN9CFEScreen17RenderMusicPlayerEv
+    _ZN9CFEScreen17SetupTesthookMenuEv
+    _ZN9CFEScreen18ProcessMusicPlayerEv
+    _ZN9CFEScreen23SetupDefaultOrthoCameraEv
+    _ZN9CFEScreen25StopMusicPlayerTransitionEv
+    _ZN9CFEScreen4ExitEv
+    _ZN9CFEScreen8Render3DEv
+    _ZN9CFEScreenC2Ev
+    _ZN9CFEScreenD0Ev
+    _ZN9CFEScreenD1Ev
+    _ZN9CFEScreenD2Ev
+
+  == CXGSBatchModelManager (22) ==
+    _ZN21CXGSBatchModelManager10SetTextureEiiP11CXGSTexture
+    _ZN21CXGSBatchModelManager13AddModelVertsEP9CXGSModeliiP12CXGSMatrix32P3TUV
+    _ZN21CXGSBatchModelManager13FlushThreadedEv
+    _ZN21CXGSBatchModelManager14AddModelToListEP9CXGSModelP12CXGSMatrix32P3TUV
+    _ZN21CXGSBatchModelManager14SkinVertsBlendEP9CXGSModeliPvP12CXGSMatrix32P3TUV
+    _ZN21CXGSBatchModelManager16SeTXGSBinUVScaleEiffff
+    _ZN21CXGSBatchModelManager18InitialiseCodePathEb
+    _ZN21CXGSBatchModelManager19AddModelVertsToListEP9CXGSModeliiP12CXGSMatrix32P3TUV
+    _ZN21CXGSBatchModelManager21BatchModel_GetNextObjEv
+    _ZN21CXGSBatchModelManager3EndEv
+    _ZN21CXGSBatchModelManager5BeginEv
+    _ZN21CXGSBatchModelManager5FlushEib
+    _ZN21CXGSBatchModelManager6AddBinEP17CXGSBatchModelBiniPKcS3_b
+    _ZN21CXGSBatchModelManager8AddModelEP9CXGSModelP12CXGSMatrix32P3TUV
+    _ZN21CXGSBatchModelManager9AddModelXEP9CXGSModeliP12CXGSMatrix32P3TUV
+    _ZN21CXGSBatchModelManager9CopyVertsEP9CXGSModeliPvP12CXGSMatrix32P3TUV
+    _ZN21CXGSBatchModelManager9SetMatrixER12CXGSMatrix32
+    _ZN21CXGSBatchModelManager9SkinVertsEP9CXGSModeliPvP12CXGSMatrix32P3TUV
+    _ZN21CXGSBatchModelManagerC1Eibi
+    _ZN21CXGSBatchModelManagerC2Eibi
+    _ZN21CXGSBatchModelManagerD1Ev
+    _ZN21CXGSBatchModelManagerD2Ev
+
+  == CModelManager (21) ==
+    _ZN13CModelManager10InitialiseEv
+    _ZN13CModelManager11CreateModelEP9CXGSModelPc15EModelCopyFlags
+    _ZN13CModelManager11CreateModelEi15EModelLoadFlags
+    _ZN13CModelManager15CalculateBoundsEP9CXGSModel
+    _ZN13CModelManager15GetNumMaterialsEP9CXGSModel
+    _ZN13CModelManager17m_pPreloadMtlDataE
+    _ZN13CModelManager17m_pPreloadMtlFuncE
+    _ZN13CModelManager18GetFirstMaterialIDEP9CXGSModel
+    _ZN13CModelManager18m_pPostloadMtlDataE
+    _ZN13CModelManager18m_pPostloadMtlFuncE
+    _ZN13CModelManager22CreateManagedResourcesEv
+    _ZN13CModelManager22DeleteManagedResourcesEv
+    _ZN13CModelManager23CalculateBoundingSphereEP9CXGSModelR12CXGSVector32RfS4_PK12CXGSMatrix32
+    _ZN13CModelManager23CreateVolatileResourcesEv
+    _ZN13CModelManager23DeleteVolatileResourcesEv
+    _ZN13CModelManager26SetPreloadMaterialCallbackEPFvtP12CXGSMaterialPvES2_S4_S2_
+    _ZN13CModelManager6FixUVsEP9CXGSModel
+    _ZN13CModelManager8m_tCacheE
+    _ZN13CModelManager8m_tMutexE
+    _ZN13CModelManager9FreeModelEP9CXGSModel
+    _ZN13CModelManager9LoadModelEPKcS1_15EModelLoadFlagsbb
+
+  == CXGSGooglePlus (20) ==
+    _ZN14CXGSGooglePlus10LoadScoresEibi
+    _ZN14CXGSGooglePlus11GetFriendIDEiPw
+    _ZN14CXGSGooglePlus11GetGoogleIDEPw
+    _ZN14CXGSGooglePlus11SubmitScoreEii
+    _ZN14CXGSGooglePlus13GetFriendNameEiPw
+    _ZN14CXGSGooglePlus13GetGoogleNameEPw
+    _ZN14CXGSGooglePlus13GetScoresNameEiiPw
+    _ZN14CXGSGooglePlus14GetScoresValueEiPc
+    _ZN14CXGSGooglePlus15ShowLeaderboardEi
+    _ZN14CXGSGooglePlus16GetOurPictureURLEPc
+    _ZN14CXGSGooglePlus16GetScorePlayerIDEiPc
+    _ZN14CXGSGooglePlus16ShowAchievementsEv
+    _ZN14CXGSGooglePlus17GetScoresPositionEiPc
+    _ZN14CXGSGooglePlus17UnlockAchievementEPKw
+    _ZN14CXGSGooglePlus18GetNumberOfFriendsEv
+    _ZN14CXGSGooglePlus19GetPictureURLFromIDEPcS0_i
+    _ZN14CXGSGooglePlus4PostEPwPKc
+    _ZN14CXGSGooglePlus5LoginEv
+    _ZN14CXGSGooglePlus6LogoutEv
+    _ZN14CXGSGooglePlus8LoggedInEv
+
+  == CFEPanelScreen (20) ==
+    _ZN14CFEPanelScreen10CalcPanelYEii
+    _ZN14CFEPanelScreen11AdjustPanelEiii
+    _ZN14CFEPanelScreen11DeletePanelEii
+    _ZN14CFEPanelScreen11ResetPanelsEv
+    _ZN14CFEPanelScreen11SetupPanelsEib
+    _ZN14CFEPanelScreen12RenderOver3DEv
+    _ZN14CFEPanelScreen12RenderTitlesEv
+    _ZN14CFEPanelScreen15CalcPanelHeightEii
+    _ZN14CFEPanelScreen15DeleteAllPanelsEv
+    _ZN14CFEPanelScreen16RenderComponentsEv
+    _ZN14CFEPanelScreen4ExitEv
+    _ZN14CFEPanelScreen6RenderEbbPFvPvES0_
+    _ZN14CFEPanelScreen7ProcessEv
+    _ZN14CFEPanelScreen8AddPanelEiif
+    _ZN14CFEPanelScreen8GetPanelEii
+    _ZN14CFEPanelScreen8Render3DEv
+    _ZN14CFEPanelScreenC2Ev
+    _ZN14CFEPanelScreenD0Ev
+    _ZN14CFEPanelScreenD1Ev
+    _ZN14CFEPanelScreenD2Ev
+
+  == CFESSingleTeamSelect (19) ==
+    _ZN20CFESSingleTeamSelect11ms_eTSFlagsE
+    _ZN20CFESSingleTeamSelect12InitHelpTextEv
+    _ZN20CFESSingleTeamSelect12IsFullscreenEv
+    _ZN20CFESSingleTeamSelect13AcceptProcessEv
+    _ZN20CFESSingleTeamSelect13SetupScrollerEv
+    _ZN20CFESSingleTeamSelect15m_pTeamSelectorE
+    _ZN20CFESSingleTeamSelect15m_tJobOfferInfoE
+    _ZN20CFESSingleTeamSelect21SetupSingleTournamentEv
+    _ZN20CFESSingleTeamSelect22AcceptJobOfferCallbackEiPv
+    _ZN20CFESSingleTeamSelect26DontAcceptJobOfferCallbackEiPv
+    _ZN20CFESSingleTeamSelect4ExitEv
+    _ZN20CFESSingleTeamSelect4InitEPvS0_
+    _ZN20CFESSingleTeamSelect6RenderEv
+    _ZN20CFESSingleTeamSelect7ProcessEv
+    _ZN20CFESSingleTeamSelectC1Ev
+    _ZN20CFESSingleTeamSelectC2Ev
+    _ZN20CFESSingleTeamSelectD0Ev
+    _ZN20CFESSingleTeamSelectD1Ev
+    _ZN20CFESSingleTeamSelectD2Ev
+
+  == CFEComponent (18) ==
+    _ZN12CFEComponent10IsOnScreenEv
+    _ZN12CFEComponent11GetDrawRectEv
+    _ZN12CFEComponent11SetScrollerEP11CFEScrollerP9CFEScreen
+    _ZN12CFEComponent11UpdateAlphaEv
+    _ZN12CFEComponent11UpdatePulseEv
+    _ZN12CFEComponent15GetDrawPositionERfS0_
+    _ZN12CFEComponent15SetDrawPositionEff
+    _ZN12CFEComponent17GetDrawDimensionsERfS0_
+    _ZN12CFEComponent17SetDrawDimensionsEff
+    _ZN12CFEComponent22UpdateTransitionTimersEfRbS0_
+    _ZN12CFEComponent8GetDrawHEv
+    _ZN12CFEComponent8GetDrawWEv
+    _ZN12CFEComponent8GetDrawXEv
+    _ZN12CFEComponent8GetDrawYEv
+    _ZN12CFEComponent8SetDrawHEf
+    _ZN12CFEComponent8SetDrawWEf
+    _ZN12CFEComponent8SetDrawXEf
+    _ZN12CFEComponent8SetDrawYEf
+
+  == CXGSTextureManager (17) ==
+    _ZN18CXGSTextureManager10AddTextureEP11CXGSTexture15EXGSTextureTypePKcPib
+    _ZN18CXGSTextureManager10SetTextureEii
+    _ZN18CXGSTextureManager11LoadTextureEPKcRK18CXGSTexLoadOptions
+    _ZN18CXGSTextureManager13CreateTextureEPKcRK18CXGSTexLoadOptions
+    _ZN18CXGSTextureManager14ReleaseTextureEP11CXGSTextureb
+    _ZN18CXGSTextureManager14ReleaseTextureEib
+    _ZN18CXGSTextureManager15GetDummyTextureE16EXGSDummyTexture
+    _ZN18CXGSTextureManager16FindFreeTexIndexEv
+    _ZN18CXGSTextureManager16s_pDummyTexturesE
+    _ZN18CXGSTextureManager18ReleaseAllTexturesEv
+    _ZN18CXGSTextureManager22IncreaseReferenceCountEi
+    _ZN18CXGSTextureManager23ReleaseAllOtherTexturesEPP11CXGSTexturei
+    _ZN18CXGSTextureManager23s_iDummyTextureRefCountE
+    _ZN18CXGSTextureManagerC1Ei
+    _ZN18CXGSTextureManagerC2Ei
+    _ZN18CXGSTextureManagerD1Ev
+    _ZN18CXGSTextureManagerD2Ev
+
+  == CFEStatsBox (14) ==
+    _ZN11CFEStatsBox11RenderSquadEP5CStatb
+    _ZN11CFEStatsBox11RenderTitleEiiiiPwfjjb
+    _ZN11CFEStatsBox12RenderResultEP5CStatb
+    _ZN11CFEStatsBox13RenderFixtureEP5CStatb
+    _ZN11CFEStatsBox14RenderTeamInfoEP5CStatb
+    _ZN11CFEStatsBox15RenderAgentListEP5CStatb
+    _ZN11CFEStatsBox15RenderBasicTextEP5CStatb
+    _ZN11CFEStatsBox15RenderCoachListEP5CStatb
+    _ZN11CFEStatsBox16RenderBackgroundEiiiifj
+    _ZN11CFEStatsBox17RenderFixtureListEP5CStatb
+    _ZN11CFEStatsBox17RenderLeagueTableEP5CStatb
+    _ZN11CFEStatsBox17RenderManagerInfoEP5CStatb
+    _ZN11CFEStatsBox19RenderTransfersInfoEP5CStatb
+    _ZN11CFEStatsBox6RenderEv
+
+  == CXGSRenderBuffer (14) ==
+    _ZN16CXGSRenderBuffer13CopyToTextureEP11CXGSTextureP14CXGSAsyncEventI24TXGSRenderTargetCopyDataE
+    _ZN16CXGSRenderBuffer14GetStencilBitsEv
+    _ZN16CXGSRenderBuffer14IsColourBufferEv
+    _ZN16CXGSRenderBuffer16GetTextureDirectEv
+    _ZN16CXGSRenderBuffer6GetBPPEv
+    _ZN16CXGSRenderBuffer8GetWidthEv
+    _ZN16CXGSRenderBuffer9GetHeightEv
+    _ZN16CXGSRenderBuffer9GetZDepthEv
+    _ZN16CXGSRenderBufferC1Eiibi
+    _ZN16CXGSRenderBufferC1Eiiji
+    _ZN16CXGSRenderBufferC2Eiibi
+    _ZN16CXGSRenderBufferC2Eiiji
+    _ZN16CXGSRenderBufferD1Ev
+    _ZN16CXGSRenderBufferD2Ev
+
+  == CFEPlayerInfoDialog (13) ==
+    _ZN19CFEPlayerInfoDialog10UpdateKitsEv
+    _ZN19CFEPlayerInfoDialog11SetupPlayerEiP11TPlayerInfo12EPlayerKitIDP21TBuildKitTeamTexturesP23TPlayerStatsResultsInfoi13E3DPlayerMode
+    _ZN19CFEPlayerInfoDialog12RenderPlayerEv
+    _ZN19CFEPlayerInfoDialog13Render3DPropsEv
+    _ZN19CFEPlayerInfoDialog16RenderSeasonInfoEP5TRect
+    _ZN19CFEPlayerInfoDialog17RenderDefaultInfoEP5TRect
+    _ZN19CFEPlayerInfoDialog18ReleaseKitTexturesEv
+    _ZN19CFEPlayerInfoDialog18UpdateAtlasTextureEv
+    _ZN19CFEPlayerInfoDialog18ms_bRender3DPlayerE
+    _ZN19CFEPlayerInfoDialog20ms_tBuildKitTexturesE
+    _ZN19CFEPlayerInfoDialog22ms_Rendered3DThisFrameE
+    _ZN19CFEPlayerInfoDialog6RenderEv
+    _ZN19CFEPlayerInfoDialog8Render3DEP5TRect
+
+  == CReplay (13) ==
+    _ZN7CReplay10ApplyFrameEP12TReplayFrame
+    _ZN7CReplay11RecordFrameEv
+    _ZN7CReplay11s_iFrameAbsE
+    _ZN7CReplay13s_eReplayViewE
+    _ZN7CReplay13s_vReplayViewE
+    _ZN7CReplay14InitFirstFrameEP6TPointPi
+    _ZN7CReplay15ApplyFrameBlendEP12TReplayFrameS1_ii
+    _ZN7CReplay15s_pCurrentFrameE
+    _ZN7CReplay18s_MR_bReplayViewerE
+    _ZN7CReplay7GetViewEv
+    _ZN7CReplay7SetViewE11EReplayView
+    _ZN7CReplay7s_oviewE
+    _ZN7CReplay9FillFrameEP12TReplayFrame
+
+  == CXGSHull (13) ==
+    _ZN8CXGSHull11CalcTriListEP12CXGSVector32PP12CXGSTrianglePai
+    _ZN8CXGSHull12FindMeshHitsEPP12CXGSTriangleiR12CXGSVector32S4_fbP11TXGSHitInfoi
+    _ZN8CXGSHull12RayIntersectEP12CXGSVector32S1_S1_S1_PiPP12CXGSTrianglePFbtEPj
+    _ZN8CXGSHull13ReadFromModelEP9CXGSModelPK12CXGSVector32
+    _ZN8CXGSHull17GetWorldSpaceMeshEPPK16TXGSHullTrianglePiPPK12CXGSVector32S4_
+    _ZN8CXGSHull17UpdateMeshPrecalcEv
+    _ZN8CXGSHull19UpdateHullTrianglesEv
+    _ZN8CXGSHull19UpdateSpherePrecalcEv
+    _ZN8CXGSHull8FindHitsEPP12CXGSTriangleifP11TXGSHitInfoi
+    _ZN8CXGSHullC1EP9CXGSModelPKcPK12CXGSVector32
+    _ZN8CXGSHullC1EPK12TXGSHullVertiPK16TXGSHullTrianglei
+    _ZN8CXGSHullC2EP9CXGSModelPKcPK12CXGSVector32
+    _ZN8CXGSHullC2EPK12TXGSHullVertiPK16TXGSHullTrianglei
+
+  == CTournament (12) ==
+    _ZN11CTournament11UpdateStatsEP20TTournamentRoundInfob
+    _ZN11CTournament12UpdateLeagueEP20TTournamentRoundInfoiR21TSeasonMatchOtherInfo
+    _ZN11CTournament14GetUpdateStatsEv
+    _ZN11CTournament14SetUpdateStatsEb
+    _ZN11CTournament15UpdateTeamStatsEP20TTournamentRoundInfob
+    _ZN11CTournament16UpdatePrevRoundsEv
+    _ZN11CTournament17UpdatePlayerStatsEP20TTournamentRoundInfob
+    _ZN11CTournament20UpdateStatsAddPlayerEiibb
+    _ZN11CTournament23UpdateStatsRemovePlayerEiibb
+    _ZN11CTournament31UpdateSimulatedGamesPlayerStatsEP19TTournamentTeamStatiiiiiib
+    _ZN11CTournament6UpdateEP20TTournamentRoundInfoibR21TSeasonMatchOtherInfo
+    _ZN11CTournament9UpdateCupEP20TTournamentRoundInfoiR21TSeasonMatchOtherInfo
+
+  == CGfxKits (12) ==
+    _ZN8CGfxKits10GetTextureERiP21TBuildKitTeamTexturesi15EKitTextureTypePK18CXGSTexLoadOptions
+    _ZN8CGfxKits12BuildTextureERiP21TBuildKitTeamTexturesi15EKitTextureTypePK18CXGSTexLoadOptions
+    _ZN8CGfxKits12CreateKitRTTEP11CXGSTextureiiib
+    _ZN8CGfxKits12GetCustomKitEP21TBuildKitTeamTexturesi15EKitTextureTypejRK18CXGSTexLoadOptions
+    _ZN8CGfxKits13ApplyAdditiveEP11CXGSTextureS1_i
+    _ZN8CGfxKits13ApplyMultiplyEP11CXGSTextureS1_
+    _ZN8CGfxKits13ApplyTextureXEP11CXGSTextureS1_ii
+    _ZN8CGfxKits14GetPixelColourEP11CXGSTextureii
+    _ZN8CGfxKits16ApplyTextureColXEP11CXGSTextureS1_jiib
+    _ZN8CGfxKits17UpdateTeamColoursEP5CTeamP11CXGSTexturei15EKitTextureType
+    _ZN8CGfxKits19FreeKitTeamTexturesEP21TBuildKitTeamTextures
+    _ZN8CGfxKits19LoadKitTeamTexturesEP5CTeamP21TBuildKitTeamTexturesRK18CXGSTexLoadOptionsiib
+
+  == CGfxCameraFlashes (11) ==
+    _ZN17CGfxCameraFlashes12PrepareFrameEv
+    _ZN17CGfxCameraFlashes14ms_iNumFlashesE
+    _ZN17CGfxCameraFlashes14ms_pCamFlashesE
+    _ZN17CGfxCameraFlashes14ms_pVertexListE
+    _ZN17CGfxCameraFlashes15ms_iFlashStartsE
+    _ZN17CGfxCameraFlashes4InitEv
+    _ZN17CGfxCameraFlashes6RenderEv
+    _ZN17CGfxCameraFlashes7ProcessEv
+    _ZN17CGfxCameraFlashes7VisibleEv
+    _ZN17CGfxCameraFlashes8ShutdownEv
+    _ZN17CGfxCameraFlashes9ms_vVertsE
+
+  == CFESwapTable (11) ==
+    _ZN12CFESwapTable14SwapSelectionsEi
+    _ZN12CFESwapTable15ResetSelectionsEv
+    _ZN12CFESwapTable17CanSwapSelectionsEv
+    _ZN12CFESwapTable17NewSelectionEventEi
+    _ZN12CFESwapTable6RenderEv
+    _ZN12CFESwapTable7ProcessEv
+    _ZN12CFESwapTableC1Eii10EGroupTypeS0_
+    _ZN12CFESwapTableC2Eii10EGroupTypeS0_
+    _ZN12CFESwapTableD0Ev
+    _ZN12CFESwapTableD1Ev
+    _ZN12CFESwapTableD2Ev
+
+  == CFESSeasonStadium (11) ==
+    _ZN17CFESSeasonStadium11ModelSwapCBE15EStadiumSection
+    _ZN17CFESSeasonStadium12IsFullscreenEv
+    _ZN17CFESSeasonStadium12RenderOver3DEv
+    _ZN17CFESSeasonStadium14GetSectionNameEP20TEnvStadiumModelInfoPwi
+    _ZN17CFESSeasonStadium18UpdateSectionCostsE15EStadiumSectionP20TEnvStadiumModelInfo
+    _ZN17CFESSeasonStadium19ms_pModelSelectMenuE
+    _ZN17CFESSeasonStadium22ms_bStadiumNameUpdatedE
+    _ZN17CFESSeasonStadium25ms_pActiveModelSelectMenuE
+    _ZN17CFESSeasonStadium29Render2DStadiumSectionSummaryE15EStadiumSection6TPoint
+    _ZN17CFESSeasonStadium6RenderEv
+    _ZN17CFESSeasonStadium8Render3DEv
+
+  == CXGSRenderTarget (11) ==
+    _ZN16CXGSRenderTarget10DeactivateEv
+    _ZN16CXGSRenderTarget13ResetViewportEv
+    _ZN16CXGSRenderTarget17ms_pCurrentTargetE
+    _ZN16CXGSRenderTarget19ExtractColourBufferEv
+    _ZN16CXGSRenderTarget8ActivateEv
+    _ZN16CXGSRenderTargetC1Ej
+    _ZN16CXGSRenderTargetC1Ev
+    _ZN16CXGSRenderTargetC2Ej
+    _ZN16CXGSRenderTargetC2Ev
+    _ZN16CXGSRenderTargetD1Ev
+    _ZN16CXGSRenderTargetD2Ev
+
+  == CGfxShadow (10) ==
+    _ZN10CGfxShadow10GetTextureEv
+    _ZN10CGfxShadow14BoxRenderDebugEv
+    _ZN10CGfxShadow15RenderToTextureEv
+    _ZN10CGfxShadow16RenderAllShadowsEv
+    _ZN10CGfxShadow19StadiumShadowRenderEv
+    _ZN10CGfxShadow20RenderStencilShadowsEv
+    _ZN10CGfxShadow21RenderModelFakeShadowEP9CXGSModelfP12CXGSMatrix32S3_
+    _ZN10CGfxShadow22StadiumShadowLookUpColEP11CXGSTextureP12CXGSVector32fff
+    _ZN10CGfxShadow24StadiumShadowRenderOrthoEv
+    _ZN10CGfxShadow9BoxRenderEv
+
+  == CModelMan_ModelInfo (10) ==
+    _ZN19CModelMan_ModelInfo10GetPointerEv
+    _ZN19CModelMan_ModelInfo11DereferenceEv
+    _ZN19CModelMan_ModelInfo11LoadSuccessEP9CXGSModeljj
+    _ZN19CModelMan_ModelInfo8AllocateEjb
+    _ZN19CModelMan_ModelInfo8GetErrorEv
+    _ZN19CModelMan_ModelInfo8LoadFailEi
+    _ZN19CModelMan_ModelInfoC1Ev
+    _ZN19CModelMan_ModelInfoC2Ev
+    _ZN19CModelMan_ModelInfoD1Ev
+    _ZN19CModelMan_ModelInfoD2Ev
+
+  == CXGSBatchModelBin (10) ==
+    _ZN17CXGSBatchModelBin12AddRenderCmdEv
+    _ZN17CXGSBatchModelBin14AddRenderStageEPKc13EXGSDepthTestb
+    _ZN17CXGSBatchModelBin16AddTextureSetCmdEP11CXGSTexturei
+    _ZN17CXGSBatchModelBin20SetMaterialConstantsEiPKjPK14CXGSVector32x4
+    _ZN17CXGSBatchModelBin5FlushEb
+    _ZN17CXGSBatchModelBin8AddModelEP9CXGSModeliiP12CXGSMatrix32P3TUVi
+    _ZN17CXGSBatchModelBinC1EP21CXGSBatchModelManagerPS_iPKcS4_b
+    _ZN17CXGSBatchModelBinC2EP21CXGSBatchModelManagerPS_iPKcS4_b
+    _ZN17CXGSBatchModelBinD1Ev
+    _ZN17CXGSBatchModelBinD2Ev
+
+  == CProfileStats (10) ==
+    _ZN13CProfileStats11UpdateStatsE10EStatsTypeiiiiiib
+    _ZN13CProfileStats13IncGamesDrawnE10EStatsType
+    _ZN13CProfileStats13UpdateFromAWSEv
+    _ZN13CProfileStats18AWSUpdateCompletedE10EStatsType23TLeaderboardTableFormat
+    _ZN13CProfileStats18UpdatePreGameStatsEv
+    _ZN13CProfileStats20GetSinglePlayerStatsEv
+    _ZN13CProfileStats20UpdateFromAWSForTypeE10EStatsType
+    _ZN13CProfileStats21UpdateMultiplayerInfoEiiii10EStatsType12EMatchResulti
+    _ZN13CProfileStats25GetSinglePlayerDeltaStatsEv
+    _ZN13CProfileStats32UpdateBiggestWinLossLatestResultEP10CUserStats10TMatchInfobPKi
+
+  == CGFXFX (10) ==
+    _ZN6CGFXFX11LogicUpdateEv
+    _ZN6CGFXFX12PrepareFrameEv
+    _ZN6CGFXFX14ConfettiUpdateE8TPoint3Df
+    _ZN6CGFXFX14ParticleRenderEv
+    _ZN6CGFXFX15FountainsUpdateEP14TFountainsInfo8TPoint3DS2_i
+    _ZN6CGFXFX16CineBorderRenderEv
+    _ZN6CGFXFX17ParticleRenderGenEP11TFXParticle
+    _ZN6CGFXFX6RenderEv
+    _ZN6CGFXFX6UpdateEf
+    _ZN6CGFXFX8Render2DEv
+
+  == CGfxPostProcess (10) ==
+    _ZN15CGfxPostProcess11DebugRenderEv
+    _ZN15CGfxPostProcess11RenderSceneEv
+    _ZN15CGfxPostProcess16SamplerCB_StaticEPK12CXGSMatLibIDiRP11CXGSTexturePv
+    _ZN15CGfxPostProcess17PreRender_DOFBlurEv
+    _ZN15CGfxPostProcess19PreRender_BloomBlurEv
+    _ZN15CGfxPostProcess19PreRender_MainSceneEv
+    _ZN15CGfxPostProcess21PreRender_LinearDepthEv
+    _ZN15CGfxPostProcess6RenderEv
+    _ZN15CGfxPostProcess9PreRenderEv
+    _ZN15CGfxPostProcess9SamplerCBEPK12CXGSMatLibIDiRP11CXGSTexture
+
+  == CFEKitSelector (10) ==
+    _ZN14CFEKitSelector12GetTextureIDEbi
+    _ZN14CFEKitSelector14GetKitTexturesEi
+    _ZN14CFEKitSelector18ReleaseKitTexturesEv
+    _ZN14CFEKitSelector19GetKitTextureRenderEi
+    _ZN14CFEKitSelector22UpdateKitTextureRenderEibb
+    _ZN14CFEKitSelector23ms_tAwayTeamKitTexturesE
+    _ZN14CFEKitSelector23ms_tHomeTeamKitTexturesE
+    _ZN14CFEKitSelector6RenderEv
+    _ZN14CFEKitSelector8Render3DEv
+    _ZN14CFEKitSelector9RenderKitEiif
+
+  == CFESLineup (10) ==
+    _ZN10CFESLineup12IsFullscreenEv
+    _ZN10CFESLineup12ReinitScreenEv
+    _ZN10CFESLineup13ProcessTablesEP14CFEPanelScreenb
+    _ZN10CFESLineup13ReSetupTablesEP14CFEPanelScreenb
+    _ZN10CFESLineup16ms_bReInitScreenE
+    _ZN10CFESLineup17ms_bUpdateButtonsE
+    _ZN10CFESLineup18ms_bUpdateScrollerE
+    _ZN10CFESLineup20ms_tBuildKitTexturesE
+    _ZN10CFESLineup6RenderEv
+    _ZN10CFESLineup8Render3DEv
+
+  == CGfxGlareManager (10) ==
+    _ZN16CGfxGlareManager11GetInstanceEv
+    _ZN16CGfxGlareManager12PrepareFrameEv
+    _ZN16CGfxGlareManager13ms_pInstanaceE
+    _ZN16CGfxGlareManager6RenderEv
+    _ZN16CGfxGlareManager8AddGlareEP12CXGSVector32R10CXGSColourfi
+    _ZN16CGfxGlareManager8ShutdownEv
+    _ZN16CGfxGlareManagerC1Ei
+    _ZN16CGfxGlareManagerC2Ei
+    _ZN16CGfxGlareManagerD1Ev
+    _ZN16CGfxGlareManagerD2Ev
+
+  == CFE3DPlayer (9) ==
+    _ZN11CFE3DPlayer13Render3DPropsEv
+    _ZN11CFE3DPlayer15LoadKitTexturesERK18CXGSTexLoadOptions
+    _ZN11CFE3DPlayer17UpdatePlayerAtlasEP11TPlayerInfo
+    _ZN11CFE3DPlayer18GetHeadshotTextureEv
+    _ZN11CFE3DPlayer18UpdatePlayerRenderEv
+    _ZN11CFE3DPlayer4InitEiiP11TPlayerInfo12EPlayerKitIDP21TBuildKitTeamTexturesb
+    _ZN11CFE3DPlayer6RenderEb
+    _ZN11CFE3DPlayer8Render2DEv
+    _ZN11CFE3DPlayer9UpdateKitEP11TPlayerInfo12EPlayerKitID
+
+  == CXNetworkGame (9) ==
+    _ZN13CXNetworkGame11RenderErrorEv
+    _ZN13CXNetworkGame14ms_iCameraDistE
+    _ZN13CXNetworkGame14ms_iCameraTypeE
+    _ZN13CXNetworkGame19GameGetPlayerCameraEi
+    _ZN13CXNetworkGame21UpdateStatsAfterErrorE13ENetErrorType
+    _ZN13CXNetworkGame22GameShowWaitingMessageEv
+    _ZN13CXNetworkGame25UpdatePostGame_SetAwayWinEb
+    _ZN13CXNetworkGame25UpdatePostGame_SetHomeWinEb
+    _ZN13CXNetworkGame26GameUpdateLeaderBoardStatsEi
+
+  == CFEEffects (9) ==
+    _ZN10CFEEffects11LogicUpdateEv
+    _ZN10CFEEffects14ParticleRenderEv
+    _ZN10CFEEffects17ParticleRenderGenEP11TFEParticle
+    _ZN10CFEEffects20FEParticleMaterialCBEPK12CXGSMatLibIDiRP11CXGSTexturePv
+    _ZN10CFEEffects23StopRectTracerAnimationEP19TRectangleTraceAnim
+    _ZN10CFEEffects26ProcessRectangleAnimationsEv
+    _ZN10CFEEffects32ProcessParticleRectangleMovementEP11TFEParticleP19TRectangleTraceAnimfb
+    _ZN10CFEEffects6RenderEv
+    _ZN10CFEEffects6UpdateEf
+
+  == CDataBase (9) ==
+    _ZN9CDataBase10UpdateTeamEP15TCustomTeamDatabb
+    _ZN9CDataBase12UpdateLeagueEP17TCustomLeagueData
+    _ZN9CDataBase12UpdatePlayerEP17TCustomPlayerData
+    _ZN9CDataBase13UpdatePendingEv
+    _ZN9CDataBase16UpdateTeamRatingEiP15CTeamManagement
+    _ZN9CDataBase17UpdateAdboardsURLEPKw
+    _ZN9CDataBase18GetUpdateAvailableEv
+    _ZN9CDataBase18SetUpdateAvailableEb
+    _ZN9CDataBase26UpdateManagerModeLinksFileEP20TAsyncSeasonLoadInfoi
+
+  == CFESeasonViewTables (9) ==
+    _ZN19CFESeasonViewTables12SetSelectionEv
+    _ZN19CFESeasonViewTables24SetupAndFillLeagueTablesEP8CFEPanel
+    _ZN19CFESeasonViewTables4ExitEv
+    _ZN19CFESeasonViewTables4InitEP8CFEPanel
+    _ZN19CFESeasonViewTables6RenderEv
+    _ZN19CFESeasonViewTables7ProcessEv
+    _ZN19CFESeasonViewTablesD0Ev
+    _ZN19CFESeasonViewTablesD1Ev
+    _ZN19CFESeasonViewTablesD2Ev
+
+  == CFEPostMatchRewardDialog (8) ==
+    _ZN24CFEPostMatchRewardDialog14ms_iStartFrameE
+    _ZN24CFEPostMatchRewardDialog16ms_iFrameCounterE
+    _ZN24CFEPostMatchRewardDialog17ms_iRenderXPTotalE
+    _ZN24CFEPostMatchRewardDialog21ms_iRenderCreditTotalE
+    _ZN24CFEPostMatchRewardDialog22ms_iStartRenderXPTotalE
+    _ZN24CFEPostMatchRewardDialog26ms_iRenderMatchCreditTotalE
+    _ZN24CFEPostMatchRewardDialog30ms_pShareTwitterOrGoogleButtonE
+    _ZN24CFEPostMatchRewardDialog6RenderEPv
+
+  == CFESMainMenu (8) ==
+    _ZN12CFESMainMenu12IsFullscreenEv
+    _ZN12CFESMainMenu14UpdateHelpTextEv
+    _ZN12CFESMainMenu15ApplyDBUpdateCBEiPv
+    _ZN12CFESMainMenu17ms_bApplyDBUpdateE
+    _ZN12CFESMainMenu21ms_bAskedToUpdateDataE
+    _ZN12CFESMainMenu25GetManagerModeLeagueTableER5CStati
+    _ZN12CFESMainMenu26GetManagerModeLatestResultER5CStat
+    _ZN12CFESMainMenu6RenderEv
+
+  == CFEEditKit (8) ==
+    _ZN10CFEEditKit11s_eViewModeE
+    _ZN10CFEEditKit12RenderPlayerEbb
+    _ZN10CFEEditKit17s_p3DModelTextureE
+    _ZN10CFEEditKit18UpdatePlayerRenderEv
+    _ZN10CFEEditKit19CreateRenderTargetsEv
+    _ZN10CFEEditKit22s_p3DModelRenderTargetE
+    _ZN10CFEEditKit24UpdateNameNumberTexturesEiPi
+    _ZN10CFEEditKit6RenderEv
+
+  == CXGSRenderToTexture (8) ==
+    _ZN19CXGSRenderToTexture10GetTextureEv
+    _ZN19CXGSRenderToTexture16GetRenderTargetsEv
+    _ZN19CXGSRenderToTexture18EndRenderToTextureEbbb
+    _ZN19CXGSRenderToTexture20BeginRenderToTextureEb
+    _ZN19CXGSRenderToTextureC1Eiiiji15EXGSRTTZBufMode
+    _ZN19CXGSRenderToTextureC2Eiiiji15EXGSRTTZBufMode
+    _ZN19CXGSRenderToTextureD1Ev
+    _ZN19CXGSRenderToTextureD2Ev
+
+  == CHudCompIntroPreview (8) ==
+    _ZN20CHudCompIntroPreview4InitEi
+    _ZN20CHudCompIntroPreview6RenderEv
+    _ZN20CHudCompIntroPreview7ProcessEi
+    _ZN20CHudCompIntroPreviewC1Ev
+    _ZN20CHudCompIntroPreviewC2Ev
+    _ZN20CHudCompIntroPreviewD0Ev
+    _ZN20CHudCompIntroPreviewD1Ev
+    _ZN20CHudCompIntroPreviewD2Ev
+
+  == CXGSMoPub (8) ==
+    _ZN9CXGSMoPub16LoadFullscreenAdEv
+    _ZN9CXGSMoPub16RenderBackgroundEjibf
+    _ZN9CXGSMoPub18ShutdownFullScreenEv
+    _ZN9CXGSMoPub19DisplayFullscreenAdEv
+    _ZN9CXGSMoPub21IsFullScreenAvailableEv
+    _ZN9CXGSMoPub22IsFullscreenDisplayingEv
+    _ZN9CXGSMoPub23RenderTextureBackgroundEP11CXGSTexturebbb
+    _ZN9CXGSMoPub25ms_bFullScreenInitialisedE
+
+  == CFEHelpTextManager (8) ==
+    _ZN18CFEHelpTextManager10UpdateTextE15EHelpTextButtonPKw
+    _ZN18CFEHelpTextManager12EnableDrawBGEb
+    _ZN18CFEHelpTextManager15TopScreenRenderEb
+    _ZN18CFEHelpTextManager19ms_iVideoFrameCountE
+    _ZN18CFEHelpTextManager24ShouldShowXPOnThisScreenEv
+    _ZN18CFEHelpTextManager29ShouldShowCreditsOnThisScreenEv
+    _ZN18CFEHelpTextManager29ShouldShowTicketsOnThisScreenEv
+    _ZN18CFEHelpTextManager6RenderEv
+
+  == CXGSTriangle (8) ==
+    _ZN12CXGSTriangle27GetHitPoint_BackfaceCullingEPK12CXGSVector32S2_ff
+    _ZN12CXGSTriangle29GetHitPoint_NoBackfaceCullingEPK12CXGSVector32S2_ff
+    _ZN12CXGSTriangle30GetHitPoint_BackfaceCulling_UVEPK12CXGSVector32S2_ffPfS3_
+    _ZN12CXGSTriangle31SphereIntersect_BackfaceCullingERK12CXGSVector32fP11TXGSHitInfo
+    _ZN12CXGSTriangle33SphereIntersect_NoBackfaceCullingERK12CXGSVector32fP11TXGSHitInfo
+    _ZN12CXGSTriangle37GetHitPoint_PlaneOnly_BackfaceCullingEPK12CXGSVector32S2_ff
+    _ZN12CXGSTriangle39GetHitPoint_PlaneOnly_NoBackfaceCullingEPK12CXGSVector32S2_ff
+    _ZN12CXGSTriangle5SetupEPK12CXGSVector32S2_S2_
+
+  == CFESTransfersSquadStatus (8) ==
+    _ZN24CFESTransfersSquadStatus11SetupTablesEP14CFEPanelScreenb
+    _ZN24CFESTransfersSquadStatus12IsFullscreenEv
+    _ZN24CFESTransfersSquadStatus13ProcessTablesEP14CFEPanelScreenb
+    _ZN24CFESTransfersSquadStatus17ms_bUpdateButtonsE
+    _ZN24CFESTransfersSquadStatus18ms_bUpdateScrollerE
+    _ZN24CFESTransfersSquadStatus20ms_tBuildKitTexturesE
+    _ZN24CFESTransfersSquadStatus6RenderEv
+    _ZN24CFESTransfersSquadStatus8Render3DEv
+
+  == CXNetworkGameFlow (8) ==
+    _ZN17CXNetworkGameFlow12CXSyncPacket10SendUpdateEPvjj
+    _ZN17CXNetworkGameFlow12CXSyncPacket15LinkDataUpdatedEv
+    _ZN17CXNetworkGameFlow12CXSyncPacket20s_iTimerReturnScreenE
+    _ZN17CXNetworkGameFlow24GameFlowUpdateDoBlockingEv
+    _ZN17CXNetworkGameFlow26ms_bGameFlowUpdateEveryoneE
+    _ZN17CXNetworkGameFlow27GameFlowDataShareSentUpdateEv
+    _ZN17CXNetworkGameFlow29GameFlowArrangeScreenLinkDataEPKviPPNS_12CXSyncPacketE
+    _ZN17CXNetworkGameFlow31GameFlowDataShareNeedSendUpdateEv
+
+  == CXGS_XGMLoader (8) ==
+    _ZN14CXGS_XGMLoader12LoadModel_02EiPP9TXGSModel
+    _ZN14CXGS_XGMLoader12LoadModel_03EiPP9TXGSModel
+    _ZN14CXGS_XGMLoader15LoadCameraBlockEP10TXGSCamera
+    _ZN14CXGS_XGMLoader16LoadCameraHeaderEP10TXGSCamera
+    _ZN14CXGS_XGMLoader18LoadCameraBlock_01EP10TXGSCamera
+    _ZN14CXGS_XGMLoader19LoadCameraHeader_01EP10TXGSCamera
+    _ZN14CXGS_XGMLoader19LoadCameraHeader_02EP10TXGSCamera
+    _ZN14CXGS_XGMLoader9LoadModelEiPP9TXGSModel
+
+  == CXGSTextureWriter (8) ==
+    _ZN17CXGSTextureWriter14GetU32PixelRowEi
+    _ZN17CXGSTextureWriter16SetPlatformPixelEjii
+    _ZN17CXGSTextureWriter8FinaliseEv
+    _ZN17CXGSTextureWriterC1ERK18CXGSTexLoadOptionsiibb
+    _ZN17CXGSTextureWriterC2ERK18CXGSTexLoadOptionsiibb
+    _ZN17CXGSTextureWriterD0Ev
+    _ZN17CXGSTextureWriterD1Ev
+    _ZN17CXGSTextureWriterD2Ev
+
+  == CMessageBox (8) ==
+    _ZN11CMessageBox10RenderTextEv
+    _ZN11CMessageBox12RenderDarkenEv
+    _ZN11CMessageBox12RenderOptionEbi
+    _ZN11CMessageBox14RenderSettingsEv
+    _ZN11CMessageBox18RenderTransitionInEv
+    _ZN11CMessageBox19RenderTransitionOutEv
+    _ZN11CMessageBox6RenderEv
+    _ZN11CMessageBox9RenderBoxEffff
+
+  == CFETableCell (7) ==
+    _ZN12CFETableCell15RenderCoachStatEif
+    _ZN12CFETableCell15RenderEmailInfoEif
+    _ZN12CFETableCell17RenderCoachResultEiif
+    _ZN12CFETableCell23RenderLatestResultsInfoEiif
+    _ZN12CFETableCell24RenderTransferSearchInfoEif
+    _ZN12CFETableCell6RenderEbbifbii
+    _ZN12CFETableCell6RenderEv
+
+  == CXGSPhys (7) ==
+    _ZN8CXGSPhys12AddRigidBodyEP9CXGSModelPKc
+    _ZN8CXGSPhys12RayIntersectEP12CXGSVector32S1_S1_PP13CXGSRigidBodyPP16CXGSPhysParticleS1_PiPP12CXGSTrianglePFbtEPj
+    _ZN8CXGSPhys15UpdateGridScaleEv
+    _ZN8CXGSPhys16UpdateCameraInfoEPK18TXGSPhysCameraInfoi
+    _ZN8CXGSPhys16UpdatePhysicsLODEv
+    _ZN8CXGSPhys6RenderEv
+    _ZN8CXGSPhys6UpdateEfPFvvE
+
+  == CXGS2D_TexturedTriangleBin (7) ==
+    _ZN26CXGS2D_TexturedTriangleBin5ClearEb
+    _ZN26CXGS2D_TexturedTriangleBin5FlushEv
+    _ZN26CXGS2D_TexturedTriangleBinC1EP11CXGSTextureijPcj
+    _ZN26CXGS2D_TexturedTriangleBinC2EP11CXGSTextureijPcj
+    _ZN26CXGS2D_TexturedTriangleBinD0Ev
+    _ZN26CXGS2D_TexturedTriangleBinD1Ev
+    _ZN26CXGS2D_TexturedTriangleBinD2Ev
+
+  == CFETable (7) ==
+    _ZN8CFETable16SetRenderEffectsEb
+    _ZN8CFETable21RenderTableBackgroundEv
+    _ZN8CFETable21RenderTitleBackgroundEv
+    _ZN8CFETable22SetCustomRowRenderDataEiPvi
+    _ZN8CFETable36SwapHelper_SwapSelectionAndHighlightEP6TPointS1_iiii
+    _ZN8CFETable4SwapEiiii10EGroupType
+    _ZN8CFETable6RenderEv
+
+  == CFESTitle (7) ==
+    _ZN9CFESTitle11RenderLegalEv
+    _ZN9CFESTitle11RenderTitleEv
+    _ZN9CFESTitle11SetupScreenEv
+    _ZN9CFESTitle12IsFullscreenEv
+    _ZN9CFESTitle12RenderSplashEv
+    _ZN9CFESTitle18RenderDataDownloadEv
+    _ZN9CFESTitle6RenderEv
+
+  == CXGS2D_UnTexturedTriangleBin (7) ==
+    _ZN28CXGS2D_UnTexturedTriangleBin5ClearEb
+    _ZN28CXGS2D_UnTexturedTriangleBin5FlushEv
+    _ZN28CXGS2D_UnTexturedTriangleBinC1EijPcj
+    _ZN28CXGS2D_UnTexturedTriangleBinC2EijPcj
+    _ZN28CXGS2D_UnTexturedTriangleBinD0Ev
+    _ZN28CXGS2D_UnTexturedTriangleBinD1Ev
+    _ZN28CXGS2D_UnTexturedTriangleBinD2Ev
+
+  == CXGSTextureAtlas (7) ==
+    _ZN16CXGSTextureAtlas12LoadFromFileEPKcRK18CXGSTexLoadOptionsb
+    _ZN16CXGSTextureAtlas20HashOrderingQSort_CBEPKvS1_
+    _ZN16CXGSTextureAtlas24GetDirectoryFromFilenameEPcjPKc
+    _ZN16CXGSTextureAtlasC1Ev
+    _ZN16CXGSTextureAtlasC2Ev
+    _ZN16CXGSTextureAtlasD1Ev
+    _ZN16CXGSTextureAtlasD2Ev
+
+  == CGFXPrecipitation (7) ==
+    _ZN17CGFXPrecipitation10UpdateWindEb
+    _ZN17CGFXPrecipitation15Particle_RenderEv
+    _ZN17CGFXPrecipitation15Particle_UpdateEv
+    _ZN17CGFXPrecipitation24Particle_RandomiseSingleEjb
+    _ZN17CGFXPrecipitation26UpdatePrecipitationDensityEb
+    _ZN17CGFXPrecipitation6RenderEv
+    _ZN17CGFXPrecipitation6UpdateEv
+
+  == CXGS2D_UnTexturedLineBin (7) ==
+    _ZN24CXGS2D_UnTexturedLineBin5ClearEb
+    _ZN24CXGS2D_UnTexturedLineBin5FlushEv
+    _ZN24CXGS2D_UnTexturedLineBinC1EijPcj
+    _ZN24CXGS2D_UnTexturedLineBinC2EijPcj
+    _ZN24CXGS2D_UnTexturedLineBinD0Ev
+    _ZN24CXGS2D_UnTexturedLineBinD1Ev
+    _ZN24CXGS2D_UnTexturedLineBinD2Ev
+
+  == CXGSTextureData (7) ==
+    _ZN15CXGSTextureData11MakeTextureERK18CXGSTexLoadOptionsbbbb
+    _ZN15CXGSTextureData19CreateTextureWriterERK18CXGSTexLoadOptionsiibb
+    _ZN15CXGSTextureData20ReleaseTextureWriterEP17CXGSTextureWriter
+    _ZN15CXGSTextureDataC1Eiii
+    _ZN15CXGSTextureDataC2Eiii
+    _ZN15CXGSTextureDataD1Ev
+    _ZN15CXGSTextureDataD2Ev
+
+  == CFEPanel (6) ==
+    _ZN8CFEPanel15RenderHighlightEf
+    _ZN8CFEPanel16RenderComponentsEv
+    _ZN8CFEPanel16RenderForegroundEv
+    _ZN8CFEPanel25RenderGetCreditsAnimationEv
+    _ZN8CFEPanel6RenderEv
+    _ZN8CFEPanel9DrawPanelEv
+
+  == CFETeamMatchStat (6) ==
+    _ZN16CFETeamMatchStat11RenderScoreEf
+    _ZN16CFETeamMatchStat13RenderScorersEf
+    _ZN16CFETeamMatchStat15RenderMatchTypeEf
+    _ZN16CFETeamMatchStat19RenderShootoutScoreEf
+    _ZN16CFETeamMatchStat21RenderScoreAndScorersEf
+    _ZN16CFETeamMatchStat6RenderEv
+
+  == CSeason (6) ==
+    _ZN7CSeason13RenderFinanceEffbf
+    _ZN7CSeason16UpdateTournamentEP20TTournamentRoundInfoibR21TSeasonMatchOtherInfo
+    _ZN7CSeason20UpdateStatsAddPlayerEiibb
+    _ZN7CSeason23UpdateStatsRemovePlayerEiibb
+    _ZN7CSeason30UpdateLeagueTreeWithUserLeagueE9ESeasonID
+    _ZN7CSeason34SetSingleTournamentLeagueTreeIndexEi
+
+  == CFETeamTable (6) ==
+    _ZN12CFETeamTable11SetScrollerEP11CFEScrollerP9CFEScreen
+    _ZN12CFETeamTable19SwapSelectedPlayersEv
+    _ZN12CFETeamTable22CanSwapSelectedPlayersEv
+    _ZN12CFETeamTable23UpdateSelectedPlayerRowEv
+    _ZN12CFETeamTable6RenderEv
+    _ZN12CFETeamTable9UpdateRowEiiP11TPlayerInfo
+
+  == CXGSIndexList (6) ==
+    _ZN13CXGSIndexList17SetUpRenderStatesEv
+    _ZN13CXGSIndexList19RestoreRenderStatesEv
+    _ZN13CXGSIndexList22InitialiseRenderStatesE29EXGSVertexList_DataVolatility
+    _ZN13CXGSIndexList25SetUpPlatformRenderStatesEv
+    _ZN13CXGSIndexList27RestorePlatformRenderStatesEv
+    _ZN13CXGSIndexList30InitialisePlatformRenderStatesE29EXGSVertexList_DataVolatility
+
+  == CFEEmailReader (6) ==
+    _ZN14CFEEmailReader15RenderTeamStatsE5TRectRfiP9TTeamInfo
+    _ZN14CFEEmailReader16RenderPlayerInfoERf5TRect11TPlayerInfo
+    _ZN14CFEEmailReader17RenderTeamPlayersEv
+    _ZN14CFEEmailReader22RenderTournementHeaderERf5TRect13ETournamentID
+    _ZN14CFEEmailReader28Setup3DPlayerHeadshotTextureEP11CFE3DPlayer
+    _ZN14CFEEmailReader6RenderEv
+
+  == CGfxPlayer (6) ==
+    _ZN10CGfxPlayer11UpdatePropsEv
+    _ZN10CGfxPlayer12SwapTeamKitsEv
+    _ZN10CGfxPlayer13RenderPlayersEv
+    _ZN10CGfxPlayer20FreeBuildKitTexturesEv
+    _ZN10CGfxPlayer20LoadBuildKitTexturesEv
+    _ZN10CGfxPlayer21UpdatePlayerAnimationEP7CPlayer
+
+  == CFESCustomDataHub (6) ==
+    _ZN17CFESCustomDataHub12IsFullscreenEv
+    _ZN17CFESCustomDataHub18LoadPlayerTexturesEP7CXGSJobPv
+    _ZN17CFESCustomDataHub19ms_tKitTeamTexturesE
+    _ZN17CFESCustomDataHub24ms_tAsyncTextureLoadInfoE
+    _ZN17CFESCustomDataHub6RenderEv
+    _ZN17CFESCustomDataHub8Render3DEv
+
+  == CXGSKDTreeModel (6) ==
+    _ZN15CXGSKDTreeModel9GetKDTreeEv
+    _ZN15CXGSKDTreeModelC1EPcS0_RK16CXGSMatSetupData15EModelLoadFlags
+    _ZN15CXGSKDTreeModelC2EPcS0_RK16CXGSMatSetupData15EModelLoadFlags
+    _ZN15CXGSKDTreeModelD0Ev
+    _ZN15CXGSKDTreeModelD1Ev
+    _ZN15CXGSKDTreeModelD2Ev
+
+  == CGfxSky (5) ==
+    _ZN7CGfxSky12ms_pModelSkyE
+    _ZN7CGfxSky13ms_iTextureIDE
+    _ZN7CGfxSky14ms_eSkyTextureE
+    _ZN7CGfxSky15ms_sSkyTexturesE
+    _ZN7CGfxSky6RenderEv
+
+  == CFESSeasonEmails (5) ==
+    _ZN16CFESSeasonEmails12IsFullscreenEv
+    _ZN16CFESSeasonEmails15UpdateScrollersEv
+    _ZN16CFESSeasonEmails19ms_tTeamKitTexturesE
+    _ZN16CFESSeasonEmails6RenderEv
+    _ZN16CFESSeasonEmails8Render3DEv
+
+  == CXGSKDTree (5) ==
+    _ZN10CXGSKDTree11AddTriangleEi
+    _ZN10CXGSKDTree12RayIntersectEPK12CXGSVector32S2_PS0_S3_PiPP12CXGSTrianglePFbtEPj
+    _ZN10CXGSKDTree19FindTrianglesInAABBEP12CXGSVector32S1_PP12CXGSTriangleiiPjPFbtE
+    _ZN10CXGSKDTreeC1EPK9CXGSModel
+    _ZN10CXGSKDTreeC2EPK9CXGSModel
+
+  == CXGS2D_BatchController (5) ==
+    _ZN22CXGS2D_BatchController10OnFrameEndEv
+    _ZN22CXGS2D_BatchController14SetBatchParamsEP11CXGSTexturei
+    _ZN22CXGS2D_BatchController15GetFrameFlushesEv
+    _ZN22CXGS2D_BatchController16UpdateFlushOrderEi
+    _ZN22CXGS2D_BatchController9CreateBinE12XGS2DBinTypejP11CXGSTexturei
+
+  == CFEKeyboard (5) ==
+    _ZN11CFEKeyboard13GetKeyTextureEP6TImageh
+    _ZN11CFEKeyboard15GetStringLengthEv
+    _ZN11CFEKeyboard19GetKeyTextureHandleEP6TImageh
+    _ZN11CFEKeyboard6RenderEv
+    _ZN11CFEKeyboard9RenderKeyEhb
+
+  == CXGSMatLib (5) ==
+    _ZN10CXGSMatLib12SetCallbacksEPFvPK12CXGSMatLibIDiRP11CXGSTexturePvEPFvS2_S2_R15CShaderRegisterS6_EPFvS2_18EMatLibRenderStateRjS6_ES6_
+    _ZN10CXGSMatLib12UpdateConstsEPK12CXGSMaterial
+    _ZN10CXGSMatLib15GetCurrentSceneEv
+    _ZN10CXGSMatLib15SetCurrentSceneEi
+    _ZN10CXGSMatLib18ApplySceneSettingsEv
+
+  == CXGSTextureWriterDropMip (5) ==
+    _ZN24CXGSTextureWriterDropMip14GetU32PixelRowEi
+    _ZN24CXGSTextureWriterDropMip16SetPlatformPixelEjii
+    _ZN24CXGSTextureWriterDropMip8FinaliseEv
+    _ZN24CXGSTextureWriterDropMipD0Ev
+    _ZN24CXGSTextureWriterDropMipD2Ev
+
+  == CFESSelectPlayer (5) ==
+    _ZN16CFESSelectPlayer12IsFullscreenEv
+    _ZN16CFESSelectPlayer17InitLoadingScreenEv
+    _ZN16CFESSelectPlayer20ms_tBuildKitTexturesE
+    _ZN16CFESSelectPlayer6RenderEv
+    _ZN16CFESSelectPlayer8Render3DEv
+
+  == CFESSeasonFinanceSummary (5) ==
+    _ZN24CFESSeasonFinanceSummary12IsFullscreenEv
+    _ZN24CFESSeasonFinanceSummary12ms_eViewModeE
+    _ZN24CFESSeasonFinanceSummary20SetScreenForwardOnlyEb
+    _ZN24CFESSeasonFinanceSummary21RenderFinanceOverviewEv
+    _ZN24CFESSeasonFinanceSummary6RenderEv
+
+  == CXGSBannerAds (5) ==
+    _ZN13CXGSBannerAds16LoadFullscreenAdEv
+    _ZN13CXGSBannerAds16RenderBackgroundEjibf
+    _ZN13CXGSBannerAds19DisplayFullscreenAdEv
+    _ZN13CXGSBannerAds22IsFullscreenDisplayingEv
+    _ZN13CXGSBannerAds23RenderTextureBackgroundEP11CXGSTexturebbb
+
+  == CGfxPitch (5) ==
+    _ZN9CGfxPitch10RenderWearEi
+    _ZN9CGfxPitch11RenderGrassEv
+    _ZN9CGfxPitch13RenderPatternEi
+    _ZN9CGfxPitch6RenderEv
+    _ZN9CGfxPitch6UpdateEf
+
+  == CXGSAnim (5) ==
+    _ZN8CXGSAnim11AssignToXGSEP9CXGSModel
+    _ZN8CXGSAnim13GetAnimFramesEv
+    _ZN8CXGSAnim14AnimCompatibleEP9CXGSModel
+    _ZN8CXGSAnimC1EP9CXGSModel
+    _ZN8CXGSAnimC2EP9CXGSModel
+
+  == CGfxCrowd (4) ==
+    _ZN9CGfxCrowd11EditTextureEP11CXGSTexture
+    _ZN9CGfxCrowd18ms_iCrowdTextureIDE
+    _ZN9CGfxCrowd6RenderEv
+    _ZN9CGfxCrowd8AddStandEP9CXGSModel12CXGSMatrix32RK27TCrowdStandDistributionDescPK20TEnvModelDescription15EStadiumSection
+
+  == CXGSAndroidMoPub (4) ==
+    _ZN16CXGSAndroidMoPub16LoadFullscreenAdEv
+    _ZN16CXGSAndroidMoPub19DisplayFullscreenAdEv
+    _ZN16CXGSAndroidMoPub21IsFullScreenAvailableEv
+    _ZN16CXGSAndroidMoPub22IsFullscreenDisplayingEv
+
+  == CFESCustomDataImportImage (4) ==
+    _ZN25CFESCustomDataImportImage12IsFullscreenEv
+    _ZN25CFESCustomDataImportImage13GetKitTextureEv
+    _ZN25CFESCustomDataImportImage20ms_iCurrentTextureIDE
+    _ZN25CFESCustomDataImportImage6RenderEv
+
+  == CFESCustomDataNumberColours (4) ==
+    _ZN27CFESCustomDataNumberColours12IsFullscreenEv
+    _ZN27CFESCustomDataNumberColours13RenderColoursEv
+    _ZN27CFESCustomDataNumberColours6RenderEv
+    _ZN27CFESCustomDataNumberColours8Render3DEv
+
+  == CGfxPodium (4) ==
+    _ZN10CGfxPodium16PodiumMaterialCBEPK12CXGSMatLibIDiRP11CXGSTexturePv
+    _ZN10CGfxPodium17ms_iPodiumTextureE
+    _ZN10CGfxPodium6RenderEv
+    _ZN10CGfxPodium9ms_pModelE
+
+  == CXGSVertexList (4) ==
+    _ZN14CXGSVertexList10SetTextureEP11CXGSTexture
+    _ZN14CXGSVertexList17SetupRenderStatesEPK12CXGSMatrix32ib
+    _ZN14CXGSVertexList26Platform_SetupRenderStatesEi
+    _ZN14CXGSVertexList28Platform_RestoreRenderStatesEv
+
+  == CFETeamSelectGrid (4) ==
+    _ZN17CFETeamSelectGrid19RenderTeamSelectionEffffb
+    _ZN17CFETeamSelectGrid21RenderLeagueSelectionEffffb
+    _ZN17CFETeamSelectGrid22RenderCurrentSelectionEv
+    _ZN17CFETeamSelectGrid6RenderEv
+
+  == CGfxSubBoard (4) ==
+    _ZN12CGfxSubBoard12FreeTexturesEv
+    _ZN12CGfxSubBoard12LoadTexturesEv
+    _ZN12CGfxSubBoard25PreRenderMaterialCallbackEPK12CXGSMatLibIDiRP11CXGSTexturePv
+    _ZN12CGfxSubBoard6RenderEb
+
+  == CCredits (4) ==
+    _ZN8CCredits13RenderCreditsEffbf
+    _ZN8CCredits16GetRenderCreditsEv
+    _ZN8CCredits24ms_iTracerAnimFrameCountE
+    _ZN8CCredits29ms_iTracerHighlightFrameCountE
+
+  == CHudCompTutorialPopup (4) ==
+    _ZN21CHudCompTutorialPopup13DrawSpotLightEii
+    _ZN21CHudCompTutorialPopup15DrawTutorialBoxEbiiPwfS0_ff
+    _ZN21CHudCompTutorialPopup20DrawCentralSpotLightEv
+    _ZN21CHudCompTutorialPopup6RenderEv
+
+  == CFESMultiHub (4) ==
+    _ZN12CFESMultiHub12IsFullscreenEv
+    _ZN12CFESMultiHub23RenderConnectingMessageEv
+    _ZN12CFESMultiHub26s_bEnteredGameCenterScreenE
+    _ZN12CFESMultiHub6RenderEv
+
+  == CGFXLensFlare (4) ==
+    _ZN13CGFXLensFlare11s_bOnScreenE
+    _ZN13CGFXLensFlare12RenderFlaresEv
+    _ZN13CGFXLensFlare6RenderEv
+    _ZN13CGFXLensFlare6UpdateEv
+
+  == CGfxCrowdStand (4) ==
+    _ZN14CGfxCrowdStand16GetStandCapacityEP9CXGSModelPK20TEnvModelDescription
+    _ZN14CGfxCrowdStand5SetupEP9CXGSModel12CXGSMatrix32RK27TCrowdStandDistributionDescPK20TEnvModelDescription
+    _ZN14CGfxCrowdStand6RenderEv
+    _ZN14CGfxCrowdStand8AddModelEP9CXGSModel12CXGSMatrix32PK20TEnvModelDescription
+
+  == CFELoadingDialog (4) ==
+    _ZN16CFELoadingDialog10ms_iFramesE
+    _ZN16CFELoadingDialog12RenderDarkenEv
+    _ZN16CFELoadingDialog6RenderEPv
+    _ZN16CFELoadingDialog9RenderBoxEv
+
+  == CFETouchPointer (4) ==
+    _ZN15CFETouchPointer28GetPosition_SoftwareViewportER6TPoint
+    _ZN15CFETouchPointer28GetPosition_SoftwareViewportERfS0_
+    _ZN15CFETouchPointer6RenderEv
+    _ZN15CFETouchPointer6UpdateEf
+
+  == CFEImages (4) ==
+    _ZN9CFEImages10GetTextureEPKcbibb
+    _ZN9CFEImages18SwapAtlasPositionsEtt
+    _ZN9CFEImages19HighToLowResProcessEPP11CXGSTexture
+    _ZN9CFEImages21s_bScaleLoadedTextureE
+
+  == CFESOptions (4) ==
+    _ZN11CFESOptions12IsFullscreenEv
+    _ZN11CFESOptions14UpdateHelpTextEv
+    _ZN11CFESOptions6RenderEv
+    _ZN11CFESOptions8Render3DEv
+
+  == CFESTransfersSearchResults (4) ==
+    _ZN26CFESTransfersSearchResults12IsFullscreenEv
+    _ZN26CFESTransfersSearchResults20ms_b3DPlayerRenderedE
+    _ZN26CFESTransfersSearchResults6RenderEv
+    _ZN26CFESTransfersSearchResults8Render3DEv
+
+  == CFESCoachingResults (3) ==
+    _ZN19CFESCoachingResults12IsFullscreenEv
+    _ZN19CFESCoachingResults6RenderEv
+    _ZN19CFESCoachingResults8Render3DEv
+
+  == CFETitle (3) ==
+    _ZN8CFETitle12RenderInGameEv
+    _ZN8CFETitle15RenderTitleTextEv
+    _ZN8CFETitle6RenderEv
+
+  == CFEMatchStats (3) ==
+    _ZN13CFEMatchStats10RenderMOTMEf
+    _ZN13CFEMatchStats13RenderStatBarEifbi
+    _ZN13CFEMatchStats6RenderEv
+
+  == CFESSeasonHub (3) ==
+    _ZN13CFESSeasonHub12IsFullscreenEv
+    _ZN13CFESSeasonHub15ApplyDBUpdateCBEiPv
+    _ZN13CFESSeasonHub6RenderEv
+
+  == CGfxCornerFlag (3) ==
+    _ZN14CGfxCornerFlag20CornerFlagMaterialCBEPK12CXGSMatLibIDiRP11CXGSTexturePv
+    _ZN14CGfxCornerFlag6RenderEv
+    _ZN14CGfxCornerFlag9ms_pModelE
+
+  == CXGSSocialNetworking (3) ==
+    _ZN20CXGSSocialNetworking11UpdateScoreEiiPKwi
+    _ZN20CXGSSocialNetworking16LogoutGooglePlusEv
+    _ZN20CXGSSocialNetworking17LogIntoGooglePlusEv
+
+  == CFETesthookMenu (3) ==
+    _ZN15CFETesthookMenu11RenderArrowEv
+    _ZN15CFETesthookMenu16AddGlobalOptionsEv
+    _ZN15CFETesthookMenu6RenderEv
+
+  == CFETesthookMenuOption (3) ==
+    _ZN21CFETesthookMenuOption13SetToggleTextEv
+    _ZN21CFETesthookMenuOption6RenderEv
+    _ZN21CFETesthookMenuOption6ToggleEv
+
+  == CHudCompPlayerStats (3) ==
+    _ZN19CHudCompPlayerStats12DrawStatsBoxEiii
+    _ZN19CHudCompPlayerStats24PlayerNameRenderToTargetEP11TPlayerInfoffbf
+    _ZN19CHudCompPlayerStats6RenderEv
+
+  == CFESTransfersSearch (3) ==
+    _ZN19CFESTransfersSearch12IsFullscreenEv
+    _ZN19CFESTransfersSearch22RenderPanelBackgroundsEPv
+    _ZN19CFESTransfersSearch6RenderEv
+
+  == CFEStatsBars (3) ==
+    _ZN12CFEStatsBars11DrawStatBoxEffij
+    _ZN12CFEStatsBars12DrawStatTextEffffi
+    _ZN12CFEStatsBars6RenderEv
+
+  == CCustomData (3) ==
+    _ZN11CCustomData10UpdateTeamEPv18ECustomDataVersionb
+    _ZN11CCustomData12UpdateLeagueEPv18ECustomDataVersion
+    _ZN11CCustomData12UpdatePlayerEPv18ECustomDataVersion
+
+  == CGFXSHADOWStaticShadow (3) ==
+    _ZN22CGFXSHADOWStaticShadow6RenderEb
+    _ZN22CGFXSHADOWStaticShadowC1EP9CXGSModel
+    _ZN22CGFXSHADOWStaticShadowC2EP9CXGSModel
+
+  == CFESMyProfile (3) ==
+    _ZN13CFESMyProfile12IsFullscreenEv
+    _ZN13CFESMyProfile14UpdateHelpTextEv
+    _ZN13CFESMyProfile6RenderEv
+
+  == CFESCoachingSelectType (3) ==
+    _ZN22CFESCoachingSelectType11RenderStatsEv
+    _ZN22CFESCoachingSelectType12IsFullscreenEv
+    _ZN22CFESCoachingSelectType6RenderEv
+
+  == CGfxAdboard (3) ==
+    _ZN11CGfxAdboard12RenderShadowEv
+    _ZN11CGfxAdboard14GetTexturePathEv
+    _ZN11CGfxAdboard6RenderEv
+
+  == CXGSRigidBody (3) ==
+    _ZN13CXGSRigidBody6RenderEv
+    _ZN13CXGSRigidBodyC1EfP9CXGSModelPKc
+    _ZN13CXGSRigidBodyC2EfP9CXGSModelPKc
+
+  == CFESelectShirtNumber (3) ==
+    _ZN20CFESelectShirtNumber13m_bHasSwappedE
+    _ZN20CFESelectShirtNumber16SwapShirtNumbersEv
+    _ZN20CFESelectShirtNumber6RenderEPv
+
+  == CNISCamAction (3) ==
+    _ZN13CNISCamAction10ms_tCameraE
+    _ZN13CNISCamAction12ms_bX2CameraE
+    _ZN13CNISCamAction4InitEPS_P9CNISScene
+
+  == CFESMatchStats (3) ==
+    _ZN14CFESMatchStats11RenderLogosEv
+    _ZN14CFESMatchStats12IsFullscreenEv
+    _ZN14CFESMatchStats6RenderEv
+
+  == CFESeasonMyTeamStats (3) ==
+    _ZN20CFESeasonMyTeamStats13SetupScrollerEP9CFEScreen
+    _ZN20CFESeasonMyTeamStats4InitEP8CFEPanelP9CFEScreen
+    _ZN20CFESeasonMyTeamStats6RenderEv
+
+  == CFEMenu (3) ==
+    _ZN7CFEMenu11RenderTableEv
+    _ZN7CFEMenu12RenderOptionEif
+    _ZN7CFEMenu6RenderEv
+
+  == CGraphicsHUD (3) ==
+    _ZN12CGraphicsHUD11SetOnScreenEP6TPointi
+    _ZN12CGraphicsHUD13HudMessageSetE12EGameHudCompPKwS2_b11EHudTexture
+    _ZN12CGraphicsHUD6RenderEv
+
+  == CFESMultiPreGameStats (3) ==
+    _ZN21CFESMultiPreGameStats12IsFullscreenEv
+    _ZN21CFESMultiPreGameStats18InitButtonTexturesEv
+    _ZN21CFESMultiPreGameStats6RenderEv
+
+  == CPlayerManager (3) ==
+    _ZN14CPlayerManager13UpdatePlayersEv
+    _ZN14CPlayerManager16UpdateFacingModeEv
+    _ZN14CPlayerManager18UpdatePlayersLogicEv
+
+  == CNISInterfaceDebug (3) ==
+    _ZN18CNISInterfaceDebug13RenderStadiumEv
+    _ZN18CNISInterfaceDebug16RenderPlayerInfoEv
+    _ZN18CNISInterfaceDebug6RenderEv
+
+  == CFESMultiJoin (3) ==
+    _ZN13CFESMultiJoin10RenderTextEv
+    _ZN13CFESMultiJoin12IsFullscreenEv
+    _ZN13CFESMultiJoin6RenderEv
+
+  == CFE3DStadium (3) ==
+    _ZN12CFE3DStadium11SetViewModeE16EStadiumViewMode
+    _ZN12CFE3DStadium20ProcessTouchOverviewER18ESeasonStadiumModeP8CFEPanel
+    _ZN12CFE3DStadium6RenderEv
+
+  == CFESShop (3) ==
+    _ZN8CFESShop11RenderCoinsEv
+    _ZN8CFESShop12IsFullscreenEv
+    _ZN8CFESShop6RenderEv
+
+  == CFESPreGame (3) ==
+    _ZN11CFESPreGame12IsFullscreenEv
+    _ZN11CFESPreGame6RenderEv
+    _ZN11CFESPreGame8Render3DEv
+
+  == CXGSCloth (3) ==
+    _ZN9CXGSCloth12RayIntersectEP12CXGSVector32S1_S1_PP16CXGSPhysParticleS1_PiPP12CXGSTrianglePFbtEPj
+    _ZN9CXGSCloth13UpdatePrecalcEv
+    _ZN9CXGSCloth6RenderERK12CXGSVector32
+
+  == CXNetworkKeyShareManager (3) ==
+    _ZN24CXNetworkKeyShareManager19s_iKeyShareFrameLagE
+    _ZN24CXNetworkKeyShareManager27s_iNewKeySharePendingFramesE
+    _ZN24CXNetworkKeyShareManager32s_iKeyShareFrameLagDynamicAdjustE
+
+  == CTeam (3) ==
+    _ZN5CTeam11SwapPlayersEii
+    _ZN5CTeam14CanSwapPlayersEii
+    _ZN5CTeam15UpdateTeamRolesEv
+
+  == CNISInterface (3) ==
+    _ZN13CNISInterface18ms_bRenderFilenameE
+    _ZN13CNISInterface5StartE8ENISTypePFvP9CNISSceneiEPFviE
+    _ZN13CNISInterface6RenderEv
+
+  == CFESPauseMenu (2) ==
+    _ZN13CFESPauseMenu12IsFullscreenEv
+    _ZN13CFESPauseMenu6RenderEv
+
+  == CFESFTSInfo (2) ==
+    _ZN11CFESFTSInfo12IsFullscreenEv
+    _ZN11CFESFTSInfo6RenderEv
+
+  == CFESGameModeSelect (2) ==
+    _ZN18CFESGameModeSelect12IsFullscreenEv
+    _ZN18CFESGameModeSelect6RenderEv
+
+  == CFESControl (2) ==
+    _ZN11CFESControl12IsFullscreenEv
+    _ZN11CFESControl6RenderEv
+
+  == CFESTeamSelect (2) ==
+    _ZN14CFESTeamSelect12IsFullscreenEv
+    _ZN14CFESTeamSelect6RenderEv
+
+  == CFESGroupSelect (2) ==
+    _ZN15CFESGroupSelect12IsFullscreenEv
+    _ZN15CFESGroupSelect6RenderEv
+
+  == CXGSFontBase (2) ==
+    _ZN12CXGSFontBase18GetCustomGlyphCharEPKw
+    _ZN12CXGSFontBase9FindGlyphEw
+
+  == CFESSeasonObjectives (2) ==
+    _ZN20CFESSeasonObjectives12IsFullscreenEv
+    _ZN20CFESSeasonObjectives6RenderEv
+
+  == CXGSRewardedVideos (2) ==
+    _ZN18CXGSRewardedVideos10AdOnScreenEv
+    _ZN18CXGSRewardedVideos16RenderBackgroundEv
+
+  == CFESSeasonWelcome (2) ==
+    _ZN17CFESSeasonWelcome12IsFullscreenEv
+    _ZN17CFESSeasonWelcome6RenderEv
+
+  == CGfxGiantCrowdFlags (2) ==
+    _ZN19CGfxGiantCrowdFlags24GiantCrowdFlagMaterialCBEPK12CXGSMatLibIDiRP11CXGSTexturePv
+    _ZN19CGfxGiantCrowdFlags6RenderEv
+
+  == CFESCustomDataTeamName (2) ==
+    _ZN22CFESCustomDataTeamName12IsFullscreenEv
+    _ZN22CFESCustomDataTeamName6RenderEv
+
+  == CFESCustomDataLeagueName (2) ==
+    _ZN24CFESCustomDataLeagueName12IsFullscreenEv
+    _ZN24CFESCustomDataLeagueName6RenderEv
+
+  == CGfxPlinth (2) ==
+    _ZN10CGfxPlinth6RenderEv
+    _ZN10CGfxPlinth9ms_pModelE
+
+  == CGfxGiantPitchFlags (2) ==
+    _ZN19CGfxGiantPitchFlags24GiantPitchFlagMaterialCBEPK12CXGSMatLibIDiRP11CXGSTexturePv
+    _ZN19CGfxGiantPitchFlags6RenderEv
+
+  == CFESSeasonOptions (2) ==
+    _ZN17CFESSeasonOptions12IsFullscreenEv
+    _ZN17CFESSeasonOptions6RenderEv
+
+  == CNISAct (2) ==
+    _ZN7CNISAct15GetCurrentSceneEv
+    _ZN7CNISAct8AddSceneEP9CNISScene
+
+  == CXGSTime (2) ==
+    _ZN8CXGSTime12UpdateTimersEv
+    _ZN8CXGSTime14s_uFrameNumberE
+
+  == CFESMultiCreate (2) ==
+    _ZN15CFESMultiCreate12IsFullscreenEv
+    _ZN15CFESMultiCreate6RenderEv
+
+  == CFETransferToggleButton (2) ==
+    _ZN23CFETransferToggleButton6RenderEv
+    _ZN23CFETransferToggleButtonD0Ev
+
+  == CFESSeasonSchedule (2) ==
+    _ZN18CFESSeasonSchedule12IsFullscreenEv
+    _ZN18CFESSeasonSchedule6RenderEv
+
+  == CFESSeasonMyClub (2) ==
+    _ZN16CFESSeasonMyClub12IsFullscreenEv
+    _ZN16CFESSeasonMyClub6RenderEv
+
+  == CResourceManager (2) ==
+    _ZN16CResourceManager21CreateRenderToTextureEPP19CXGSRenderToTextureiiiji15EXGSRTTZBufMode
+    _ZN16CResourceManager21DeleteRenderToTextureEP19CXGSRenderToTexture
+
+  == CHudComponent (2) ==
+    _ZN13CHudComponent13WorldToScreenEP6TPointP8TPoint3D
+    _ZN13CHudComponent21UpdateTransitionStateEv
+
+  == CHudCompPlayer (2) ==
+    _ZN14CHudCompPlayer13SetNewMessageEPKwS1_b11EHudTexture
+    _ZN14CHudCompPlayer6RenderEv
+
+  == CFESSeasonSummary (2) ==
+    _ZN17CFESSeasonSummary12IsFullscreenEv
+    _ZN17CFESSeasonSummary6RenderEv
+
+  == CXGSAnimBlend (2) ==
+    _ZN13CXGSAnimBlend11AssignToXGSEP9CXGSModel
+    _ZN13CXGSAnimBlend6UpdateEfP9CXGSModelb
+
+  == CFESOnlineLeaderboards (2) ==
+    _ZN22CFESOnlineLeaderboards12IsFullscreenEv
+    _ZN22CFESOnlineLeaderboards6RenderEv
+
+  == CFESUserStats (2) ==
+    _ZN13CFESUserStats12IsFullscreenEv
+    _ZN13CFESUserStats6RenderEv
+
+  == CXGSTexMan_TexInfo (2) ==
+    _ZN18CXGSTexMan_TexInfo11LoadSuccessEP11CXGSTextureb
+    _ZN18CXGSTexMan_TexInfo8AllocateEj15EXGSTextureTypePKc
+
+  == CFESReplay (2) ==
+    _ZN10CFESReplay12IsFullscreenEv
+    _ZN10CFESReplay6RenderEv
+
+  == CTeamLineup (2) ==
+    _ZN11CTeamLineup4SwapEiiP15CTeamManagement
+    _ZN11CTeamLineup8SwapByIDEiiP15CTeamManagement
+
+  == CFEPanelMenu (2) ==
+    _ZN12CFEPanelMenu12RenderOptionEif
+    _ZN12CFEPanelMenu6RenderEv
+
+  == CFESSeasonStatistics (2) ==
+    _ZN20CFESSeasonStatistics12IsFullscreenEv
+    _ZN20CFESSeasonStatistics6RenderEv
+
+  == CFESShootoutTakerSelect (2) ==
+    _ZN23CFESShootoutTakerSelect12IsFullscreenEv
+    _ZN23CFESShootoutTakerSelect6RenderEv
+
+  == CFEVirtualPadControl (2) ==
+    _ZN20CFEVirtualPadControl27m_pViewControlOptionsButtonE
+    _ZN20CFEVirtualPadControl6RenderEPv
+
+  == CHudCompTopMessage (2) ==
+    _ZN18CHudCompTopMessage13SetNewMessageEPKwS1_b11EHudTexture
+    _ZN18CHudCompTopMessage6RenderEv
+
+  == CFEBasicTableScroll (2) ==
+    _ZN19CFEBasicTableScroll14RenderAllCellsEv
+    _ZN19CFEBasicTableScroll6RenderEv
+
+  == CFEOneTouchControl (2) ==
+    _ZN18CFEOneTouchControl27m_pViewControlOptionsButtonE
+    _ZN18CFEOneTouchControl6RenderEPv
+
+  == CFESMultiLobby (2) ==
+    _ZN14CFESMultiLobby12IsFullscreenEv
+    _ZN14CFESMultiLobby6RenderEv
+
+  == CFESTrainingMenu (2) ==
+    _ZN16CFESTrainingMenu12IsFullscreenEv
+    _ZN16CFESTrainingMenu6RenderEv
+
+  == CFESEnterLoginDetails (2) ==
+    _ZN21CFESEnterLoginDetails12IsFullscreenEv
+    _ZN21CFESEnterLoginDetails6RenderEv
+
+  == CFESSettings (2) ==
+    _ZN12CFESSettings12IsFullscreenEv
+    _ZN12CFESSettings6RenderEv
+
+  == TEnvModel (2) ==
+    _ZN9TEnvModel9GetBoundsE15EStadiumSectionR12CXGSVector32S2_b
+    _ZN9TEnvModel9GetCentreE15EStadiumSectionb
+
+  == CHudCompSubstitution (2) ==
+    _ZN20CHudCompSubstitution26RenderSubstituteBackgroundEffRfS0_i
+    _ZN20CHudCompSubstitution6RenderEv
+
+  == CFEPlayerTable (2) ==
+    _ZN14CFEPlayerTable13UpdateRowInfoEiP11TPlayerInfo
+    _ZN14CFEPlayerTable6RenderEv
+
+  == CGfxFloodLights (2) ==
+    _ZN15CGfxFloodLights14AddFloodLightsEPK9CXGSModelPK12CXGSMatrix32
+    _ZN15CGfxFloodLights6RenderEv
+
+  == CXGSAndroidAppCInterface (2) ==
+    _ZN24CXGSAndroidAppCInterface13m_RenderSceneE
+    _ZN24CXGSAndroidAppCInterface19m_ViewportDidChangeE
+
+  == CFESCustomDataLeagueHub (2) ==
+    _ZN23CFESCustomDataLeagueHub12IsFullscreenEv
+    _ZN23CFESCustomDataLeagueHub6RenderEv
+
+  == CFETransferSearchMinMax (2) ==
+    _ZN23CFETransferSearchMinMax11RenderValueEffffi
+    _ZN23CFETransferSearchMinMax6RenderEv
+
+  == CGfxProp (2) ==
+    _ZN8CGfxProp18RenderSkinnedModelEP13CGfxCharacter
+    _ZN8CGfxProp6RenderEb
+
+  == CFESSeasonManager (2) ==
+    _ZN17CFESSeasonManager12IsFullscreenEv
+    _ZN17CFESSeasonManager6RenderEv
+
+  == CFESSeasonManagerName (2) ==
+    _ZN21CFESSeasonManagerName12IsFullscreenEv
+    _ZN21CFESSeasonManagerName6RenderEv
+
+  == CFESCredits (2) ==
+    _ZN11CFESCredits12IsFullscreenEv
+    _ZN11CFESCredits6RenderEv
+
+  == CMessageBoxHandler (2) ==
+    _ZN18CMessageBoxHandler15GetRenderOver3DEv
+    _ZN18CMessageBoxHandler6RenderEv
+
+  == CFESTeamStats (2) ==
+    _ZN13CFESTeamStats12IsFullscreenEv
+    _ZN13CFESTeamStats6RenderEv
+
+  == CXGSFont2D (2) ==
+    _ZN10CXGSFont2DC1EiPPFiwwEiiiP7TLetterP6TGlyphPP11CXGSTexturejbfi
+    _ZN10CXGSFont2DC2EiPPFiwwEiiiP7TLetterP6TGlyphPP11CXGSTexturejbfi
+
+  == CFEHelpText (2) ==
+    _ZN11CFEHelpText6RenderEbb
+    _ZN11CFEHelpText6RenderEv
+
+  == CTeamManagement (2) ==
+    _ZN15CTeamManagement15SwapPlayersByIDEiibii
+    _ZN15CTeamManagement18CanSwapPlayersByIDEiiii
+
+  == CFESCoachingHUB (2) ==
+    _ZN15CFESCoachingHUB12IsFullscreenEv
+    _ZN15CFESCoachingHUB6RenderEv
+
+  == CFESMultiMatchMaking (2) ==
+    _ZN20CFESMultiMatchMaking12IsFullscreenEv
+    _ZN20CFESMultiMatchMaking6RenderEv
+
+  == CXNetworkWaitSyncManager (2) ==
+    _ZN24CXNetworkWaitSyncManager17s_uLastUpdateTimeE
+    _ZN24CXNetworkWaitSyncManager22s_bForceWaitSyncUpdateE
+
+  == CXGSNetConn_AndroidLocal (2) ==
+    _ZN24CXGSNetConn_AndroidLocal12UpdateAdvertEPvj
+    _ZN24CXGSNetConn_AndroidLocal19SendUpdatedGameInfoEb
+
+  == CBall (2) ==
+    _ZN5CBall11UpdateFrameEv
+    _ZN5CBall16UpdateBallInHandEv
+
+  == CMatchSetup (2) ==
+    _ZN11CMatchSetup13SetSkyTextureEP15TMatchSetupInfo
+    _ZN11CMatchSetup28SetMatchControlsSinglePlayerEiP16TControlSettings
+
+  == CFEControl (2) ==
+    _ZN10CFEControl17RenderControlTextE6TImagefffiiiii
+    _ZN10CFEControl6RenderEv
+
+  == CDownloads (2) ==
+    _ZN10CDownloads17ms_bAskedToUpdateE
+    _ZN10CDownloads27ms_pManagerModeLoadJobQueueE
+
+  == CNISPlayerSeq (2) ==
+    _ZN13CNISPlayerSeqC1EP9CNISSceneP10CNISActionP14CNISHeadAction
+    _ZN13CNISPlayerSeqC2EP9CNISSceneP10CNISActionP14CNISHeadAction
+
+  == CFENewsFeed (2) ==
+    _ZN11CFENewsFeed16RenderAllStringsEiff
+    _ZN11CFENewsFeed6RenderEv
+
+  == CProfileGameSettings (2) ==
+    _ZN20CProfileGameSettings18SetAllowGooglePlusEb
+    _ZN20CProfileGameSettings23UpdateDynamicDifficultyEi
+
+  == CFEColourSelector (2) ==
+    _ZN17CFEColourSelector19UpdateCurrentColourEv
+    _ZN17CFEColourSelector6RenderEv
+
+  == CFESAgentHire (2) ==
+    _ZN13CFESAgentHire12IsFullscreenEv
+    _ZN13CFESAgentHire6RenderEv
+
+  == CFESCustomDataPlayerName (2) ==
+    _ZN24CFESCustomDataPlayerName12IsFullscreenEv
+    _ZN24CFESCustomDataPlayerName6RenderEv
+
+  == CHudCompMessage (2) ==
+    _ZN15CHudCompMessage13SetNewMessageEPKwS1_b11EHudTexture
+    _ZN15CHudCompMessage6RenderEv
+
+  == CMessagesInfo (1) ==
+    _ZN13CMessagesInfo14RenderMessagesEv
+
+  == CNISDirection (1) ==
+    _ZN13CNISDirection11GetRotationEPK9CNISSceneP6TPoint
+
+  == CNISCamActionSetPosBasic (1) ==
+    _ZN24CNISCamActionSetPosBasic4InitEP13CNISCamActionP9CNISScene
+
+  == CNISCamActionFollow (1) ==
+    _ZN19CNISCamActionFollow4InitEP13CNISCamActionP9CNISScene
+
+  == CFETypeWriter (1) ==
+    _ZN13CFETypeWriter6RenderEv
+
+  == CFECreditExchangeDialog (1) ==
+    _ZN23CFECreditExchangeDialog6RenderEPv
+
+  == TUI3DItem (1) ==
+    _ZN9TUI3DItem10SetTextureEPc
+
+  == CFESeasonFixtures (1) ==
+    _ZN17CFESeasonFixtures6RenderEv
+
+  == CNPCInterfaceDebug (1) ==
+    _ZN18CNPCInterfaceDebug6RenderEv
+
+  == CFEButton (1) ==
+    _ZN9CFEButton6RenderEv
+
+  == CFEStars (1) ==
+    _ZN8CFEStars6RenderEv
+
+  == CFEKeyboardDialog (1) ==
+    _ZN17CFEKeyboardDialog6RenderEPv
+
+  == CFECreditExchange (1) ==
+    _ZN17CFECreditExchange6RenderEv
+
+  == CGameFeats (1) ==
+    _ZN10CGameFeats17RenderAchievementEP12TAchievement
+
+  == CFEMusicPlayer (1) ==
+    _ZN14CFEMusicPlayer6RenderEv
+
+  == CProfileFeats (1) ==
+    _ZN13CProfileFeats31SendAllAchievementsToGooglePlayEv
+
+  == CGFXFlag (1) ==
+    _ZN8CGFXFlag6UpdateEv
+
+  == CXGSAndroidFacebook (1) ==
+    _ZN19CXGSAndroidFacebook11UpdateScoreEi
+
+  == CHudCompScore (1) ==
+    _ZN13CHudCompScore6RenderEv
+
+  == CCompFinance (1) ==
+    _ZN12CCompFinance13RenderFinanceEffbf
+
+  == CHudCompPowerBar (1) ==
+    _ZN16CHudCompPowerBar6RenderEv
+
+  == CNISCamActionMove (1) ==
+    _ZN17CNISCamActionMove4InitEP13CNISCamActionP9CNISScene
+
+  == XGSAndroidRewardedVideos (1) ==
+    _ZN24XGSAndroidRewardedVideos10AdOnScreenEv
+
+  == CFESeasonResults (1) ==
+    _ZN16CFESeasonResults6RenderEv
+
+  == CFEPictureMenuButton (1) ==
+    _ZN20CFEPictureMenuButton6RenderEv
+
+  == CHudCompSetPieceTaker (1) ==
+    _ZN21CHudCompSetPieceTaker6RenderEv
+
+  == CHudCompPlayerName (1) ==
+    _ZN18CHudCompPlayerName6RenderEv
+
+  == CFETransferSearchSelection (1) ==
+    _ZN26CFETransferSearchSelection6RenderEv
+
+  == CGfxNIS (1) ==
+    _ZN7CGfxNIS6RenderEv
+
+  == CFEPictureMenuManager (1) ==
+    _ZN21CFEPictureMenuManager6RenderEv
+
+  == CNISActionFakeSub (1) ==
+    _ZN17CNISActionFakeSub18ms_iSwapFakePlayerE
+
+  == CHudCompButtons (1) ==
+    _ZN15CHudCompButtons6RenderEv
+
+  == CXGSMusicPlayer (1) ==
+    _ZN15CXGSMusicPlayer22UpdateUserMusicPlayingEv
+
+  == CHudCompReplay (1) ==
+    _ZN14CHudCompReplay6RenderEv
+
+  == CGfxGravel (1) ==
+    _ZN10CGfxGravel6RenderEv
+
+  == CHudCompRadar (1) ==
+    _ZN13CHudCompRadar6RenderEv
+
+  == CFETeamSelectGridCell (1) ==
+    _ZN21CFETeamSelectGridCell6RenderEib
+
+  == CGfxStadiumProps (1) ==
+    _ZN16CGfxStadiumProps6RenderEv
+
+  == CHudCompPause (1) ==
+    _ZN13CHudCompPause6RenderEv
+
+  == CMatchStatsLink (1) ==
+    _ZN15CMatchStatsLink6UpdateEv
+
+  == CNISInterfaceFly (1) ==
+    _ZN16CNISInterfaceFly5StartE8ENISTypePFvP9CNISSceneiEPFviE
+
+  == CHudCompDebug (1) ==
+    _ZN13CHudCompDebug6RenderEv
+
+  == CXGSNetConnBase (1) ==
+    _ZN15CXGSNetConnBase15UpdateMatchDataEPvj
+
+  == CLeaderboardDownload (1) ==
+    _ZN20CLeaderboardDownload16InitUpdateRecordEPKcS1_iiiiib
+
+  == TLeagueTableEntry (1) ==
+    _ZN17TLeagueTableEntry11GetNumDrawsEv
+
+  == CPauseMenuLink (1) ==
+    _ZN14CPauseMenuLink6UpdateEv
+
+  == CFEJobOfferDialog (1) ==
+    _ZN17CFEJobOfferDialog6RenderEPv
+
+  == CNISCamActionMoveBasic (1) ==
+    _ZN22CNISCamActionMoveBasic4InitEP13CNISCamActionP9CNISScene
+
+  == CXGSDisplayAchievements (1) ==
+    _ZN23CXGSDisplayAchievements6RenderEPFvP12TAchievementE
+
+  == CHudCompInGameMenus (1) ==
+    _ZN19CHudCompInGameMenus6RenderEv
+
+  == CProjectApp (1) ==
+    _ZN11CProjectApp13ResetViewportEv
+
+  == CLeagueTable (1) ==
+    _ZN12CLeagueTable6UpdateEP20TTournamentRoundInfo
+
+  == CXGSFacebook (1) ==
+    _ZN12CXGSFacebook11UpdateScoreEi
+
+  == CFEWatchVideoDialog (1) ==
+    _ZN19CFEWatchVideoDialog6RenderEPv
+
+  == CFESeasonTournamentStats (1) ==
+    _ZN24CFESeasonTournamentStats6RenderEv
+
+  == CNISCamActionFollowBasic (1) ==
+    _ZN24CNISCamActionFollowBasic4InitEP13CNISCamActionP9CNISScene
+
+  == CFEKeyboardInput (1) ==
+    _ZN16CFEKeyboardInput6RenderEv
+
+  == CHudCompSubstitutionHelp (1) ==
+    _ZN24CHudCompSubstitutionHelp6RenderEv
+
+  == CFETransferArrowButton (1) ==
+    _ZN22CFETransferArrowButton11RenderArrowEb
+
+  == CNISCamActionWait (1) ==
+    _ZN17CNISCamActionWait4InitEP13CNISCamActionP9CNISScene
+
+  == CHudCompPenaltyHelp (1) ==
+    _ZN19CHudCompPenaltyHelp6RenderEv
+
+  == CNISCamActionSetPos (1) ==
+    _ZN19CNISCamActionSetPos4InitEP13CNISCamActionP9CNISScene
+
+  == CNPCInterface (1) ==
+    _ZN13CNPCInterface6RenderEv
+
+  == CXNetworkPacketManager (1) ==
+    _ZN22CXNetworkPacketManager16s_pSendRawBufferE
+
+  == CFEBootsColourSelector (1) ==
+    _ZN22CFEBootsColourSelector6RenderEPv
+
+  == CFETeamInfo (1) ==
+    _ZN11CFETeamInfo6RenderEv
+
+  == CFEPlayerContractDialog (1) ==
+    _ZN23CFEPlayerContractDialog6RenderEPv
+
+  == CHudCompSetPieceHelp (1) ==
+    _ZN20CHudCompSetPieceHelp6RenderEv
+
+  == CFEPitch (1) ==
+    _ZN8CFEPitch6RenderEv
+
+  == CFEPlayerOfferDialog (1) ==
+    _ZN20CFEPlayerOfferDialog6RenderEPv
+
+  == CHudCompPlayerMarker (1) ==
+    _ZN20CHudCompPlayerMarker6RenderEv
+
+  == CMyProfile (1) ==
+    _ZN10CMyProfile13UpdateFromAWSEv
+
+  == TAsyncTextureLoadInfo (1) ==
+    _ZN21TAsyncTextureLoadInfoD2Ev
+
+  == CTeamRoles (1) ==
+    _ZN10CTeamRoles4SwapEii
+
+  == CHudCompIntroOverlay (1) ==
+    _ZN20CHudCompIntroOverlay6RenderEv
+
+  == CFEPlayerStatsTable (1) ==
+    _ZN19CFEPlayerStatsTable6RenderEv
+
+  == CGfxTrophy (1) ==
+    _ZN10CGfxTrophy6RenderEb
+
+  == CGameLoop (1) ==
+    _ZN9CGameLoop19PlayerObjectsUpdateEv
+
+  == CHudCompPenaltyScore (1) ==
+    _ZN20CHudCompPenaltyScore6RenderEv
+RESUMEN|render lib/armeabi-v7a/libFTS15.so: 2226 simbolos en 296 clases
+RESUMEN|render lib/armeabi-v7a/libFTS15.so: clase ? tiene 649 simbolos
+RESUMEN|render lib/armeabi-v7a/libFTS15.so: clase CXGSCamera tiene 56 simbolos
+RESUMEN|render lib/armeabi-v7a/libFTS15.so: clase CXGSModel tiene 49 simbolos
+RESUMEN|render lib/armeabi-v7a/libFTS15.so: clase CLoadingScreen tiene 45 simbolos
+RESUMEN|render lib/armeabi-v7a/libFTS15.so: clase CGfxEnv tiene 39 simbolos
+RESUMEN|render lib/armeabi-v7a/libFTS15.so: clase CNISScene tiene 38 simbolos
+
+== Banderas de dibujo GFX (via A: apagar el campo nativo sin hooks) ==
+  lib/armeabi-v7a/libFTS15.so: 152 simbolos GFX/CAM (datos=152, funciones=0)
+
+  -- datos (banderas) de interes --
+    0x00713d93 FE_bWasGameOnline                              bool
+    0x00713d98 FE_bWasGameOnlineRanked                        bool
+    0x007f4438 GFXAID_bOffsideLineDraw                        bool
+    0x007f443c GFXAID_pOffsideLine1                           int/ptr
+    0x007f4440 GFXAID_pOffsideLine2                           int/ptr
+    0x007064ec GFXBALL_mMatrix                                size=64
+    0x007064e0 GFXBALL_pModelBall                             size=12
+    0x00703d01 GFXNET_bBallCollided                           bool
+    0x00703d00 GFXNET_bDoBallPhys                             bool
+    0x00703d04 GFXNET_iBallCollidedFrames                     int/ptr
+    0x00703d08 GFXNET_pFootballRigidBody                      int/ptr
+    0x006c330c GFXPITCH_iBaseColours                          size=12
+    0x00704914 GFXPITCH_iCloudIndex                           int/ptr
+    0x00704910 GFXPITCH_iGrassIndex                           int/ptr
+    0x0070491c GFXPITCH_iLineIndex                            int/ptr
+    0x00704918 GFXPITCH_iMudIndex                             int/ptr
+    0x00704908 GFXPITCH_iPitchLinesNumIndices                 int/ptr
+    0x007048f8 GFXPITCH_iPitchNumIndices                      int/ptr
+    0x006c3318 GFXPITCH_iWeatherCol                           size=12
+    0x007048fc GFXPITCH_pDetailVertexList                     int/ptr
+    0x00704924 GFXPITCH_pPatternRTT                           int/ptr
+    0x00704920 GFXPITCH_pPatternTex                           int/ptr
+    0x007048f4 GFXPITCH_pPitchIndexList                       int/ptr
+    0x00704904 GFXPITCH_pPitchLinesIndexList                  int/ptr
+    0x0070490c GFXPITCH_pPitchLinesOLVertexList               int/ptr
+    0x00704900 GFXPITCH_pPitchLinesVertexList                 int/ptr
+    0x007048f0 GFXPITCH_pPitchVertexList                      int/ptr
+    0x0070d3ad GFXPLAYER_bPlayerShadowVisible                 size=33
+    0x007ef32c GFXPLAYER_pDebugLineList                       int/ptr
+    0x006cd883 GFXRENDER_bAllowSkipRender                     bool
+    0x00837584 GFXRENDER_bEnableScissor                       bool
+    0x008375a8 GFXRENDER_bForceRender                         bool
+    0x00837583 GFXRENDER_bIsDepthPass                         bool
+    0x00837582 GFXRENDER_bNetDisturbed                        bool
+    0x006cd877 GFXRENDER_bRenderBall                          bool
+    0x006cd87e GFXRENDER_bRenderCameraFlashes                 bool
+    0x006cd879 GFXRENDER_bRenderCornerFlags                   bool
+    0x006cd880 GFXRENDER_bRenderEffects                       bool
+    0x006cd878 GFXRENDER_bRenderEnv                           bool
+    0x00837580 GFXRENDER_bRenderGameBloom                     bool
+    0x006cd87a GFXRENDER_bRenderGoals                         bool
+    0x006cd882 GFXRENDER_bRenderHUD                           bool
+    0x006cd885 GFXRENDER_bRenderLensFlare                     bool
+    0x006cd87c GFXRENDER_bRenderOffsideLine                   bool
+    0x00837581 GFXRENDER_bRenderOther                         bool
+    0x006cd874 GFXRENDER_bRenderPitch                         bool
+    0x006cd881 GFXRENDER_bRenderPlayerMarkers                 bool
+    0x006cd887 GFXRENDER_bRenderPlayerShadows                 bool
+    0x006cd875 GFXRENDER_bRenderPlayers                       bool
+    0x006cd87b GFXRENDER_bRenderShadows                       bool
+    0x006cd87f GFXRENDER_bRenderSky                           bool
+    0x006cd87d GFXRENDER_bRenderStadium                       bool
+    0x006cd876 GFXRENDER_bRenderStadiumProps                  bool
+    0x006cd884 GFXRENDER_bRenderWeather                       bool
+    0x006cd886 GFXRENDER_bSkinPlayers                         bool
+    0x0083759c GFXRENDER_fFPS                                 int/ptr
+    0x008375a4 GFXRENDER_iFrameSkipCount                      int/ptr
+    0x008375a0 GFXRENDER_iTargetTime                          int/ptr
+    0x008375ac GFXRENDER_pPostProcess                         int/ptr
+    0x00837588 GFXRENDER_tScissorRect                         size=16
+    0x00837598 GFXRENDER_uLastTime                            int/ptr
+    0x00704ccc GFXSHADOW_iBoxCount                            int/ptr
+    0x00704cc4 GFXSHADOW_iLightCount                          int/ptr
+    0x006c3368 GFXSHADOW_iStencilMaterial                     int/ptr
+    0x00704c1c GFXSHADOW_pBatch                               int/ptr
+    0x00704cc8 GFXSHADOW_pStadiumShadowTex                    int/ptr
+    0x00704cd0 GFXSHADOW_tBox                                 size=6144
+    0x00704c94 GFXSHADOW_vLightDir                            size=48
+    0x00704c88 GFXSHADOW_vRenderTarget                        size=12
+
+  -- funciones de render --
+RESUMEN|bandera GFXRENDER_bRenderPitch @0x006cd874 size=1 (dlsym directo, sin hook)
+RESUMEN|bandera GFXRENDER_bRenderStadium @0x006cd87d size=1 (dlsym directo, sin hook)
+RESUMEN|bandera GFXRENDER_bRenderSky @0x006cd87f size=1 (dlsym directo, sin hook)
+RESUMEN|bandera GFXRENDER_bRenderEnv @0x006cd878 size=1 (dlsym directo, sin hook)
+RESUMEN|bandera GFXRENDER_bRenderWeather @0x006cd884 size=1 (dlsym directo, sin hook)
+RESUMEN|bandera GFXRENDER_bRenderPlayers @0x006cd875 size=1 (dlsym directo, sin hook)
+RESUMEN|GFX lib/armeabi-v7a/libFTS15.so: 152 datos y 0 funciones de render
+
+== libFTS15.so: simbolos del hook -> lib/x86/libFTS15.so ==
+  (8386636 bytes)
+  lib/x86/libFTS15.so: 18358 simbolos en .dynsym
+
+== Simbolos que usan los hooks ==
+  rol                            encontrado direccion primeros words / veredicto
+  AddComponent                   si       0x00212310 53e58955 e4835657 30ec83f0 000000e8  MISMATCH esperado e92d48f0 e24dd018
+RESUMEN|AddComponent @0x00212310 words=53e58955 e4835657 -> MISMATCH esperado e92d48f0 e24dd018
+  SetPosition                    si       0x001f10b0 83e58955 458bfce4 144d8b18 45100ff3  
+  SetW                           si       0x001ecfa0 53e58955 f0e48356 e810ec83 00000000  
+  SetH                           si       0x001ecff0 53e58955 f0e48356 e810ec83 00000000  
+  SetScroller                    si       0x001f1f50 83e58955 458bfce4 0c4d8b10 8908558b  
+  Scroller_Init                  si       0x00224030 53e58955 e4835657 10ec83f0 000000e8  
+  Scroller_SetScrollableArea     si       0x00224220 53e58955 83f0e483 00e820ec 5b000000  
+  Scroller_SetTouchableArea      si       0x00224290 53e58955 83f0e483 00e820ec 5b000000  
+  Scroller_SetStyle              si       0x00224300 53e58955 e4835657 20ec83f0 000000e8  
+  Scroller_SetCharacteristics    si       0x002243b0 83e58955 558bfce4 14428b08 3d74c085  
+  LoadPlayers                    si       0x001bc250 53e58955 e4835657 30ec81f0 e8000002  MISMATCH esperado e92d4bf0 e24ddf86
+RESUMEN|LoadPlayers @0x001bc250 words=53e58955 e4835657 -> MISMATCH esperado e92d4bf0 e24ddf86
+  LoadTeams                      si       0x001bbe50 53e58955 e4835657 50ec81f0 e8000012  MISMATCH esperado e92d4ff0 e24ddf89
+RESUMEN|LoadTeams @0x001bbe50 words=53e58955 e4835657 -> MISMATCH esperado e92d4ff0 e24ddf89
+  ms_pInstance                   si       0x83ccf0  (no legible en .text)
+  game new[]                     si       0x003ea9f0 53e58955 83f0e483 00e820ec 5b000000  
+
+== Simbolos exportados de interes (CFE*, CDataBase, Scroller, memoria) ==
+  total=2819 (se listan hasta 400)
+    0x0048d8e0 _Z11XGSNet_Init15EXGSNetConnTypeP24TXGSNetPlatformInitParamPFi19EXGSNetCallbackTypePvE13EXGSMemHeapIDS3_
+    0x0015e3e0 _Z11XMATH_Dot_FP9TPointF3DS0_
+    0x00162590 _Z12XMLAddPosF3D9TPointF3D17CXGSXmlWriterNodePKcS2_
+    0x00161f90 _Z12XMLGetPosF3D17CXGSXmlReaderNodePKcS1_9TPointF3D
+    0x0015a980 _Z15XMATH_NormalizeP7TPointFf
+    0x0015d9f0 _Z17XMATH_Distance3DFP9TPointF3DS0_
+    0x001dfc30 _Z18FEBU_PercentageBoxfffffbibP9CFEButton
+    0x0015e790 _Z18XMATH_GetCurvePosF7TPointFS_S_f
+    0x0015b560 _Z22XMATH_DistPointToLineF9TPointF3DS_S_PS_Pf
+    0x001875f0 _Z23GFXCAMERA_ScreenToWorldP12CXGSVector32P6TPointf
+    0x0033ba20 _Z25GM_GetPlayerNearestPointFi6TPointiii
+    0x0033bb40 _Z26GM_GetPlayerNearestPointFXi6TPointPbiiii
+    0x002244c0 _Z29ScrollerHelper_ProcessTouchesP11CFEScroller7TPointF
+    0x00224790 _Z30ScrollerHelper_ProcessVelocityP11CFEScroller7TPointF
+    0x002247c0 _Z30ScrollerHelper_ProcessWrappingP11CFEScroller
+    0x00224e30 _Z35ScrollerHelper_ProcessTouchHeldDownP11CFEScroller7TPointF
+    0x00225020 _Z35ScrollerHelper_ProcessTouchReleasedP11CFEScroller7TPointF5TRect
+    0x002248a0 _Z36ScrollerHelper_ProcessSnapToBoundaryP11CFEScrolleri
+    0x00224d10 _Z36ScrollerHelper_ProcessTouchPressDownP11CFEScroller7TPointF5TRect
+    0x001f2c80 _ZN10CFEControl17RenderControlTextE6TImagefffiiiii
+    0x001f2500 _ZN10CFEControl4InitEv
+    0x001f2510 _ZN10CFEControl6RenderEv
+    0x001f3000 _ZN10CFEControl7ProcessEv
+    0x001f2450 _ZN10CFEControlC1E14EFEControlMode
+    0x001f2450 _ZN10CFEControlC2E14EFEControlMode
+    0x001f24c0 _ZN10CFEControlD0Ev
+    0x001f2490 _ZN10CFEControlD1Ev
+    0x001f2490 _ZN10CFEControlD2Ev
+    0x001f5440 _ZN10CFEEditKit11SetHomeAwayEb
+    0x001f5b70 _ZN10CFEEditKit11SetKitTexIDEbi
+    0x0085729c _ZN10CFEEditKit11s_eViewModeE
+    0x001f57d0 _ZN10CFEEditKit12RenderPlayerEbb
+    0x007ea27c _ZN10CFEEditKit12s_iKitTexIDsE
+    0x00857220 _ZN10CFEEditKit12s_pCharacterE
+    0x00857224 _ZN10CFEEditKit13s_tPlayerInfoE
+    0x008572a0 _ZN10CFEEditKit14s_ePlayerStateE
+    0x008571d0 _ZN10CFEEditKit17s_p3DModelTextureE
+    0x001f5780 _ZN10CFEEditKit18UpdatePlayerRenderEv
+    0x001f5c10 _ZN10CFEEditKit19CreateRenderTargetsEv
+    0x008571c8 _ZN10CFEEditKit22s_p3DModelRenderTargetE
+    0x001f5320 _ZN10CFEEditKit24UpdateNameNumberTexturesEiPi
+    0x008571dc _ZN10CFEEditKit4s_fHE
+    0x008571d8 _ZN10CFEEditKit4s_fWE
+    0x001f55f0 _ZN10CFEEditKit6RenderEv
+    0x001f5b10 _ZN10CFEEditKit7ProcessEv
+    0x007ea278 _ZN10CFEEditKit7s_bHomeE
+    0x007ea284 _ZN10CFEEditKit7s_fYRotE
+    0x001f5390 _ZN10CFEEditKit8SetStateE14EKEPlayerState
+    0x007ea274 _ZN10CFEEditKit8s_fScaleE
+    0x008571c4 _ZN10CFEEditKit9s_bActiveE
+    0x007ea288 _ZN10CFEEditKit9s_iTeamIDE
+    0x008571e0 _ZN10CFEEditKit9s_mMatrixE
+    0x00857298 _ZN10CFEEditKit9s_pPlayerE
+    0x001f5030 _ZN10CFEEditKitC1EffffiPi
+    0x001f5030 _ZN10CFEEditKitC2EffffiPi
+    0x001f55b0 _ZN10CFEEditKitD0Ev
+    0x001f54a0 _ZN10CFEEditKitD1Ev
+    0x001f54a0 _ZN10CFEEditKitD2Ev
+    0x001d3200 _ZN10CFEEffects11LogicUpdateEv
+    0x001d47e0 _ZN10CFEEffects11ParticleAddE11EFEParticleP12CXGSVector32S2_S2_iffjfffS2_f
+    0x001d4ff0 _ZN10CFEEffects12RotatePointZER12CXGSVector32PS0_f
+    0x0083cf74 _ZN10CFEEffects13ms_tParticlesE
+    0x001d34e0 _ZN10CFEEffects14ParticleRenderEv
+    0x00843d34 _ZN10CFEEffects14ms_pVertexListE
+    0x00843d38 _ZN10CFEEffects14ms_tTicketAnimE
+    0x001d3240 _ZN10CFEEffects15ParticleProcessEv
+    0x001d6b50 _ZN10CFEEffects16StopAllParticlesEv
+    0x0083cf6c _ZN10CFEEffects16ms_fXScaleAdjustE
+    0x0083cf70 _ZN10CFEEffects16ms_fYScaleAdjustE
+    0x001d5fe0 _ZN10CFEEffects17InitStaticTwinkleEffffiii
+    0x001d4aa0 _ZN10CFEEffects17ParticleRenderGenEP11TFEParticle
+    0x001d6b90 _ZN10CFEEffects17StopAllAnimationsEv
+    0x001d60b0 _ZN10CFEEffects18InitRectTracerAnimEP5TRectbbfib
+    0x001d6d40 _ZN10CFEEffects18StopCreditFountainEv
+    0x00843774 _ZN10CFEEffects18ms_tRectTraceAnimsE
+    0x001d50b0 _ZN10CFEEffects19InitTicketAnimationEfff
+    0x001d6f80 _ZN10CFEEffects19StopRectTracerAnimsEv
+    0x001d7060 _ZN10CFEEffects19StopTicketAnimationEv
+    0x00843d14 _ZN10CFEEffects19ms_tVIPPurchaseAnimE
+    0x001d33b0 _ZN10CFEEffects20FEParticleMaterialCBEPK12CXGSMatLibIDiRP11CXGSTexturePv
+    0x001d58a0 _ZN10CFEEffects20InitParticleFountainEff11EFEParticlei
+    0x001d4930 _ZN10CFEEffects20StopTwinkleAnimationEP18TStaticTwinkleAnim
+    0x001d54d0 _ZN10CFEEffects21InitFireworkAnimationEffj
+    0x001d6da0 _ZN10CFEEffects21StopTwinkleAnimationsEv
+    0x001d4480 _ZN10CFEEffects22ProcessTicketAnimationEv
+    0x00843d30 _ZN10CFEEffects22ms_pVertexListAdvancedE
+    0x00843a74 _ZN10CFEEffects22ms_tStaticTwinkleAnimsE
+    0x001d60c0 _ZN10CFEEffects23InitHorizontalPulseAnimEffiiii
+    0x001d6ff0 _ZN10CFEEffects23StopRectTracerAnimationEP19TRectangleTraceAnim
+    0x001d63a0 _ZN10CFEEffects24InitVIPPurchaseAnimationEv
+    0x001d6410 _ZN10CFEEffects24ProcessConfettiAnimationEv
+    0x001d60d0 _ZN10CFEEffects24ProcessLevelUpCircleAnimEfff
+    0x001d6880 _ZN10CFEEffects24StopVIPPurchaseAnimationEv
+    0x00843bd4 _ZN10CFEEffects24ms_tHorizontalPulseAnimsE
+    0x001d3b60 _ZN10CFEEffects26ProcessRectangleAnimationsEv
+    0x001d68a0 _ZN10CFEEffects26ProcessVerticalXPWaterfallEfff
+    0x001d49f0 _ZN10CFEEffects28StopHorizontalPulseAnimationEP20THorizontalPulseAnim
+    0x001d6e30 _ZN10CFEEffects29StopHorizontalPulseAnimationsEv
+    0x001d3ea0 _ZN10CFEEffects30ProcessStaticTwinkleAnimationsEv
+    0x001d46d0 _ZN10CFEEffects31ProcessVIPPassPurchaseAnimationEv
+    0x001d41c0 _ZN10CFEEffects32ProcessHorizontalPulseAnimationsEv
+    0x001d3690 _ZN10CFEEffects32ProcessParticleRectangleMovementEP11TFEParticleP19TRectangleTraceAnimfb
+    0x001d2ec0 _ZN10CFEEffects4InitEv
+    0x001d3400 _ZN10CFEEffects6RenderEv
+    0x001d31c0 _ZN10CFEEffects6UpdateEf
+    0x001d3160 _ZN10CFEEffects8ShutdownEv
+    0x0029cbf0 _ZN10CFESLineup10SetupPitchEv
+    0x0085e494 _ZN10CFESLineup10ms_eTMModeE
+    0x0029c870 _ZN10CFESLineup11SetupTablesEv
+    0x0029dca0 _ZN10CFESLineup12InitHelpTextEv
+    0x002a0d30 _ZN10CFESLineup12IsFullscreenEv
+    0x0029de00 _ZN10CFESLineup12ReinitScreenEv
+    0x0029da20 _ZN10CFESLineup12SetupButtonsEv
+    0x0085e4e4 _ZN10CFESLineup12m_pPanelMenuE
+    0x0029f8c0 _ZN10CFESLineup13ProcessTablesEP14CFEPanelScreenb
+    0x0029eef0 _ZN10CFESLineup13ReSetupTablesEP14CFEPanelScreenb
+    0x0085e48c _ZN10CFESLineup13ms_pRolesMenuE
+    0x0085e468 _ZN10CFESLineup13ms_pTeamTableE
+    0x002a0470 _ZN10CFESLineup14EditShirtNumCBEiPv
+    0x0029d060 _ZN10CFESLineup14SetupRolesMenuEv
+    0x0029fd10 _ZN10CFESLineup14UnlistPlayerCBEiPv
+    0x0085e498 _ZN10CFESLineup14ms_eLineupModeE
+    0x002a08f0 _ZN10CFESLineup15InvestConfirmCBEiPv
+    0x0029fb40 _ZN10CFESLineup15OfferContractCBEiPv
+    0x0029ffc0 _ZN10CFESLineup15ReleasePlayerCBEiPv
+    0x0085e4c4 _ZN10CFESLineup15ms_bSetupTablesE
+    0x0085e4dc _ZN10CFESLineup15ms_iPlayerCountE
+    0x0085e470 _ZN10CFESLineup15ms_pTacticsMenuE
+    0x0085e478 _ZN10CFESLineup15ms_uPlayerCountE
+    0x0029cd40 _ZN10CFESLineup16SetupTacticsMenuEv
+    0x0085e490 _ZN10CFESLineup16ms_bReInitScreenE
+    0x0085e49c _ZN10CFESLineup16ms_pPlayerDialogE
+    0x0029d840 _ZN10CFESLineup17SetupPlayerDialogEi
+    0x0085e4c5 _ZN10CFESLineup17ms_bUpdateButtonsE
+    0x0085e4bc _ZN10CFESLineup17ms_pCurrentPlayerE
+    0x002a0530 _ZN10CFESLineup18HealPlayerCallbackEiPv
+    0x0085e47c _ZN10CFESLineup18m_iLineupFormationE
+    0x0085e4e0 _ZN10CFESLineup18ms_bUpdateScrollerE
+    0x0085e484 _ZN10CFESLineup19m_iInitialFormationE
+    0x0085e480 _ZN10CFESLineup19m_iLineupPhilosophyE
+    0x0029fe60 _ZN10CFESLineup20TransferListPlayerCBEiPv
+    0x0085e488 _ZN10CFESLineup20m_iInitialPhilosophyE
+    0x0085e4a0 _ZN10CFESLineup20ms_tBuildKitTexturesE
+    0x0029dbe0 _ZN10CFESLineup22DisableOptionsIfNeededEv
+    0x002a0980 _ZN10CFESLineup22RenewContractConfirmCBEiPv
+    0x0085e4c0 _ZN10CFESLineup22ms_pCurrentPlayerStateE
+    0x0085e4c8 _ZN10CFESLineup22ms_tTableSelectionInfoE
+    0x002a0870 _ZN10CFESLineup33SetRenewPlayerContractButtonStateEv
+    0x002a0660 _ZN10CFESLineup4ExitEv
+    0x0029c360 _ZN10CFESLineup4InitEPvS0_
+    0x002a0740 _ZN10CFESLineup6RenderEv
+    0x0029de50 _ZN10CFESLineup7ProcessEv
+    0x002a07a0 _ZN10CFESLineup8Render3DEv
+    0x0085e474 _ZN10CFESLineup8ms_pTeamE
+    0x0085e46c _ZN10CFESLineup9ms_pPitchE
+    0x0029c300 _ZN10CFESLineupC1Ev
+    0x0029c300 _ZN10CFESLineupC2Ev
+    0x002a0cf0 _ZN10CFESLineupD0Ev
+    0x00264a20 _ZN10CFESReplay11SetDebugCamEb
+    0x00264a90 _ZN10CFESReplay12InitHelpTextEv
+    0x00264aa0 _ZN10CFESReplay12IsFullscreenEv
+    0x0085b0bc _ZN10CFESReplay12ms_pKeyboardE
+    0x00262950 _ZN10CFESReplay14InitialiseSaveEv
+    0x002627d0 _ZN10CFESReplay18ReplaySaveCallbackEiPv
+    0x007eacb8 _ZN10CFESReplay21ms_bHideReplayButtonsE
+    0x00262910 _ZN10CFESReplay28ReplaySaveFTSAccountCallbackEiPv
+    0x002649d0 _ZN10CFESReplay4ExitEv
+    0x00262980 _ZN10CFESReplay4InitEPvS0_
+    0x002640e0 _ZN10CFESReplay6RenderEv
+    0x00262a70 _ZN10CFESReplay7ProcessEv
+    0x00264a50 _ZN10CFESReplayD0Ev
+    0x001ea710 _ZN11CFE3DPlayer13Render3DPropsEv
+    0x001e9d90 _ZN11CFE3DPlayer14SetFaceForwardEv
+    0x001ea1f0 _ZN11CFE3DPlayer15LoadKitTexturesERK18CXGSTexLoadOptions
+    0x001e9dd0 _ZN11CFE3DPlayer15SetFaceBackwardEv
+    0x001ea9d0 _ZN11CFE3DPlayer16SetPlayerKitTypeE12EPlayerKitID
+    0x001eaa60 _ZN11CFE3DPlayer17UpdatePlayerAtlasEP11TPlayerInfo
+    0x001eac40 _ZN11CFE3DPlayer18GetHeadshotTextureEv
+    0x001ea460 _ZN11CFE3DPlayer18UpdatePlayerRenderEv
+    0x001ea300 _ZN11CFE3DPlayer21CalculatePlayerMatrixEv
+    0x001e9df0 _ZN11CFE3DPlayer4InitEiiP11TPlayerInfo12EPlayerKitIDP21TBuildKitTeamTexturesb
+    0x001ea750 _ZN11CFE3DPlayer6RenderEb
+    0x001eabb0 _ZN11CFE3DPlayer6SetPosEffff
+    0x001e9d30 _ZN11CFE3DPlayer7GetYRotEv
+    0x001ea4b0 _ZN11CFE3DPlayer7ProcessEv
+    0x001e9d70 _ZN11CFE3DPlayer7SetYRotEf
+    0x001e9d40 _ZN11CFE3DPlayer8GetDestYEv
+    0x001ea6b0 _ZN11CFE3DPlayer8Render2DEv
+    0x001e9db0 _ZN11CFE3DPlayer8RotatingEv
+    0x001e9d50 _ZN11CFE3DPlayer8SetDestYEf
+    0x001eab90 _ZN11CFE3DPlayer8SetScaleEf
+    0x001e9b50 _ZN11CFE3DPlayer8ShutdownEv
+    0x001eaaa0 _ZN11CFE3DPlayer9UpdateKitEP11TPlayerInfo12EPlayerKitID
+    0x001e9b10 _ZN11CFE3DPlayerC1Ev
+    0x001e9b10 _ZN11CFE3DPlayerC2Ev
+    0x001e9d00 _ZN11CFE3DPlayerD1Ev
+    0x001e9d00 _ZN11CFE3DPlayerD2Ev
+    0x00201410 _ZN11CFEHelpText12GetTextWidthEv
+    0x008572a8 _ZN11CFEHelpText25m_pPageSelectorTotalPagesE
+    0x008572a4 _ZN11CFEHelpText26m_pPageSelectorCurrentPageE
+    0x001ffb80 _ZN11CFEHelpText4InitE15EHelpTextButtonPKwiii
+    0x001fff10 _ZN11CFEHelpText6RenderEbb
+    0x00201400 _ZN11CFEHelpText6RenderEv
+    0x00202de0 _ZN11CFEHelpText7ProcessEv
+    0x001ffeb0 _ZN11CFEHelpText7SetTextEPKw
+    0x001ffab0 _ZN11CFEHelpTextC1Ev
+    0x001ffab0 _ZN11CFEHelpTextC2Ev
+    0x00202da0 _ZN11CFEHelpTextD0Ev
+    0x00204f20 _ZN11CFEKeyboard10GetKeyRectEhP5TRectb
+    0x00205350 _ZN11CFEKeyboard12ShowKeyboardEb
+    0x002061e0 _ZN11CFEKeyboard13GetKeyTextureEP6TImageh
+    0x00205bd0 _ZN11CFEKeyboard13HideTextFieldEv
+    0x00205bb0 _ZN11CFEKeyboard13ShowTextFieldEv
+    0x002061c0 _ZN11CFEKeyboard14SetMaxNumCharsEi
+    0x00205370 _ZN11CFEKeyboard15GetStringLengthEv
+    0x00205280 _ZN11CFEKeyboard16GetKeyArrayIndexEh
+    0x00206070 _ZN11CFEKeyboard18CheckMinimumLengthEv
+    0x00204790 _ZN11CFEKeyboard18SetPlaceHolderTextEPKw
+    0x00206260 _ZN11CFEKeyboard19GetKeyTextureHandleEP6TImageh
+    0x00206320 _ZN11CFEKeyboard19SetEnteringPasswordEb
+    0x002046c0 _ZN11CFEKeyboard21RecalculateRowOffsetsEv
+    0x002061b0 _ZN11CFEKeyboard25ClearTextfieldOnBeginEditEb
+    0x00206310 _ZN11CFEKeyboard4HideEv
+    0x00206300 _ZN11CFEKeyboard4ShowEv
+    0x002045e0 _ZN11CFEKeyboard5SetupEv
+    0x002052a0 _ZN11CFEKeyboard5SpaceEv
+    0x002062e0 _ZN11CFEKeyboard6GetKeyEhh
+    0x002053a0 _ZN11CFEKeyboard6RenderEv
+    0x002047a0 _ZN11CFEKeyboard7ProcessEv
+    0x00205300 _ZN11CFEKeyboard9BackSpaceEv
+    0x00206130 _ZN11CFEKeyboard9GetStringEv
+    0x00205bf0 _ZN11CFEKeyboard9RenderKeyEhb
+    0x00206150 _ZN11CFEKeyboard9SetStringEPKw
+    0x002043f0 _ZN11CFEKeyboardC1EbPKw13EKeyboardTypefb
+    0x002043f0 _ZN11CFEKeyboardC2EbPKw13EKeyboardTypefb
+    0x00204660 _ZN11CFEKeyboardD0Ev
+    0x00204610 _ZN11CFEKeyboardD1Ev
+    0x00204610 _ZN11CFEKeyboardD2Ev
+    0x008574a4 _ZN11CFENewsFeed10ms_fHeightE
+    0x0020fe90 _ZN11CFENewsFeed12ClearStringsEv
+    0x00210170 _ZN11CFENewsFeed16RenderAllStringsEiff
+    0x00857490 _ZN11CFENewsFeed16ms_ppNewsStringsE
+    0x00857494 _ZN11CFENewsFeed17ms_iNextNewsAddedE
+    0x007ea6a4 _ZN11CFENewsFeed19ms_iMaxNumberOfNewsE
+    0x00857498 _ZN11CFENewsFeed20ms_iStartingPositionE
+    0x00210380 _ZN11CFENewsFeed25RandomiseStartingPositionEv
+    0x0020ff10 _ZN11CFENewsFeed4InitEv
+    0x0020fd90 _ZN11CFENewsFeed5SetupEfff
+    0x0085749c _ZN11CFENewsFeed5ms_fXE
+    0x008574a0 _ZN11CFENewsFeed5ms_fYE
+    0x00210010 _ZN11CFENewsFeed6RenderEv
+    0x002102e0 _ZN11CFENewsFeed7AddNewsEPw
+    0x0020ffe0 _ZN11CFENewsFeed7ProcessEv
+    0x0020fdf0 _ZN11CFENewsFeed8ShutDownEv
+    0x00210490 _ZN11CFENewsFeed9ClearNewsEv
+    0x007ea6a8 _ZN11CFENewsFeed9ms_iSpeedE
+    0x0024e010 _ZN11CFESControl12InitHelpTextEv
+    0x0024e950 _ZN11CFESControl12IsFullscreenEv
+    0x0024df80 _ZN11CFESControl12SetSelectionEv
+    0x0024e710 _ZN11CFESControl13GetCurrentTabEv
+    0x0024e800 _ZN11CFESControl17GetControlOptionsEi
+    0x0024d270 _ZN11CFESControl22SetupOnTouchDescTablesEv
+    0x0024e570 _ZN11CFESControl37LogFlurryEventsControlSettingsChangedEv
+    0x0024e0a0 _ZN11CFESControl4ExitEv
+    0x0024c870 _ZN11CFESControl4InitEPvS0_
+    0x0024e740 _ZN11CFESControl6RenderEv
+    0x0024e140 _ZN11CFESControl7ProcessEv
+    0x0024d160 _ZN11CFESControl8InitMenuEv
+    0x0024e910 _ZN11CFESControlD0Ev
+    0x0024e960 _ZN11CFESCredits12InitHelpTextEv
+    0x0024f790 _ZN11CFESCredits12IsFullscreenEv
+    0x0024ee00 _ZN11CFESCredits15LoadCreditsTextEi
+    0x0024ee10 _ZN11CFESCredits16FTSCreditsStringEi
+    0x0024eef0 _ZN11CFESCredits4ExitEv
+    0x0024e9b0 _ZN11CFESCredits4InitEPvS0_
+    0x0024f1f0 _ZN11CFESCredits6RenderEv
+    0x0024ef40 _ZN11CFESCredits7ProcessEv
+    0x0024f750 _ZN11CFESCreditsD0Ev
+    0x00251b10 _ZN11CFESFTSInfo12InitHelpTextEv
+    0x00251cd0 _ZN11CFESFTSInfo12IsFullscreenEv
+    0x00251b60 _ZN11CFESFTSInfo4ExitEv
+    0x00251ab0 _ZN11CFESFTSInfo4InitEPvS0_
+    0x00251c00 _ZN11CFESFTSInfo6RenderEv
+    0x00251b90 _ZN11CFESFTSInfo7ProcessEv
+    0x00251c90 _ZN11CFESFTSInfoD0Ev
+    0x0025cfa0 _ZN11CFESOptions12InitHelpTextEv
+    0x0025e320 _ZN11CFESOptions12IsFullscreenEv
+    0x0025ded0 _ZN11CFESOptions13InformationCBEiPv
+    0x0025cdd0 _ZN11CFESOptions13InitPanelMenuEv
+    0x0025e0a0 _ZN11CFESOptions14GetGameOptionsEi
+    0x0025d020 _ZN11CFESOptions14UpdateHelpTextEv
+    0x0025d380 _ZN11CFESOptions17ForceSaveSettingsEv
+    0x0025d090 _ZN11CFESOptions18SetAdvancedOptionsEv
+    0x0025d3b0 _ZN11CFESOptions22DeleteTwitterUsernamesEv
+    0x0025df20 _ZN11CFESOptions26InitialiseTwitterMenuItemsEv
+    0x0025d9c0 _ZN11CFESOptions34LogFlurryEventsGameSettingsChangedEv
+    0x0025d270 _ZN11CFESOptions4ExitEv
+    0x0025c180 _ZN11CFESOptions4InitEPvS0_
+    0x0025df30 _ZN11CFESOptions6RenderEv
+    0x0025d3c0 _ZN11CFESOptions7ProcessEv
+    0x0025c2f0 _ZN11CFESOptions8InitMenuEi
+    0x0025e090 _ZN11CFESOptions8Render3DEv
+    0x0025e2d0 _ZN11CFESOptionsD0Ev
+    0x0025e280 _ZN11CFESOptionsD2Ev
+    0x002626c0 _ZN11CFESPreGame11GetLoadGameEv
+    0x00262420 _ZN11CFESPreGame11SetLoadGameEv
+    0x00859fa4 _ZN11CFESPreGame11s_bLoadGameE
+    0x00261be0 _ZN11CFESPreGame12InitHelpTextEv
+    0x002627c0 _ZN11CFESPreGame12IsFullscreenEv
+    0x002625d0 _ZN11CFESPreGame13ApplySyncDataEv
+    0x007eaca8 _ZN11CFESPreGame14m_iTHScoreAwayE
+    0x007eaca4 _ZN11CFESPreGame14m_iTHScoreHomeE
+    0x00262570 _ZN11CFESPreGame20PreGamePacketReceiveEv
+    0x002616b0 _ZN11CFESPreGame20SquadConfirmCallbackEiPv
+    0x00261220 _ZN11CFESPreGame21SimulateMatchCallbackEiPv
+    0x00261c90 _ZN11CFESPreGame4ExitEv
+    0x00261730 _ZN11CFESPreGame4InitEPvS0_
+    0x00262720 _ZN11CFESPreGame6RenderEv
+    0x00261d40 _ZN11CFESPreGame7ProcessEv
+    0x002617f0 _ZN11CFESPreGame8InitMenuEv
+    0x002626e0 _ZN11CFESPreGame8Render3DEv
+    0x002616e0 _ZN11CFESPreGameC1Ev
+    0x002616e0 _ZN11CFESPreGameC2Ev
+    0x00262780 _ZN11CFESPreGameD0Ev
+    0x00223980 _ZN11CFEScroller10ResetTouchEv
+    0x00223910 _ZN11CFEScroller11IsScrollingEv
+    0x00223700 _ZN11CFEScroller12ResetOffsetsEv
+    0x002238a0 _ZN11CFEScroller12SetStartPageEi
+    0x002238f0 _ZN11CFEScroller12WasScrollingEv
+    0x00223780 _ZN11CFEScroller16SetTouchableAreaEffff
+    0x00223720 _ZN11CFEScroller17SetScrollableAreaEffff
+    0x00223860 _ZN11CFEScroller18SetCharacteristicsEbfffb
+    0x002237e0 _ZN11CFEScroller8SetStyleEii7TPointFf
+    0x002239b0 _ZN11CFEScroller9FindRealXEf
+    0x00223a60 _ZN11CFEScroller9FindRealYEf
+    0x002235f0 _ZN11CFEScrollerC1Ev
+    0x002235f0 _ZN11CFEScrollerC2Ev
+    0x00235a70 _ZN11CFEStatsBox11GetStatPosXEP5CStat
+    0x0022ff40 _ZN11CFEStatsBox11GetStatPosYEP5CStatb
+    0x00236110 _ZN11CFEStatsBox11IsScrollingEv
+    0x0022efb0 _ZN11CFEStatsBox11PrintFloatsEiz
+    0x00233ea0 _ZN11CFEStatsBox11RenderSquadEP5CStatb
+    0x00235c10 _ZN11CFEStatsBox11RenderTitleEiiiiPwfjjb
+    0x00231270 _ZN11CFEStatsBox12RenderResultEP5CStatb
+    0x00230730 _ZN11CFEStatsBox13RenderFixtureEP5CStatb
+    0x00236220 _ZN11CFEStatsBox14PauseScrollingEv
+    0x0022f6a0 _ZN11CFEStatsBox14ProcessDefaultEv
+    0x00232e50 _ZN11CFEStatsBox14RenderTeamInfoEP5CStatb
+    0x002361f0 _ZN11CFEStatsBox15IsTransitioningEv
+    0x00234f50 _ZN11CFEStatsBox15RenderAgentListEP5CStatb
+    0x002302e0 _ZN11CFEStatsBox15RenderBasicTextEP5CStatb
+    0x00235510 _ZN11CFEStatsBox15RenderCoachListEP5CStatb
+    0x0022fd80 _ZN11CFEStatsBox15ShouldDuplicateEP5CStat
+    0x0022f080 _ZN11CFEStatsBox16ProcessScrollingEv
+    0x00230080 _ZN11CFEStatsBox16RenderBackgroundEiiiifj
+    0x00235f60 _ZN11CFEStatsBox17GetTotalTextWidthEv
+    0x002326e0 _ZN11CFEStatsBox17RenderFixtureListEP5CStatb
+    0x00231e00 _ZN11CFEStatsBox17RenderLeagueTableEP5CStatb
+    0x00234770 _ZN11CFEStatsBox17RenderManagerInfoEP5CStatb
+    0x00235eb0 _ZN11CFEStatsBox18GetTotalTextHeightEv
+    0x00235d70 _ZN11CFEStatsBox19GetAlphaFromTextPosEfff
+    0x00233600 _ZN11CFEStatsBox19RenderTransfersInfoEP5CStatb
+    0x0022f500 _ZN11CFEStatsBox20ProcessTransitioningEv
+    0x00235f40 _ZN11CFEStatsBox22GetTotalTextWidthSpaceEv
+    0x0022d580 _ZN11CFEStatsBox23CalculateStatDimensionsEP5CStati
+    0x00235f20 _ZN11CFEStatsBox23GetTotalTextHeightSpaceEv
+    0x0022d3c0 _ZN11CFEStatsBox5SetupE12EStatBoxTypeiP5CStat20EStatScrollDirection
+    0x0022f740 _ZN11CFEStatsBox6RenderEv
+    0x00235fd0 _ZN11CFEStatsBox7AddStatEP5CStat
+    0x0022efc0 _ZN11CFEStatsBox7ProcessEv
+    0x0022ef40 _ZN11CFEStatsBox7SetStatEiP5CStat
+    0x00230130 _ZN11CFEStatsBox8GetAlphaEfff
+    0x0022d280 _ZN11CFEStatsBox9SetupRectE5TRectb
+    0x0022d0e0 _ZN11CFEStatsBoxC1E5TRectb
+    0x0022d0e0 _ZN11CFEStatsBoxC2E5TRectb
+    0x0022d370 _ZN11CFEStatsBoxD0Ev
+    0x0022d320 _ZN11CFEStatsBoxD1Ev
+    0x0022d320 _ZN11CFEStatsBoxD2Ev
+    0x0023f740 _ZN11CFETeamInfo15SetStatsBarsPosEffff
+    0x0023ed10 _ZN11CFETeamInfo4InitEi5TRectbbb
+    0x0023ef50 _ZN11CFETeamInfo6RenderEv
+    0x0023ef40 _ZN11CFETeamInfo7ProcessEv
+    0x0023ec20 _ZN11CFETeamInfoC1Ev
+    0x0023ec20 _ZN11CFETeamInfoC2Ev
+    0x0023ecb0 _ZN11CFETeamInfoD0Ev
+    0x0023ec60 _ZN11CFETeamInfoD1Ev
+    0x0023ec60 _ZN11CFETeamInfoD2Ev
+    0x003dc6e0 _ZN11CXGSTexture15MallocDataSpaceEiiii13EXGSMemHeapIDb
+    0x003dc5e0 _ZN11CXGSTextureC1Eiiii13EXGSMemHeapIDb
+    0x003dc5e0 _ZN11CXGSTextureC2Eiiii13EXGSMemHeapIDb
+    0x001eb1b0 _ZN12CFE3DStadium11SetViewModeE16EStadiumViewMode
+    0x001ebb30 _ZN12CFE3DStadium12ProcessTouchER12CXGSVector32
+    0x001eb270 _ZN12CFE3DStadium16GetSectionEditedE15EStadiumSection
+    0x001eb290 _ZN12CFE3DStadium16SetSectionEditedE15EStadiumSectionb
+    0x001eb190 _ZN12CFE3DStadium17GetCurrentSectionEv
+    0x001eb2b0 _ZN12CFE3DStadium17SetCurrentSectionE15EStadiumSectionP12CXGSVector32
+    0x001ec450 _ZN12CFE3DStadium18CalcCurrentSectionEv
+    0x001eb210 _ZN12CFE3DStadium19GetAnySectionEditedEv
+    0x001eb3c0 _ZN12CFE3DStadium20ProcessTouchOverviewER18ESeasonStadiumModeP8CFEPanel
+    0x001eb100 _ZN12CFE3DStadium4InitERK10TEnvConfigiPFvvE
+  lib/x86/libFTS15.so: 319 imports totales, 79 de GL/EGL
+    GLES2 (gl… ES2)                         78
+    GLES3 (gl*Instanced/VAO/Buffer3)         1
+    EGL                                      0
+    Vulkan                                   0
+    relevantes: glAttachShader, glBindFramebuffer, glCheckFramebufferStatus, glCompileShader, glCompressedTexImage2D, glCreateProgram, glCreateShader, glDeleteFramebuffers, glDeleteProgram, glDeleteShader, glFramebufferRenderbuffer, glFramebufferTexture2D, glGenFramebuffers, glGetProgramInfoLog, glGetProgramiv, glGetShaderInfoLog, glGetShaderiv, glGetString, glLinkProgram, glShaderSource, glTexImage2D, glUseProgram, glValidateProgram
+RESUMEN|GL lib/x86/libFTS15.so: 79 imports GL/EGL | ES2=78 ES3=1 EGL=0 Vulkan=0
+RESUMEN|GL lib/x86/libFTS15.so: dominante ES2 (78 de 79); instanciado/VAO=1 -> el pasto habria que REESCRIBIRLO
+
+== Entradas relevantes ==
+      4914  assets/data/fe/stadiums/defaultstadium.xml
+      2942  assets/data/game/achievementids.xml
+       228  assets/data/game/leaderboardids.xml
+
+== MainActivity.smali ==
+  archivo: smali/com/firsttouchgames/fts15/MainActivity.smali
+  clase:   com.firsttouchgames.fts15
+  .locals: ['4', '0', '2', '1', '8', '3', '1', '1', '3', '3', '0', '0', '0', '1', '8', '6', '9', '6', '1', '1', '0', '8', '1', '4', '5', '1', '1', '0', '1', '0', '2', '14', '1', '11', '2'] | .registers: []
+  loadLibrary: ['FTS15', 'menuhook', 'equiposk23']
+RESUMEN|MainActivity loadLibrary: ['FTS15', 'menuhook', 'equiposk23']
+  onCreate presente, invoke-super: si
+  patch_smali.py aplicable: si
+
+== Comparacion entre copias de libFTS15.so ==
+  lib/armeabi-v7a/libFTS15.so vs lib/x86/libFTS15.so (x86): 1/14 simbolos con bytes identicos a la version ARM
+RESUMEN|lib/x86/libFTS15.so (x86): 1/14 simbolos identicos a la copia ARM en la misma direccion
+
+== RESUMEN ==
+  AddComponent @0x00212310 words=53e58955 e4835657 -> MISMATCH esperado e92d48f0 e24dd018
+  LoadPlayers @0x001bc250 words=53e58955 e4835657 -> MISMATCH esperado e92d4bf0 e24ddf86
+  LoadTeams @0x001bbe50 words=53e58955 e4835657 -> MISMATCH esperado e92d4ff0 e24ddf89
+  GL lib/x86/libFTS15.so: 79 imports GL/EGL | ES2=78 ES3=1 EGL=0 Vulkan=0
+  GL lib/x86/libFTS15.so: dominante ES2 (78 de 79); instanciado/VAO=1 -> el pasto habria que REESCRIBIRLO
+  MainActivity loadLibrary: ['FTS15', 'menuhook', 'equiposk23']
+  lib/x86/libFTS15.so (x86): 1/14 simbolos identicos a la copia ARM en la misma direccion
+
+FIN DEL REPORTE
