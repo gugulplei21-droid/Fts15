@@ -6,6 +6,8 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
+      - name: Traer el repositorio (tools/inspect_apk.py y scripts)
+        uses: actions/checkout@v4
       - name: Bajar el APK original (Release con tag apk)
         env:
           GH_TOKEN: ${{ github.token }}
