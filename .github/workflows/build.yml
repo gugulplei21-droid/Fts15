@@ -854,7 +854,17 @@ jobs:
           ls -l entrada.xapk
           case "$(head -c 2 entrada.xapk)" in
             PK) echo "zip detectado: OK" ;;
-            *) echo "::warning title=xapk::Drive devolvio algo que no es un zip"; head -c 300 entrada.xapk; exit 0 ;;
+            *)
+              echo "::warning title=xapk::Drive devolvio algo que no es un zip"
+              {
+                echo "DIAGNOSTICO: no se pudo bajar el xapk"
+                echo "file_id: ${FILE_ID}"
+                echo "tamano recibido: $(wc -c < entrada.xapk) bytes"
+                echo "cabecera: $(head -c 4 entrada.xapk | od -An -tx1)"
+                echo "--- primeros 400 bytes ---"
+                head -c 400 entrada.xapk
+              } > informe_xapk.txt
+              exit 0 ;;
           esac
           python3 tools/inspect_xapk.py entrada.xapk > informe_xapk.txt 2>&1
           echo "informe xapk: $(wc -l < informe_xapk.txt) lineas"
