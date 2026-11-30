@@ -859,43 +859,17 @@ jobs:
         run: |
           set +e
           {
-            echo "== APK de Drive =="
+            echo "== descarga =="
             curl -sSL --retry 3 -o apk_drive.apk "https://drive.usercontent.google.com/download?id=${APK_ID}&export=download&confirm=t"
             case "$(head -c 2 apk_drive.apk)" in
-              PK) ;;
-              *) echo "DIAGNOSTICO: Drive no entregó un zip"; echo "bytes: $(wc -c < apk_drive.apk)"; head -c 200 apk_drive.apk; exit 0 ;;
+              PK) echo "zip OK" ;;
+              *) echo "DIAGNOSTICO: Drive no entrego un zip"; echo "bytes: $(wc -c < apk_drive.apk)"; head -c 200 apk_drive.apk; exit 0 ;;
             esac
-            echo "tamano: $(wc -c < apk_drive.apk) bytes"
-            echo "md5:    $(md5sum apk_drive.apk | cut -d' ' -f1)"
-            echo "sha256: $(sha256sum apk_drive.apk | cut -d' ' -f1)"
             gh release download apk --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --output apk_release.apk --clobber
-            echo "== APK de la Release =="
-            echo "tamano: $(wc -c < apk_release.apk) bytes"
-            echo "md5:    $(md5sum apk_release.apk | cut -d' ' -f1)"
-            echo "sha256: $(sha256sum apk_release.apk | cut -d' ' -f1)"
-            if cmp -s apk_drive.apk apk_release.apk; then
-              echo "IDENTICOS: el APK de Drive es el mismo binario de la Release"
-              echo "RESUMEN|apk Drive = Release (byte a byte)"
-            else
-              echo "DISTINTOS: el APK de Drive no coincide con la Release"
-              echo "RESUMEN|apk Drive != Release (¡revisar!)"
-              echo "== diferencias de contenido =="
-              python3 - <<'EOF'
-import zipfile, hashlib
-def inv(p):
-    z = zipfile.ZipFile(p); d = {}
-    for i in z.infolist():
-        if i.is_dir(): continue
-        d[i.filename] = (i.file_size, hashlib.sha256(z.read(i.filename)).hexdigest()[:16])
-    return d
-a, b = inv("apk_drive.apk"), inv("apk_release.apk")
-for k in sorted(set(a) | set(b)):
-    if k not in a: print("  solo en Release:", k)
-    elif k not in b: print("  solo en Drive:  ", k)
-    elif a[k] != b[k]: print("  distinto:       ", k, a[k][0], "vs", b[k][0])
-EOF
-              python3 tools/inspect_apk.py apk_drive.apk > apk_drive_informe.txt 2>&1
-              head -80 apk_drive_informe.txt
+            python3 tools/compare_apk.py apk_drive.apk apk_release.apk || true
+            if ! cmp -s apk_drive.apk apk_release.apk; then
+              echo "== inventario del APK de Drive =="
+              python3 tools/inspect_apk.py apk_drive.apk 2>&1 | head -80
             fi
           } > informe_comparacion_apk.txt 2>&1
           grep "^RESUMEN|" informe_comparacion_apk.txt | head -6 | sed 's/^RESUMEN|/::notice title=apk::/'
