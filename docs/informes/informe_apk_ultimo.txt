@@ -453,7 +453,7 @@ RESUMEN|LoadTeams @0x001aecb8 words=e92d4ff0 e24ddf89 -> OK: prologo coincide co
     Vulkan                                   0
     relevantes: glAttachShader, glBindFramebuffer, glCheckFramebufferStatus, glCompileShader, glCompressedTexImage2D, glCreateProgram, glCreateShader, glDeleteFramebuffers, glDeleteProgram, glDeleteShader, glFramebufferRenderbuffer, glFramebufferTexture2D, glGenFramebuffers, glGetProgramInfoLog, glGetProgramiv, glGetShaderInfoLog, glGetShaderiv, glGetString, glLinkProgram, glShaderSource, glTexImage2D, glUseProgram, glValidateProgram
 RESUMEN|GL lib/armeabi-v7a/libFTS15.so: 79 imports GL/EGL | ES2=78 ES3=1 EGL=0 Vulkan=0
-RESUMEN|GL lib/armeabi-v7a/libFTS15.so: el juego YA usa ES3/VAO/instanciado (el shader se podria portar)
+RESUMEN|GL lib/armeabi-v7a/libFTS15.so: dominante ES2 (78 de 79); instanciado/VAO=1 -> el pasto habria que REESCRIBIRLO
 
 == Simbolos de render (via B: portar el pasto al render nativo) ==
   lib/armeabi-v7a/libFTS15.so: 2226 simbolos de render/dibujo en 296 clases
@@ -3035,6 +3035,89 @@ RESUMEN|render lib/armeabi-v7a/libFTS15.so: clase CLoadingScreen tiene 45 simbol
 RESUMEN|render lib/armeabi-v7a/libFTS15.so: clase CGfxEnv tiene 39 simbolos
 RESUMEN|render lib/armeabi-v7a/libFTS15.so: clase CNISScene tiene 38 simbolos
 
+== Banderas de dibujo GFX (via A: apagar el campo nativo sin hooks) ==
+  lib/armeabi-v7a/libFTS15.so: 152 simbolos GFX/CAM (datos=152, funciones=0)
+
+  -- datos (banderas) de interes --
+    0x00713d93 FE_bWasGameOnline                              bool
+    0x00713d98 FE_bWasGameOnlineRanked                        bool
+    0x007f4438 GFXAID_bOffsideLineDraw                        bool
+    0x007f443c GFXAID_pOffsideLine1                           int/ptr
+    0x007f4440 GFXAID_pOffsideLine2                           int/ptr
+    0x007064ec GFXBALL_mMatrix                                size=64
+    0x007064e0 GFXBALL_pModelBall                             size=12
+    0x00703d01 GFXNET_bBallCollided                           bool
+    0x00703d00 GFXNET_bDoBallPhys                             bool
+    0x00703d04 GFXNET_iBallCollidedFrames                     int/ptr
+    0x00703d08 GFXNET_pFootballRigidBody                      int/ptr
+    0x006c330c GFXPITCH_iBaseColours                          size=12
+    0x00704914 GFXPITCH_iCloudIndex                           int/ptr
+    0x00704910 GFXPITCH_iGrassIndex                           int/ptr
+    0x0070491c GFXPITCH_iLineIndex                            int/ptr
+    0x00704918 GFXPITCH_iMudIndex                             int/ptr
+    0x00704908 GFXPITCH_iPitchLinesNumIndices                 int/ptr
+    0x007048f8 GFXPITCH_iPitchNumIndices                      int/ptr
+    0x006c3318 GFXPITCH_iWeatherCol                           size=12
+    0x007048fc GFXPITCH_pDetailVertexList                     int/ptr
+    0x00704924 GFXPITCH_pPatternRTT                           int/ptr
+    0x00704920 GFXPITCH_pPatternTex                           int/ptr
+    0x007048f4 GFXPITCH_pPitchIndexList                       int/ptr
+    0x00704904 GFXPITCH_pPitchLinesIndexList                  int/ptr
+    0x0070490c GFXPITCH_pPitchLinesOLVertexList               int/ptr
+    0x00704900 GFXPITCH_pPitchLinesVertexList                 int/ptr
+    0x007048f0 GFXPITCH_pPitchVertexList                      int/ptr
+    0x0070d3ad GFXPLAYER_bPlayerShadowVisible                 size=33
+    0x007ef32c GFXPLAYER_pDebugLineList                       int/ptr
+    0x006cd883 GFXRENDER_bAllowSkipRender                     bool
+    0x00837584 GFXRENDER_bEnableScissor                       bool
+    0x008375a8 GFXRENDER_bForceRender                         bool
+    0x00837583 GFXRENDER_bIsDepthPass                         bool
+    0x00837582 GFXRENDER_bNetDisturbed                        bool
+    0x006cd877 GFXRENDER_bRenderBall                          bool
+    0x006cd87e GFXRENDER_bRenderCameraFlashes                 bool
+    0x006cd879 GFXRENDER_bRenderCornerFlags                   bool
+    0x006cd880 GFXRENDER_bRenderEffects                       bool
+    0x006cd878 GFXRENDER_bRenderEnv                           bool
+    0x00837580 GFXRENDER_bRenderGameBloom                     bool
+    0x006cd87a GFXRENDER_bRenderGoals                         bool
+    0x006cd882 GFXRENDER_bRenderHUD                           bool
+    0x006cd885 GFXRENDER_bRenderLensFlare                     bool
+    0x006cd87c GFXRENDER_bRenderOffsideLine                   bool
+    0x00837581 GFXRENDER_bRenderOther                         bool
+    0x006cd874 GFXRENDER_bRenderPitch                         bool
+    0x006cd881 GFXRENDER_bRenderPlayerMarkers                 bool
+    0x006cd887 GFXRENDER_bRenderPlayerShadows                 bool
+    0x006cd875 GFXRENDER_bRenderPlayers                       bool
+    0x006cd87b GFXRENDER_bRenderShadows                       bool
+    0x006cd87f GFXRENDER_bRenderSky                           bool
+    0x006cd87d GFXRENDER_bRenderStadium                       bool
+    0x006cd876 GFXRENDER_bRenderStadiumProps                  bool
+    0x006cd884 GFXRENDER_bRenderWeather                       bool
+    0x006cd886 GFXRENDER_bSkinPlayers                         bool
+    0x0083759c GFXRENDER_fFPS                                 int/ptr
+    0x008375a4 GFXRENDER_iFrameSkipCount                      int/ptr
+    0x008375a0 GFXRENDER_iTargetTime                          int/ptr
+    0x008375ac GFXRENDER_pPostProcess                         int/ptr
+    0x00837588 GFXRENDER_tScissorRect                         size=16
+    0x00837598 GFXRENDER_uLastTime                            int/ptr
+    0x00704ccc GFXSHADOW_iBoxCount                            int/ptr
+    0x00704cc4 GFXSHADOW_iLightCount                          int/ptr
+    0x006c3368 GFXSHADOW_iStencilMaterial                     int/ptr
+    0x00704c1c GFXSHADOW_pBatch                               int/ptr
+    0x00704cc8 GFXSHADOW_pStadiumShadowTex                    int/ptr
+    0x00704cd0 GFXSHADOW_tBox                                 size=6144
+    0x00704c94 GFXSHADOW_vLightDir                            size=48
+    0x00704c88 GFXSHADOW_vRenderTarget                        size=12
+
+  -- funciones de render --
+RESUMEN|bandera GFXRENDER_bRenderPitch @0x006cd874 size=1 (dlsym directo, sin hook)
+RESUMEN|bandera GFXRENDER_bRenderStadium @0x006cd87d size=1 (dlsym directo, sin hook)
+RESUMEN|bandera GFXRENDER_bRenderSky @0x006cd87f size=1 (dlsym directo, sin hook)
+RESUMEN|bandera GFXRENDER_bRenderEnv @0x006cd878 size=1 (dlsym directo, sin hook)
+RESUMEN|bandera GFXRENDER_bRenderWeather @0x006cd884 size=1 (dlsym directo, sin hook)
+RESUMEN|bandera GFXRENDER_bRenderPlayers @0x006cd875 size=1 (dlsym directo, sin hook)
+RESUMEN|GFX lib/armeabi-v7a/libFTS15.so: 152 datos y 0 funciones de render
+
 == libFTS15.so: simbolos del hook -> lib/x86/libFTS15.so ==
   (8386636 bytes)
   lib/x86/libFTS15.so: 18358 simbolos en .dynsym
@@ -3468,7 +3551,7 @@ RESUMEN|LoadTeams @0x001bbe50 words=53e58955 e4835657 -> MISMATCH esperado e92d4
     Vulkan                                   0
     relevantes: glAttachShader, glBindFramebuffer, glCheckFramebufferStatus, glCompileShader, glCompressedTexImage2D, glCreateProgram, glCreateShader, glDeleteFramebuffers, glDeleteProgram, glDeleteShader, glFramebufferRenderbuffer, glFramebufferTexture2D, glGenFramebuffers, glGetProgramInfoLog, glGetProgramiv, glGetShaderInfoLog, glGetShaderiv, glGetString, glLinkProgram, glShaderSource, glTexImage2D, glUseProgram, glValidateProgram
 RESUMEN|GL lib/x86/libFTS15.so: 79 imports GL/EGL | ES2=78 ES3=1 EGL=0 Vulkan=0
-RESUMEN|GL lib/x86/libFTS15.so: el juego YA usa ES3/VAO/instanciado (el shader se podria portar)
+RESUMEN|GL lib/x86/libFTS15.so: dominante ES2 (78 de 79); instanciado/VAO=1 -> el pasto habria que REESCRIBIRLO
 
 == Entradas relevantes ==
       4914  assets/data/fe/stadiums/defaultstadium.xml
@@ -3493,7 +3576,7 @@ RESUMEN|lib/x86/libFTS15.so (x86): 1/14 simbolos identicos a la copia ARM en la 
   LoadPlayers @0x001bc250 words=53e58955 e4835657 -> MISMATCH esperado e92d4bf0 e24ddf86
   LoadTeams @0x001bbe50 words=53e58955 e4835657 -> MISMATCH esperado e92d4ff0 e24ddf89
   GL lib/x86/libFTS15.so: 79 imports GL/EGL | ES2=78 ES3=1 EGL=0 Vulkan=0
-  GL lib/x86/libFTS15.so: el juego YA usa ES3/VAO/instanciado (el shader se podria portar)
+  GL lib/x86/libFTS15.so: dominante ES2 (78 de 79); instanciado/VAO=1 -> el pasto habria que REESCRIBIRLO
   MainActivity loadLibrary: ['FTS15', 'menuhook', 'equiposk23']
   lib/x86/libFTS15.so (x86): 1/14 simbolos identicos a la copia ARM en la misma direccion
 
