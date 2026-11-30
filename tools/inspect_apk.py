@@ -222,10 +222,12 @@ def graph_graphics(e, label):
     summary("GL %s: %d imports GL/EGL | ES2=%d ES3=%d EGL=%d Vulkan=%d",
             label, len(gl), fam["GLES2 (gl… ES2)"], fam["GLES3 (gl*Instanced/VAO/Buffer3)"],
             fam["EGL"], fam["Vulkan"])
-    if fam["GLES3 (gl*Instanced/VAO/Buffer3)"]:
-        summary("GL %s: el juego YA usa ES3/VAO/instanciado (el shader se podria portar)", label)
+    es3 = fam["GLES3 (gl*Instanced/VAO/Buffer3)"]
+    if es3 >= 2 and es3 * 10 >= len(gl):
+        summary("GL %s: ES3 real (%d imports de instanciado/VAO) -> el pasto se podria portar", label, es3)
     else:
-        summary("GL %s: sin VAO/instanciado -> ES2 (habria que reescribir el pasto)", label)
+        summary("GL %s: dominante ES2 (%d de %d); instanciado/VAO=%d -> el pasto habria que REESCRIBIRLO",
+                label, fam["GLES2 (gl… ES2)"], len(gl), es3)
     return gl
 
 
@@ -265,6 +267,35 @@ def report_render_syms(e, label, limit=400):
     for cls in sorted(grupos, key=lambda c: -len(grupos[c]))[:6]:
         summary("render %s: clase %s tiene %d simbolos", label, cls, len(grupos[cls]))
     return grupos
+
+
+def report_gfx_toggles(e, label):
+    """Banderas globales de dibujo del motor (GFX*/CAM_*).
+
+    Son datos exportados (OBJECT): si estan en .dynsym basta dlsym para apuntar al
+    booleano y apagar/encender partes del render sin ningun hook.
+    """
+    import re as _re
+    syms = [x for x in e.dynsyms() if x["shndx"] != 0 and _re.match(r"^(GFX|CAM_|FE_b)", x["name"])]
+    datos = [x for x in syms if x["type"] == 1]          # STT_OBJECT
+    fun = [x for x in syms if x["type"] == 2]            # STT_FUNC
+    print("  %s: %d simbolos GFX/CAM (datos=%d, funciones=%d)" % (label, len(syms), len(datos), len(fun)))
+    interes = _re.compile(r"Render|Pitch|Field|Grass|Turf|Env|Sky|Stadium|Weather|Shadow|HUD|Ball|Goal|Line", _re.I)
+    print("\n  -- datos (banderas) de interes --")
+    for x in sorted([d for d in datos if interes.search(d["name"])], key=lambda d: d["name"]):
+        tipo = "bool" if x["size"] == 1 else ("int/ptr" if x["size"] in (4, 8) else "size=%d" % x["size"])
+        print("    %#010x %-46s %s" % (x["value"], x["name"], tipo))
+    print("\n  -- funciones de render --")
+    for x in sorted([f for f in fun if _re.search(r"Render|Draw|Present", f["name"])], key=lambda d: d["name"])[:40]:
+        print("    %#010x %s" % (x["value"], x["name"]))
+    for clave in ("GFXRENDER_bRenderPitch", "GFXRENDER_bRenderStadium", "GFXRENDER_bRenderSky",
+                  "GFXRENDER_bRenderEnv", "GFXRENDER_bRenderWeather", "GFXRENDER_bRenderPlayers"):
+        x = next((d for d in datos if d["name"] == clave), None)
+        if x:
+            summary("bandera %s @%#010x size=%d (dlsym directo, sin hook)", clave, x["value"], x["size"])
+        else:
+            summary("bandera %s: NO exportada", clave)
+    summary("GFX %s: %d datos y %d funciones de render", label, len(datos), len(fun))
 
 
 def describe_elf(name, data):
@@ -454,6 +485,8 @@ def main():
             if "armeabi-v7a" in name or len(candidates) == 1:
                 hdr("Simbolos de render (via B: portar el pasto al render nativo)")
                 report_render_syms(e, name)
+                hdr("Banderas de dibujo GFX (via A: apagar el campo nativo sin hooks)")
+                report_gfx_toggles(e, name)
 
         hdr("Entradas relevantes")
         for n in names:
