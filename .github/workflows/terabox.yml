@@ -1,10 +1,10 @@
-name: TeraBox · OAuth (open platform)
+name: TeraBox · conexión
 
 on:
   workflow_dispatch:
     inputs:
       folder:
-        description: "Nombre de la carpeta a crear en el espacio de la app"
+        description: "Nombre de la carpeta a crear"
         required: false
         default: "Fts Mods Ricos"
   push:
@@ -18,67 +18,81 @@ permissions:
   contents: read
 
 jobs:
-  oauth:
-    name: Autorizar (QR) y crear carpeta
+  conexion:
+    name: Detectar vía y crear carpeta
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Comprobar secretos OAuth
-        id: creds
+      - name: Detectar credenciales (OAuth vs ndus)
+        id: detect
         env:
-          TERABOX_CLIENT_ID: ${{ secrets.TERABOX_CLIENT_ID }}
-          TERABOX_CLIENT_SECRET: ${{ secrets.TERABOX_CLIENT_SECRET }}
-          TERABOX_PRIVATE_SECRET: ${{ secrets.TERABOX_PRIVATE_SECRET }}
+          OAUTH_ID: ${{ secrets.TERABOX_CLIENT_ID }}
+          OAUTH_SEC: ${{ secrets.TERABOX_CLIENT_SECRET }}
+          OAUTH_PRIV: ${{ secrets.TERABOX_PRIVATE_SECRET }}
+          NDUS: ${{ secrets.TERABOX_NDUS }}
         run: |
-          if [ -z "$TERABOX_CLIENT_ID" ] || [ -z "$TERABOX_CLIENT_SECRET" ] || [ -z "$TERABOX_PRIVATE_SECRET" ]; then
-            echo "::error::Faltan secretos OAuth de TeraBox (CLIENT_ID / CLIENT_SECRET / PRIVATE_SECRET)."
+          n=0
+          [ -n "$OAUTH_ID" ] && n=$((n+1))
+          [ -n "$OAUTH_SEC" ] && n=$((n+1))
+          [ -n "$OAUTH_PRIV" ] && n=$((n+1))
+          if [ "$n" -eq 3 ]; then
+            echo "mode=oauth" >> "$GITHUB_OUTPUT"
+            echo "Vía detectada: OAuth oficial"
+          elif [ -n "$NDUS" ]; then
+            echo "mode=ndus" >> "$GITHUB_OUTPUT"
+            echo "Vía detectada: cookie ndus (web no oficial)"
+          elif [ "$n" -gt 0 ]; then
+            echo "::error::Secretos OAuth incompletos ($n/3). Completa CLIENT_ID/CLIENT_SECRET/PRIVATE_SECRET o usa TERABOX_NDUS."
+            exit 1
+          else
+            echo "mode=none" >> "$GITHUB_OUTPUT"
             {
-              echo "## ⚠️ Faltan credenciales del TeraBox Open Platform"
+              echo "## ⚠️ Sin credenciales TeraBox — elige una vía"
               echo ""
-              echo "1. Solicita tu aplicación en el formulario oficial:"
-              echo "   https://www.terabox.com/integrations/contact-us?from=0"
-              echo "   (servicio: *Product integration with TeraBox API*)"
-              echo "2. Cuando TeraBox te dé **client_id**, **client_secret**,"
-              echo "   **private_secret** y la **carpeta asignada**, guárdalos como secretos:"
-              echo "   - \`TERABOX_CLIENT_ID\` · \`TERABOX_CLIENT_SECRET\`"
-              echo "   - \`TERABOX_PRIVATE_SECRET\` · \`TERABOX_APP_FOLDER\`"
-              echo "   https://github.com/${{ github.repository }}/settings/secrets/actions"
-              echo "3 relanza este trabajo."
+              echo "**Vía 1 · Cookie \`ndus\` (funciona hoy, sin esperar):**"
+              echo "1. Entra a https://www.terabox.com/login → F12 → Application → Cookies → \`www.terabox.com\` → copia \`ndus\`"
+              echo "2. Guárdala como secreto \`TERABOX_NDUS\` en https://github.com/${{ github.repository }}/settings/secrets/actions"
+              echo "3. Relanza este trabajo → crea \`Fts Mods Ricos\` en la raíz real de tu cuenta."
+              echo ""
+              echo "**Vía 2 · OAuth oficial (espera de días por aprobación):**"
+              echo "1. Solicita: https://www.terabox.com/integrations/contact-us?from=0 (*Product integration with TeraBox API*)"
+              echo "2. Con las credenciales, guarda \`TERABOX_CLIENT_ID\`, \`TERABOX_CLIENT_SECRET\`, \`TERABOX_PRIVATE_SECRET\`, \`TERABOX_APP_FOLDER\`"
+              echo "3. Relanza → QR con la app TeraBox → crea la carpeta en el espacio asignado."
             } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Sin credenciales TeraBox: define TERABOX_NDUS (hoy) o completa la solicitud OAuth."
             exit 1
           fi
-          echo "ok=true" >> "$GITHUB_OUTPUT"
-          echo "Credenciales OAuth presentes."
 
-      - name: Solicitar código de dispositivo + QR
-        if: steps.creds.outputs.ok == 'true'
+      # ---------------- vía OAuth oficial ----------------
+      - name: "[OAuth] Solicitar código de dispositivo + QR"
+        if: steps.detect.outputs.mode == 'oauth'
         env:
           TERABOX_CLIENT_ID: ${{ secrets.TERABOX_CLIENT_ID }}
           TERABOX_CLIENT_SECRET: ${{ secrets.TERABOX_CLIENT_SECRET }}
           TERABOX_PRIVATE_SECRET: ${{ secrets.TERABOX_PRIVATE_SECRET }}
         run: python3 terabox/terabox_oauth.py device
 
-      - name: Publicar QR (artefacto)
-        if: steps.creds.outputs.ok == 'true'
+      - name: "[OAuth] Publicar QR (artefacto)"
+        if: steps.detect.outputs.mode == 'oauth'
         uses: actions/upload-artifact@v4
         with:
           name: terabox-qr
           path: terabox_qr.png
           retention-days: 1
 
-      - name: Esperar escaneo del QR
-        if: steps.creds.outputs.ok == 'true'
+      - name: "[OAuth] Esperar escaneo del QR"
+        if: steps.detect.outputs.mode == 'oauth'
         env:
           TERABOX_CLIENT_ID: ${{ secrets.TERABOX_CLIENT_ID }}
           TERABOX_CLIENT_SECRET: ${{ secrets.TERABOX_CLIENT_SECRET }}
           TERABOX_PRIVATE_SECRET: ${{ secrets.TERABOX_PRIVATE_SECRET }}
         run: python3 terabox/terabox_oauth.py wait
 
-      - name: Validar token (tokeninfo + cuota + raíz)
-        if: steps.creds.outputs.ok == 'true'
+      - name: "[OAuth] Validar token (tokeninfo + cuota + raíz)"
+        if: steps.detect.outputs.mode == 'oauth'
         env:
           TERABOX_CLIENT_ID: ${{ secrets.TERABOX_CLIENT_ID }}
           TERABOX_CLIENT_SECRET: ${{ secrets.TERABOX_CLIENT_SECRET }}
@@ -86,8 +100,16 @@ jobs:
           TERABOX_APP_FOLDER: ${{ secrets.TERABOX_APP_FOLDER }}
         run: python3 terabox/terabox_oauth.py check
 
-      - name: Crear carpeta
-        if: steps.creds.outputs.ok == 'true'
+      # ---------------- vía cookie ndus ----------------
+      - name: "[ndus] Validar cookie (check)"
+        if: steps.detect.outputs.mode == 'ndus'
+        env:
+          TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
+        run: python3 terabox/terabox_tool.py check
+
+      # ---------------- carpeta (ambas vías) ----------------
+      - name: "[OAuth] Crear carpeta"
+        if: steps.detect.outputs.mode == 'oauth'
         env:
           TERABOX_CLIENT_ID: ${{ secrets.TERABOX_CLIENT_ID }}
           TERABOX_CLIENT_SECRET: ${{ secrets.TERABOX_CLIENT_SECRET }}
@@ -96,8 +118,21 @@ jobs:
           FOLDER: ${{ github.event.inputs.folder || 'Fts Mods Ricos' }}
         run: python3 terabox/terabox_oauth.py mkdir "$FOLDER"
 
-      - name: Listar raíz (confirmación)
-        if: steps.creds.outputs.ok == 'true'
+      - name: "[ndus] Crear carpeta"
+        if: steps.detect.outputs.mode == 'ndus'
+        env:
+          TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
+          FOLDER: ${{ github.event.inputs.folder || 'Fts Mods Ricos' }}
+        run: python3 terabox/terabox_tool.py mkdir "/$FOLDER"
+
+      - name: "[ndus] Listar raíz (confirmación)"
+        if: steps.detect.outputs.mode == 'ndus'
+        env:
+          TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
+        run: python3 terabox/terabox_tool.py ls /
+
+      - name: "[OAuth] Listar raíz (confirmación)"
+        if: steps.detect.outputs.mode == 'oauth'
         env:
           TERABOX_CLIENT_ID: ${{ secrets.TERABOX_CLIENT_ID }}
           TERABOX_CLIENT_SECRET: ${{ secrets.TERABOX_CLIENT_SECRET }}

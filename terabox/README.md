@@ -8,7 +8,7 @@ Dos caminos para usar tu TeraBox como almacenamiento de proyectos:
 | Credenciales | `client_id` + `client_secret` + `private_secret` (las da TeraBox) | Cookie de sesión `ndus` |
 | Solicitud | Formulario de ventas → aprobación manual | Inmediata |
 | Scripts | [`terabox_oauth.py`](terabox_oauth.py) | [`terabox_tool.py`](terabox_tool.py) |
-| Workflow | [`terabox.yml`](../.github/workflows/terabox.yml) (modo OAuth) | idem (cambia los pasos) |
+| Workflow | [`terabox.yml`](../.github/workflows/terabox.yml) (dual: OAuth o ndus) | idem (el workflow detecta la vía) |
 
 > ⚠️ El sandbox del agente **no tiene salida** a `*.terabox.com` (verificado
 > con `curl`): todo se ejecuta desde **GitHub Actions** o desde **tu máquina**.
@@ -54,7 +54,7 @@ No hay portal self-service: TeraBox aprueba cada aplicación manualmente.
 ### A.3 Ejecutar la prueba
 
 Con los secretos guardados, relanza el workflow
-**«TeraBox · OAuth (open platform)»** (o haz push a `terabox/`):
+**«TeraBox · conexión»** (o haz push a `terabox/`):
 
 1. El runner pide un `device_code` y publica el QR como artefacto
    **`terabox-qr`** (`terabox_qr.png`).
