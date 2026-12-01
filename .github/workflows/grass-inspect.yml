@@ -75,14 +75,18 @@ jobs:
       - name: Build + firmar
         run: |
           java -jar /tmp/apktool.jar b "$RUNNER_TEMP/dec" -o "$RUNNER_TEMP/out.unsigned.apk" > /tmp/apkb.log 2>&1 \
-            || { echo "::error::apktool build: $(tr '\n' '|' < /tmp/apkb.log | cut -c1-2500)"; exit 1; }
+            || { echo "::error::apktool b: $(tr '\n' '|' < /tmp/apkb.log | cut -c1-2500)"; exit 1; }
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          "$BT/zipalign" -p4 "$RUNNER_TEMP/out.unsigned.apk" "$RUNNER_TEMP/out.aligned.apk"
+          echo "::notice::build-tools=$BT"
+          "$BT/zipalign" -p4 "$RUNNER_TEMP/out.unsigned.apk" "$RUNNER_TEMP/out.aligned.apk" > /tmp/za.log 2>&1 \
+            || { echo "::error::zipalign: $(tr '\n' '|' < /tmp/za.log | cut -c1-1500)"; exit 1; }
           "$BT/apksigner" sign --ks mod/keys/inspect.p12 --ks-type PKCS12 \
             --ks-pass pass:fts15mod --key-pass pass:fts15mod \
-            --out "$RUNNER_TEMP/fts15-inspect.apk" "$RUNNER_TEMP/out.aligned.apk"
-          "$BT/apksigner" verify "$RUNNER_TEMP/fts15-inspect.apk"
-          echo "::notice::APK firmado: $(du -h "$RUNNER_TEMP/fts15-inspect.apk" | cut -f1)"
+            --out "$RUNNER_TEMP/fts15-inspect.apk" "$RUNNER_TEMP/out.aligned.apk" > /tmp/as.log 2>&1 \
+            || { echo "::error::apksigner sign: $(tr '\n' '|' < /tmp/as.log | cut -c1-2500)"; exit 1; }
+          "$BT/apksigner" verify "$RUNNER_TEMP/fts15-inspect.apk" > /tmp/av.log 2>&1 \
+            || { echo "::error::apksigner verify: $(tr '\n' '|' < /tmp/av.log | cut -c1-1500)"; exit 1; }
+          echo "::notice::APK firmado y verificado: $(du -h "$RUNNER_TEMP/fts15-inspect.apk" | cut -f1)"
 
       - name: "📦 APK de inspección"
         uses: actions/upload-artifact@v4
