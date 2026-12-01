@@ -149,17 +149,19 @@ class Client:
         path: str,
         params: dict | None = None,
         data: dict | None = None,
+        base: str | None = None,
     ) -> dict:
+        root = (base or BASE).rstrip("/")
         query = {**APP, **(params or {})}
         query = {k: v for k, v in query.items() if v is not None and v != ""}
-        url = BASE + path
+        url = root + path
         url += ("&" if "?" in url else "?") + urllib.parse.urlencode(query)
 
         headers = {
             "User-Agent": UA,
             "Cookie": self.cookie,
-            "Referer": BASE + "/main?category=all",
-            "Origin": BASE,
+            "Referer": root + "/main?category=all",
+            "Origin": root,
             "Accept": "application/json, text/javascript, */*; q=0.01",
         }
         body = None
@@ -407,6 +409,11 @@ def cmd_check(c: Client) -> int:
     print(f"Host:    {BASE}")
     print("Cookie:  ndus recibida (no se muestra)")
     c.fetch_tokens()
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(
+            f"::notice::tokens: js={'ok' if c.js else 'FALTA'} "
+            f"bd={'ok' if c.bd else 'FALTA'}"
+        )
     print(f"jsToken:  {'ok' if c.js else 'NO encontrado'}")
     print(f"bdstoken: {'ok' if c.bd else 'NO encontrado'}")
     q = c.quota()
@@ -500,20 +507,28 @@ def cmd_download(c: Client, ruta: str, salida: str) -> int:
         )
     intentos: list[str] = []
     dlink = None
-    tgt = json.dumps(
-        [{"path": norm, "fs_id": fsid}], separators=(",", ":")
-    )
-    # 1) filemetas estilo Baidu: dlink=1 → list[0].dlink
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(
+            f"::notice::tokens: js={'ok' if c.js else 'FALTA'} "
+            f"bd={'ok' if c.bd else 'FALTA'} (id={idkey}={fsid})"
+        )
+    # 1) filemetas formato TeraBox real: target = JSON array de RUTAS,
+    #    respuesta en info[0].dlink (ver pdsk96/terabox-remote-gallery)
     try:
         jm = c._request(
             "GET",
             "/api/filemetas",
-            {"dlink": 1, "target": tgt, "bdstoken": c.bd, "jsToken": c.js},
+            {
+                "dlink": 1,
+                "target": json.dumps([norm]),
+                "bdstoken": c.bd,
+                "jsToken": c.js,
+            },
         )
         intentos.append(f"filemetas→errno={jm.get('errno')}")
-        lst = jm.get("list") or []
-        if lst and (lst[0].get("dlink") or lst[0].get("dlink_url")):
-            dlink = lst[0].get("dlink") or lst[0].get("dlink_url")
+        info = jm.get("info") or jm.get("list") or []
+        if info and isinstance(info[0], dict):
+            dlink = info[0].get("dlink") or info[0].get("dlink_url")
     except TBError as exc:
         intentos.append(f"filemetas→{exc}")
     # 2) /api/download GET (errno=2 visto antes, se reintenta con id limpio)
@@ -541,6 +556,52 @@ def cmd_download(c: Client, ruta: str, salida: str) -> int:
             dlink = jd.get("dlink") or jd.get("url")
         except TBError as exc:
             intentos.append(f"downloadPOST→{exc}")
+    # 4) pcs/file method=download (legado Baidu PCS)
+    if not dlink:
+        try:
+            jp = c._request(
+                "GET",
+                "/rest/2.0/pcs/file",
+                {"method": "download", "fsid": fsid, "bdstoken": c.bd, "jsToken": c.js},
+            )
+            intentos.append(f"pcs→errno={jp.get('errno')}")
+            dlink = jp.get("dlink")
+            if not dlink and isinstance(jp.get("info"), list) and jp["info"]:
+                dlink = jp["info"][0].get("dlink")
+        except TBError as exc:
+            intentos.append(f"pcs→{exc}")
+    # 5) xpan/file method=download (forma oficial con cookie)
+    if not dlink:
+        try:
+            jx = c._request(
+                "GET",
+                "/rest/2.0/xpan/file",
+                {"method": "download", "fsid": fsid, "bdstoken": c.bd, "jsToken": c.js},
+            )
+            intentos.append(f"xpan→errno={jx.get('errno')}")
+            dlink = jx.get("dlink")
+        except TBError as exc:
+            intentos.append(f"xpan→{exc}")
+    # 6) reintento filemetas en el host alterno (dm.1024terabox.com)
+    if not dlink and "1024terabox.com" not in BASE:
+        try:
+            jm = c._request(
+                "GET",
+                "/api/filemetas",
+                {
+                    "dlink": 1,
+                    "target": json.dumps([norm]),
+                    "bdstoken": c.bd,
+                    "jsToken": c.js,
+                },
+                base="https://dm.1024terabox.com",
+            )
+            intentos.append(f"filemetas@dm→errno={jm.get('errno')}")
+            info = jm.get("info") or jm.get("list") or []
+            if info and isinstance(info[0], dict):
+                dlink = info[0].get("dlink") or info[0].get("dlink_url")
+        except TBError as exc:
+            intentos.append(f"filemetas@dm→{exc}")
     if os.environ.get("GITHUB_ACTIONS"):
         print(f"::notice::intentos(id={idkey}): {' | '.join(intentos)}")
     if not dlink:
