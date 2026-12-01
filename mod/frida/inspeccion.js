@@ -11,11 +11,14 @@
   var O_APPEND = 0x441; /* ARM generic: O_WRONLY|O_CREAT|O_APPEND */
   var O_TRUNC = 0x241;  /* ARM generic: O_WRONLY|O_CREAT|O_TRUNC */
   var matrixCount = 0;
-  var hooked = { str: false, mat: false, swap: false };
+  var hooked = { str: false, mat: false, swap: false, v4: false, draw: false };
   var avisado = false;
   var escribio = false;
   var clave = [];
   var mvpCand = null;
+  var v4Count = 0;
+  var lastInsp = 0;
+  var lastProg = -1;
 
   function toast(msg) {
     console.log("[fts15][toast] " + msg);
@@ -77,7 +80,7 @@
   function out(s) {
     console.log("[fts15] " + s);
     nlog(s);
-    if (/^(DEVICE|GL_|MVP-CAND|hook |>>>|inspeccion)/.test(s) && clave.length < 80) clave.push(s);
+    if (/^(DEVICE|GL_|MVP-|PROG|V4FV|hook |>>>|inspeccion)/.test(s) && clave.length < 120) clave.push(s);
     var en = nwrite(OUT1, s);
     var en2 = nwrite(OUT2, s);
     var okN = (en === null || en2 === null);
@@ -102,16 +105,19 @@
   toast("fts-inspect: script activo");
   nlog("script v3 arrancando");
 
-  try {
-    Java.perform(function () {
-      try {
-        var B = Java.use("android.os.Build");
-        var V = Java.use("android.os.Build$VERSION");
-        out("DEVICE " + B.MANUFACTURER.value + " " + B.MODEL.value +
-            " android=" + V.RELEASE.value + " sdk=" + V.SDK_INT.value);
-      } catch (e) { out("device err " + e); }
-    });
-  } catch (e) { out("java err " + e); }
+  /* info del dispositivo vía propiedades de sistema (sin Java) */
+  function prop(name) {
+    try {
+      var gp = findExpRaw("__system_property_get");
+      if (!gp) return "?";
+      var g = new NativeFunction(gp, "int", ["pointer", "pointer"]);
+      var buf = Memory.alloc(92);
+      g(Memory.allocUtf8String(name), buf);
+      return buf.readCString() || "?";
+    } catch (e) { return "?"; }
+  }
+  out("DEVICE " + prop("ro.product.manufacturer") + " " + prop("ro.product.model") +
+      " sdk=" + prop("ro.build.version.sdk") + " soc=" + prop("ro.board.platform"));
 
   function tryHooks() {
     if (!hooked.str) {
@@ -171,10 +177,81 @@
         hooked.swap = true;
         Interceptor.attach(p3, {
           onEnter: function () {
-            if (matrixCount === 0) out("swap sin matrices todavia");
+            if (matrixCount === 0 && v4Count === 0) out("swap sin matrices todavia");
           }
         });
         out("hook eglSwapBuffers OK");
+      }
+    }
+
+    /* glUniform4fv con count=4 = matriz subida como4 columnas */
+    if (!hooked.v4) {
+      var p4 = findExp("glUniform4fv");
+      if (p4) {
+        hooked.v4 = true;
+        Interceptor.attach(p4, {
+          onEnter: function (a) {
+            if (v4Count >= 40) return;
+            var cnt = a[1].toInt32();
+            if (cnt !== 4) return;
+            v4Count++;
+            var loc = a[0].toInt32();
+            var ptr = a[2];
+            var f = [], v = [];
+            for (var i = 0; i < 16; i++) { var x = ptr.add(i * 4).readFloat(); f.push(x); v.push(x.toFixed(4)); }
+            var persp = Math.abs(f[11] + 1) < 0.001 && Math.abs(f[15] - 1) < 0.001 && Math.abs(f[0]) > 0.05 && Math.abs(f[0]) < 10;
+            if (persp) { mvpCand = { loc: loc, m: f }; out("MVP-4FV loc=" + loc + " [" + v.join(",") + "]"); }
+            else if (v4Count <= 12) out("V4FV #" + v4Count + " loc=" + loc + " [" + v.join(",") + "]");
+          }
+        });
+        out("hook glUniform4fv OK");
+      }
+    }
+
+    /* inspección en el dibujado: uniforms MAT4 de cada programa (glGetUniformfv) */
+    if (!hooked.draw && hooked.str) {
+      var pE = findExp("glDrawElements");
+      var pA = findExp("glDrawArrays");
+      if (pE && pA) {
+        hooked.draw = true;
+        var gi = new NativeFunction(findExpRaw("glGetIntegerv"), "void", ["int", "pointer"]);
+        var gpv = new NativeFunction(findExpRaw("glGetProgramiv"), "void", ["int", "int", "pointer"]);
+        var gau = new NativeFunction(findExpRaw("glGetActiveUniform"), "void", ["int", "int", "int", "pointer", "pointer", "pointer", "pointer"]);
+        var ggl = new NativeFunction(findExpRaw("glGetUniformLocation"), "int", ["int", "pointer"]);
+        var guf = new NativeFunction(findExpRaw("glGetUniformfv"), "void", ["int", "int", "pointer"]);
+        var insp = function () {
+          var now = Date.now();
+          if (now - lastInsp < 500) return;
+          try {
+            var pbuf = Memory.alloc(4);
+            gi(0x8b5d, pbuf); /* GL_CURRENT_PROGRAM */
+            var prog = pbuf.readU32();
+            if (prog === 0 || prog === lastProg) return;
+            lastInsp = now; lastProg = prog;
+            var nbuf = Memory.alloc(4);
+            gpv(prog, 0x8b86, nbuf); /* GL_ACTIVE_UNIFORMS */
+            var n = nbuf.readU32();
+            var lenB = Memory.alloc(4), sizeB = Memory.alloc(4), typeB = Memory.alloc(4), nameB = Memory.alloc(96);
+            var vistos = 0;
+            for (var i = 0; i < n && i < 64 && vistos < 6; i++) {
+              gau(prog, i, 96, lenB, sizeB, typeB, nameB);
+              if (typeB.readU32() !== 0x8b5c) continue; /* GL_FLOAT_MAT4 */
+              var loc = ggl(prog, nameB);
+              if (loc < 0) continue;
+              var vals = Memory.alloc(64);
+              guf(prog, loc, vals);
+              var f = [], v = [];
+              for (var k = 0; k < 16; k++) { var x = vals.add(k * 4).readFloat(); f.push(x); v.push(x.toFixed(4)); }
+              var persp = Math.abs(f[11] + 1) < 0.001 && Math.abs(f[15] - 1) < 0.001 && Math.abs(f[0]) > 0.05 && Math.abs(f[0]) < 10;
+              if (persp) mvpCand = { loc: loc, m: f };
+              out((persp ? "MVP-PROG " : "PROG ") + "prog=" + prog + " " + nameB.readCString() + " [" + v.join(",") + "]");
+              vistos++;
+            }
+          } catch (e) { out("insp-err " + e); }
+        };
+        Interceptor.attach(pE, { onEnter: function () { insp(); } });
+        Interceptor.attach(pA, { onEnter: function () { insp(); } });
+        out("hook draw-inspeccion OK");
       }
     }
     if (hooked.str && hooked.mat && hooked.swap) {

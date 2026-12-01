@@ -92,12 +92,20 @@ int initImpl() {
     if (ready) return 0;
     if (failed) return -1;
 
+    /* ES3+ trae instanciado en núcleo (glDrawElementsInstanced); fallback EXT
+       para contextos ES2 puros. PowerVR ES3.2 no exporta la variante EXT. */
     pDrawInst = (PFNGLDRAWELEMENTSINSTANCEDEXTPROC)
-        eglGetProcAddress("glDrawElementsInstancedEXT");
+        eglGetProcAddress("glDrawElementsInstanced");
+    if (!pDrawInst)
+        pDrawInst = (PFNGLDRAWELEMENTSINSTANCEDEXTPROC)
+            eglGetProcAddress("glDrawElementsInstancedEXT");
     pDivisor = (PFNGLVERTEXATTRIBDIVISOREXTPROC)
-        eglGetProcAddress("glVertexAttribDivisorEXT");
+        eglGetProcAddress("glVertexAttribDivisor");
+    if (!pDivisor)
+        pDivisor = (PFNGLVERTEXATTRIBDIVISOREXTPROC)
+            eglGetProcAddress("glVertexAttribDivisorEXT");
     if (!pDrawInst || !pDivisor) {
-        LOGE("EXT_draw_instanced no disponible en este dispositivo");
+        LOGE("instancing no disponible (ni núcleo ni EXT)");
         failed = true;
         return -1;
     }
