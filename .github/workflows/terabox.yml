@@ -181,12 +181,26 @@ jobs:
             F=$(strings -n 6 "$SO" | grep -icE "firsttouch|fts15" || true)
             G=$(strings -n 6 "$SO" | grep -icE "eglSwapBuffers|glDrawElements" || true)
             echo "::notice::Motor: unity=$U fts=$F gl=$G"
-            readelf --dyn-syms "$SO" > /tmp/syms.txt 2>/dev/null || true
-            echo "::notice::diagnóstico: readelf=$(command -v readelf || echo NO) · syms=$(wc -l < /tmp/syms.txt 2>/dev/null || echo 0)"
-            grep -oE "(gl|egl)[A-Za-z0-9_]+" /tmp/syms.txt | sort -u > /tmp/glimp.txt || true
-            echo "::notice::Imports GL ($(wc -l < /tmp/glimp.txt)): $(tr '\n' ' ' < /tmp/glimp.txt | cut -c1-700)"
-            echo "::notice::Instanciado: $(grep -cE 'glDrawArraysInstanced|glDrawElementsInstanced|glVertexAttribDivisor' /tmp/syms.txt || true)"
           fi
+
+      - name: "[ndus] Imports GL del SO principal"
+        if: steps.detect.outputs.mode == 'ndus' && inputs.modo == 'apk'
+        run: |
+          set -o pipefail
+          SO=$(ls "$RUNNER_TEMP/so/"*.so 2>/dev/null | head -1)
+          if [ -z "$SO" ]; then echo "::error::no hay SO extraido"; exit 1; fi
+          readelf --dyn-syms "$SO" > "$RUNNER_TEMP/syms.txt" 2>/dev/null || true
+          wc -l < "$RUNNER_TEMP/syms.txt" | sed 's/^/::notice::GL-A syms=/' || echo "::notice::GL-A syms=fallo"
+          grep -oE "(gl|egl)[A-Za-z0-9_]+" "$RUNNER_TEMP/syms.txt" | sort -u > "$RUNNER_TEMP/glimp.txt" || true
+          wc -l < "$RUNNER_TEMP/glimp.txt" | sed 's/^/::notice::GL-B imports=/' || true
+          tr '\n' ' ' < "$RUNNER_TEMP/glimp.txt" | cut -c1-700 | sed 's/^/::notice::GL-C /' || true
+          grep -E "Instanced|Divisor" "$RUNNER_TEMP/syms.txt" | head -8 | sed 's/^/::notice::GL-D /' || true
+          {
+            echo "## Imports GL de libFTS15.so"
+            echo '```'
+            head -60 "$RUNNER_TEMP/glimp.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: "Cachear OBB (evita re-descargas)"
         if: steps.detect.outputs.mode == 'ndus' && inputs.modo == 'obb'

@@ -11,8 +11,13 @@
 #include "fts_grass.h"
 
 #include <GLES2/gl2.h>
+#include <GLES2/gl2ext.h>
 #include <EGL/egl.h>
 #include <android/log.h>
+
+/* Redefinición idéntica permitida en C++11: segura exista o no en gl2ext.h. */
+typedef void (GL_APIENTRYP PFNGLDRAWARRAYSINSTANCEDEXTPROC)(GLenum mode, GLint first, GLsizei count, GLsizei primcount);
+typedef void (GL_APIENTRYP PFNGLVERTEXATTRIBDIVISOREXTPROC)(GLuint index, GLuint divisor);
 
 #include <cmath>
 #include <cstring>
