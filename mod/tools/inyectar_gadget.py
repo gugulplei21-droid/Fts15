@@ -30,7 +30,7 @@ TPL = """.class public L{cls_path};
 .end method
 
 .method public onCreate()V
-    .locals 3
+    .locals 4
 
     const-string v0, "FTS-INIT: onCreate"
     const/4 v1, 1
@@ -52,6 +52,34 @@ TPL = """.class public L{cls_path};
     const-string v0, "FTS-INIT: lib FAIL"
 
     :toast
+    const/4 v1, 1
+    invoke-static {{p0, v0, v1}}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+    move-result-object v2
+    invoke-virtual {{v2}}, Landroid/widget/Toast;->show()V
+
+    invoke-virtual {{p0}}, Landroid/app/Application;->getApplicationInfo()Landroid/content/pm/ApplicationInfo;
+    move-result-object v0
+    iget-object v0, v0, Landroid/content/pm/ApplicationInfo;->nativeLibraryDir:Ljava/lang/String;
+    new-instance v1, Ljava/io/File;
+    const-string v2, "lib{lib}.config.so"
+    invoke-direct {{v1, v0, v2}}, Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {{v1}}, Ljava/io/File;->exists()Z
+    move-result v3
+    new-instance v1, Ljava/io/File;
+    const-string v2, "lib{lib}.script.so"
+    invoke-direct {{v1, v0, v2}}, Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {{v1}}, Ljava/io/File;->exists()Z
+    move-result v0
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {{v1}}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v2, "FTS-INIT: cfg="
+    invoke-virtual {{v1, v2}}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {{v1, v3}}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-string v2, " scr="
+    invoke-virtual {{v1, v2}}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {{v1, v0}}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {{v1}}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
     const/4 v1, 1
     invoke-static {{p0, v0, v1}}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
     move-result-object v2
