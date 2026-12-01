@@ -349,6 +349,8 @@ class Client:
             "block_list": "[]",
             "rtype": "1",
         }
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::notice::CREATE {norm}")
         last: dict = {}
         for path, extra in (
             ("/rest/2.0/xpan/file", {"method": "create"}),
@@ -427,6 +429,14 @@ def cmd_check(c: Client) -> int:
 def cmd_mkdir(c: Client, ruta: str) -> int:
     norm = "/" + (ruta or "").strip().strip("/")
     c.fetch_tokens()
+    parent = posixpath.dirname(norm) or "/"
+    if os.environ.get("GITHUB_ACTIONS"):
+        prev = c.list_dir(parent)
+        det = ", ".join(
+            f"{i.get('server_filename')!r}(isdir={i.get('isdir')!r})"
+            for i in prev[:20]
+        )
+        print(f"::notice::PRE {parent}: {det or '(vacío)'}")
     created, real = c.ensure_folder(norm)
     shown = "/" + real.lstrip("/")
     nota = ""
