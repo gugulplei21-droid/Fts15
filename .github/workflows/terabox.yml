@@ -8,7 +8,7 @@ on:
         required: false
         default: "Fts Mods Ricos"
       modo:
-        description: "carpeta (ls normal) u obb (descarga e inspección del OBB)"
+        description: "carpeta (ls normal) · obb (descarga+inyecta texturas) · apk (libs y motor)"
         required: false
         default: "carpeta"
   push:
@@ -153,6 +153,36 @@ jobs:
         run: python3 terabox/terabox_oauth.py ls
 
       # La bitácora solo interesa cuando algo falla (descargable vía API)
+      - name: "[ndus] Inspeccionar APK (libs y motor)"
+        if: steps.detect.outputs.mode == 'ndus' && inputs.modo == 'apk'
+        env:
+          TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
+          APK: /Fts Mods Ricos/com.firsttouchgames.fts15.apk
+        run: |
+          set -o pipefail
+          python3 terabox/terabox_tool.py download "$APK" "$RUNNER_TEMP/fts15.apk" 2>&1 | tee -a "$RUNNER_TEMP/bitacora.log"
+          if ! unzip -l "$RUNNER_TEMP/fts15.apk" > "$RUNNER_TEMP/apk_list.txt" 2>&1; then
+            echo "::error::APK ilegible"; exit 1
+          fi
+          echo "::notice::APK listado · $(tail -1 "$RUNNER_TEMP/apk_list.txt") · $(du -h "$RUNNER_TEMP/fts15.apk" | cut -f1)"
+          ARCHS=$(grep -oE "lib/[^/]+/" "$RUNNER_TEMP/apk_list.txt" | sort -u | tr '\n' ' ')
+          echo "::notice::ARCHS: ${ARCHS:-sin libs nativas}"
+          LIBS=$(grep -E " lib/.*\.so$" "$RUNNER_TEMP/apk_list.txt" | awk '{print $4}' | tr '\n' '|')
+          echo "::notice::LIBS: ${LIBS:-ninguno}"
+          ASSETS=$(grep -E " assets/" "$RUNNER_TEMP/apk_list.txt" | awk '{print $4}' | head -25 | tr '\n' '|')
+          echo "::notice::ASSETS: ${ASSETS:-ninguno}"
+          MAINSO=$(grep -E " lib/.+\.so$" "$RUNNER_TEMP/apk_list.txt" | sort -k1 -n | tail -1 | awk '{print $4}')
+          if [ -n "$MAINSO" ]; then
+            mkdir -p "$RUNNER_TEMP/so"
+            unzip -o -j -q "$RUNNER_TEMP/fts15.apk" "$MAINSO" -d "$RUNNER_TEMP/so"
+            SO="$RUNNER_TEMP/so/$(basename "$MAINSO")"
+            echo "::notice::SO principal: $MAINSO ($(du -h "$SO" | cut -f1))"
+            U=$(strings -n 6 "$SO" | grep -icE "unityengine|unrealengine" || true)
+            F=$(strings -n 6 "$SO" | grep -icE "firsttouch|fts15" || true)
+            G=$(strings -n 6 "$SO" | grep -icE "eglSwapBuffers|glDrawElements" || true)
+            echo "::notice::Motor: unity=$U fts=$F gl=$G"
+          fi
+
       - name: "Cachear OBB (evita re-descargas)"
         if: steps.detect.outputs.mode == 'ndus' && inputs.modo == 'obb'
         uses: actions/cache@v4
