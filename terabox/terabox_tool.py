@@ -488,13 +488,17 @@ def cmd_download(c: Client, ruta: str, salida: str) -> int:
             break
     if target is None:
         raise TBError(f"No existe {norm} en {parent}.", code=EXIT_USO)
-    fsid = target.get("fsid")
+    fsid = target.get("fsid") or target.get("fs_id") or target.get("id")
     if fsid is None:
-        raise TBError(f"El listado no incluye fsid para {name}.")
+        raise TBError(
+            f"El listado no incluye id para {name}. "
+            f"claves={sorted(target.keys())} "
+            f"muestra={json.dumps(target, ensure_ascii=False)[:400]}"
+        )
     j = c._request(
         "GET",
         "/api/download",
-        {"bdstoken": c.bd, "jsToken": c.js, "fsid": fsid},
+        {"bdstoken": c.bd, "jsToken": c.js, "fsid": fsid, "path": norm},
     )
     if j.get("errno") not in (0, None):
         raise TBError(
