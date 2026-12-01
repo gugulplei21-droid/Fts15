@@ -26,22 +26,22 @@ jobs:
         run: |
           cmake -S mod -B build/v7 \
             -DCMAKE_TOOLCHAIN_FILE=${{ steps.ndk.outputs.path }}/build/cmake/android.toolchain.cmake \
-            -DANDROID_ABI=armeabi-v7a -DANDROID_PLATFORM=android-21 \
+            -DANDROID_ABI=armeabi-v7a -DANDROID_PLATFORM=android-24 \
             -DCMAKE_BUILD_TYPE=Release > /tmp/cfg7.log 2>&1 \
-            || { echo "::error::CONFIG v7 falló:"; tail -15 /tmp/cfg7.log | sed 's/^/::error::/'; exit 1; }
+            || { echo "::error::CONFIG v7: $(tr '\n' '|' < /tmp/cfg7.log | cut -c1-2800)"; exit 1; }
           cmake --build build/v7 -j > /tmp/bld7.log 2>&1 \
-            || { echo "::error::BUILD v7 falló:"; tail -20 /tmp/bld7.log | sed 's/^/::error::/'; exit 1; }
+            || { echo "::error::BUILD v7: $(tr '\n' '|' < /tmp/bld7.log | cut -c1-2800)"; exit 1; }
           echo "::notice::v7 OK $(du -h build/v7/libftsgrass.so | cut -f1)"
 
       - name: Compilar arm64-v8a
         run: |
           cmake -S mod -B build/v8 \
             -DCMAKE_TOOLCHAIN_FILE=${{ steps.ndk.outputs.path }}/build/cmake/android.toolchain.cmake \
-            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-21 \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 \
             -DCMAKE_BUILD_TYPE=Release > /tmp/cfg8.log 2>&1 \
-            || { echo "::error::CONFIG v8 falló:"; tail -15 /tmp/cfg8.log | sed 's/^/::error::/'; exit 1; }
+            || { echo "::error::CONFIG v8: $(tr '\n' '|' < /tmp/cfg8.log | cut -c1-2800)"; exit 1; }
           cmake --build build/v8 -j > /tmp/bld8.log 2>&1 \
-            || { echo "::error::BUILD v8 falló:"; tail -20 /tmp/bld8.log | sed 's/^/::error::/'; exit 1; }
+            || { echo "::error::BUILD v8: $(tr '\n' '|' < /tmp/bld8.log | cut -c1-2800)"; exit 1; }
           echo "::notice::v8 OK $(du -h build/v8/libftsgrass.so | cut -f1)"
 
       - name: Empaquetar

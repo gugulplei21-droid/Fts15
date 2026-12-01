@@ -181,10 +181,11 @@ jobs:
             F=$(strings -n 6 "$SO" | grep -icE "firsttouch|fts15" || true)
             G=$(strings -n 6 "$SO" | grep -icE "eglSwapBuffers|glDrawElements" || true)
             echo "::notice::Motor: unity=$U fts=$F gl=$G"
-            GLI=$(readelf --dyn-syms "$SO" 2>/dev/null | grep -oE " (gl|egl)[A-Z][A-Za-z0-9_]+" | sort -u | tr '\n' ' ' | cut -c1-900)
-            echo "::notice::Imports GL: ${GLI:-ninguno}"
-            DYN=$(readelf --dyn-syms "$SO" 2>/dev/null | grep -cE "glDrawArraysInstanced|glVertexAttribDivisor" || true)
-            echo "::notice::Instanciado en imports: $DYN"
+            readelf --dyn-syms "$SO" > /tmp/syms.txt 2>/dev/null || true
+            echo "::notice::diagnóstico: readelf=$(command -v readelf || echo NO) · syms=$(wc -l < /tmp/syms.txt 2>/dev/null || echo 0)"
+            grep -oE "(gl|egl)[A-Za-z0-9_]+" /tmp/syms.txt | sort -u > /tmp/glimp.txt || true
+            echo "::notice::Imports GL ($(wc -l < /tmp/glimp.txt)): $(tr '\n' ' ' < /tmp/glimp.txt | cut -c1-700)"
+            echo "::notice::Instanciado: $(grep -cE 'glDrawArraysInstanced|glDrawElementsInstanced|glVertexAttribDivisor' /tmp/syms.txt || true)"
           fi
 
       - name: "Cachear OBB (evita re-descargas)"
