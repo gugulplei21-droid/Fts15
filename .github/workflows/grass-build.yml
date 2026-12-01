@@ -1,0 +1,62 @@
+name: grass-build
+
+on:
+  push:
+    paths: ["mod/**"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: NDK · libftsgrass.so (v7a + arm64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Detectar NDK
+        id: ndk
+        run: |
+          NDK=$(ls -d $ANDROID_HOME/ndk/* 2>/dev/null | sort -V | tail -1)
+          if [ -z "$NDK" ] && [ -n "$ANDROID_NDK_LATEST" ]; then NDK="$ANDROID_NDK_LATEST"; fi
+          if [ -z "$NDK" ]; then echo "::error::NDK no encontrado"; exit 1; fi
+          echo "path=$NDK" >> "$GITHUB_OUTPUT"
+          echo "::notice::NDK=$NDK"
+
+      - name: Compilar armeabi-v7a (destino del APK)
+        run: |
+          cmake -S mod -B build/v7 \
+            -DCMAKE_TOOLCHAIN_FILE=${{ steps.ndk.outputs.path }}/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=armeabi-v7a -DANDROID_PLATFORM=android-21 \
+            -DCMAKE_BUILD_TYPE=Release > /tmp/cfg7.log 2>&1 \
+            || { echo "::error::CONFIG v7 falló:"; tail -15 /tmp/cfg7.log | sed 's/^/::error::/'; exit 1; }
+          cmake --build build/v7 -j > /tmp/bld7.log 2>&1 \
+            || { echo "::error::BUILD v7 falló:"; tail -20 /tmp/bld7.log | sed 's/^/::error::/'; exit 1; }
+          echo "::notice::v7 OK $(du -h build/v7/libftsgrass.so | cut -f1)"
+
+      - name: Compilar arm64-v8a
+        run: |
+          cmake -S mod -B build/v8 \
+            -DCMAKE_TOOLCHAIN_FILE=${{ steps.ndk.outputs.path }}/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-21 \
+            -DCMAKE_BUILD_TYPE=Release > /tmp/cfg8.log 2>&1 \
+            || { echo "::error::CONFIG v8 falló:"; tail -15 /tmp/cfg8.log | sed 's/^/::error::/'; exit 1; }
+          cmake --build build/v8 -j > /tmp/bld8.log 2>&1 \
+            || { echo "::error::BUILD v8 falló:"; tail -20 /tmp/bld8.log | sed 's/^/::error::/'; exit 1; }
+          echo "::notice::v8 OK $(du -h build/v8/libftsgrass.so | cut -f1)"
+
+      - name: Empaquetar
+        run: |
+          mkdir -p out/lib/armeabi-v7a out/lib/arm64-v8a
+          cp build/v7/libftsgrass.so out/lib/armeabi-v7a/
+          cp build/v8/libftsgrass.so out/lib/arm64-v8a/
+          cp mod/frida/inspeccion.js out/
+          cp mod/README.md out/
+          file out/lib/*/*.so | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::notice::libftsgrass.so: $(du -h out/lib/*/* | tr '\n' ' ')"
+
+      - name: "📦 Artefacto: libftsgrass.so"
+        uses: actions/upload-artifact@v4
+        with:
+          name: libftsgrass
+          path: out/
+          retention-days: 14
