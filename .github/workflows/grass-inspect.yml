@@ -1,0 +1,98 @@
+name: grass-inspect
+
+on:
+  workflow_dispatch:
+
+jobs:
+  repack:
+    name: APK de inspección (frida-gadget + libftsgrass)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar libftsgrass (armeabi-v7a)
+        run: |
+          NDK=$(ls -d $ANDROID_HOME/ndk/* | sort -V | tail -1)
+          echo "::notice::NDK=$NDK"
+          cmake -S mod -B build/v7 \
+            -DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=armeabi-v7a -DANDROID_PLATFORM=android-24 \
+            -DCMAKE_BUILD_TYPE=Release > /tmp/cfg.log 2>&1 \
+            || { echo "::error::CONFIG: $(tr '\n' '|' < /tmp/cfg.log | cut -c1-2500)"; exit 1; }
+          cmake --build build/v7 -j > /tmp/bld.log 2>&1 \
+            || { echo "::error::BUILD: $(tr '\n' '|' < /tmp/bld.log | cut -c1-2500)"; exit 1; }
+          echo "::notice::libftsgrass v7 OK $(du -h build/v7/libftsgrass.so | cut -f1)"
+
+      - name: Descargar APK de TeraBox
+        run: |
+          set -o pipefail
+          python3 terabox/terabox_tool.py download "/Fts Mods Ricos/com.firsttouchgames.fts15.apk" "$RUNNER_TEMP/fts15.apk" 2>&1 | tee -a "$RUNNER_TEMP/bitacora.log"
+
+      - name: Descargar apktool + frida-gadget
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          JAR=$(gh api repos/iBotPeaches/Apktool/releases/latest --jq '.assets[] | select(.name | test("jar$")) | .browser_download_url' | head -1)
+          curl -sL -o /tmp/apktool.jar "$JAR"
+          echo "::notice::apktool $(basename "$JAR")"
+          TAG=$(gh api repos/frida/frida/releases/latest --jq .tag_name)
+          curl -sL -o /tmp/g.xz "https://github.com/frida/frida/releases/download/$TAG/frida-gadget-$TAG-android-arm.so.xz"
+          xz -dk /tmp/g.xz
+          mv /tmp/g /tmp/libftsgadget.so
+          echo "::notice::frida-gadget $TAG $(du -h /tmp/libftsgadget.so | cut -f1)"
+
+      - name: Decodificar APK
+        run: |
+          java -jar /tmp/apktool.jar d -f -o "$RUNNER_TEMP/dec" "$RUNNER_TEMP/fts15.apk" > /tmp/apkd.log 2>&1 \
+            || { echo "::error::apktool decode: $(tr '\n' '|' < /tmp/apkd.log | cut -c1-2500)"; exit 1; }
+          echo "::notice::decodificado ($(ls "$RUNNER_TEMP/dec" | tr '\n' ' '))"
+          if grep -q WRITE_EXTERNAL_STORAGE "$RUNNER_TEMP/dec/AndroidManifest.xml"; then
+            echo "::notice::WRITE_EXTERNAL_STORAGE presente (el archivo de logs saldrá a /sdcard)"
+          else
+            echo "::notice::SIN WRITE_EXTERNAL_STORAGE (logs solo por logcat)"
+          fi
+          grep -o 'extractNativeLibs="[^"]*"' "$RUNNER_TEMP/dec/AndroidManifest.xml" | sed 's/^/::notice::/' || echo "::notice::extractNativeLibs: default"
+
+      - name: Montar gadget + inyectar + empaquetar
+        run: |
+          set -o pipefail
+          L="$RUNNER_TEMP/dec/lib/armeabi-v7a"
+          mkdir -p "$L"
+          cp /tmp/libftsgadget.so "$L/libftsgadget.so"
+          cp mod/frida/inspeccion.js "$L/libftsgadget.script.so"
+          printf '%s' '{"interaction":{"type":"script","path":"libftsgadget.script.so"}}' > "$L/libftsgadget.config.so"
+          cp build/v7/libftsgrass.so "$L/libftsgrass.so"
+          ls -la "$L" | tee -a "$RUNNER_TEMP/bitacora.log"
+          python3 mod/tools/inyectar_gadget.py --decoded "$RUNNER_TEMP/dec" --lib ftsgadget 2>&1 | tee -a "$RUNNER_TEMP/bitacora.log"
+
+      - name: Build + firmar
+        run: |
+          java -jar /tmp/apktool.jar b "$RUNNER_TEMP/dec" -o "$RUNNER_TEMP/out.unsigned.apk" > /tmp/apkb.log 2>&1 \
+            || { echo "::error::apktool build: $(tr '\n' '|' < /tmp/apkb.log | cut -c1-2500)"; exit 1; }
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -p4 "$RUNNER_TEMP/out.unsigned.apk" "$RUNNER_TEMP/out.aligned.apk"
+          "$BT/apksigner" sign --ks mod/keys/inspect.p12 --ks-type PKCS12 \
+            --ks-pass pass:fts15mod --key-pass pass:fts15mod \
+            --out "$RUNNER_TEMP/fts15-inspect.apk" "$RUNNER_TEMP/out.aligned.apk"
+          "$BT/apksigner" verify "$RUNNER_TEMP/fts15-inspect.apk"
+          echo "::notice::APK firmado: $(du -h "$RUNNER_TEMP/fts15-inspect.apk" | cut -f1)"
+
+      - name: "📦 APK de inspección"
+        uses: actions/upload-artifact@v4
+        with:
+          name: fts15-inspect
+          path: ${{ runner.temp }}/fts15-inspect.apk
+          retention-days: 14
+
+      - name: "Subir bitácora (si falla)"
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitacora-inspect
+          path: ${{ runner.temp }}/bitacora.log
+          if-no-files-found: ignore
+          retention-days: 3

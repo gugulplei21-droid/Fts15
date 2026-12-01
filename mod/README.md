@@ -7,10 +7,13 @@ pasto instanciadas** encima del frame del juego, enganchada al render loop.
 
 | # | Fase | Estado |
 |---|---|---|
-| 1 | Scaffold + build NDK en Actions (`grass-build.yml`) | ✅ este repo |
-| 2 | APK de inspección (frida-gadget, sin root): logs de `glUniformMatrix4fv`, versión GL y extensiones del dispositivo | ⏳ |
-| 3 | Renderer con MVP real del juego + prueba visual en el teléfono | ⏳ |
+| 1 | Scaffold + build NDK en Actions (`grass-build.yml`) | ✅ `libftsgrass.so` v7a/arm64 en artefacto |
+| 2 | APK de inspección (`grass-inspect.yml`): frida-gadget en modo script → escribe `/sdcard/fts15_inspeccion.txt` | ✅ pipeline listo (workflow_dispatch) |
+| 3 | Renderer con MVP real del juego + prueba visual en el teléfono | ⏳ (usa el log de la fase2) |
 | 4 | Hook definitivo con **Dobby** dentro de la lib (sin Frida) + `System.loadLibrary` inyectado con apktool | ⏳ |
+
+Firma estable: `mod/keys/inspect.p12` (pass `fts15mod`) — siempre la misma,
+así se actualiza encima sin desinstalar.
 
 ## Estructura
 

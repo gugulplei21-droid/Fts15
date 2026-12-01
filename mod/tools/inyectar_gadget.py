@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+inyectar_gadget.py — crea una Application subclass que carga la lib del
+gadget frida al arrancar, y la registra en el AndroidManifest decodificado.
+
+Enfoque determinista (no toca smali ajeno):
+  1. Lee <application android:name> del manifiesto (o queda Application base).
+  2. Genera smali/<pkg>/GadgetInit.smali que extiende esa clase y en
+     onCreate() carga la lib ANTES de llamar a super.onCreate().
+  3. Relee/inserta android:name en <application>.
+
+Uso:
+  python3 inyectar_gadget.py --decoded DIR --lib ftsgadget
+"""
+from __future__ import annotations
+
+import argparse
+import pathlib
+import re
+import sys
+
+TPL = """.class public L{cls_path};
+.super L{super_path};
+
+.method public constructor <init>()V
+    .locals 0
+    invoke-direct {{p0}}, L{super_path};-><init>()V
+    return-void
+.end method
+
+.method public onCreate()V
+    .locals 1
+    const-string v0, "{lib}"
+    invoke-static {{v0}}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
+    invoke-super {{p0}}, L{super_path};->onCreate()V
+    return-void
+.end method
+"""
+
+
+def notice(msg: str) -> None:
+    print(msg)
+    if __import__("os").environ.get("GITHUB_ACTIONS"):
+        print(f"::notice::{msg}")
+
+
+def error(msg: str) -> None:
+    print(msg, file=sys.stderr)
+    if __import__("os").environ.get("GITHUB_ACTIONS"):
+        print(f"::error::{msg}")
+
+
+def norm(name: str, pkg: str) -> str:
+    if name.startswith("."):
+        return pkg + name
+    if "." not in name:
+        return pkg + "." + name
+    return name
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--decoded", required=True, help="dir decodificado por apktool")
+    ap.add_argument("--lib", default="ftsgadget", help="nombre de lib (sin lib/.so)")
+    args = ap.parse_args(argv)
+
+    dec = pathlib.Path(args.decoded)
+    man_path = dec / "AndroidManifest.xml"
+    if not man_path.exists():
+        error("AndroidManifest.xml no encontrado")
+        return 2
+    manifest = man_path.read_text(encoding="utf-8", errors="replace")
+
+    pm = re.search(r'<manifest\b[^>]*\bpackage="([^"]+)"', manifest)
+    if not pm:
+        error("package no encontrado en el manifiesto")
+        return 3
+    pkg = pm.group(1)
+
+    super_name = "android.app.Application"
+    am = re.search(r"<application\b([^>]*?)>", manifest, re.S)
+    if not am:
+        error("tag <application> no encontrado")
+        return 4
+    attrs = am.group(1)
+    nm = re.search(r'android:name="([^"]+)"', attrs)
+    if nm and nm.group(1):
+        super_name = norm(nm.group(1), pkg)
+    notice(f"Application original: {super_name}")
+
+    cls_name = pkg + ".GadgetInit"
+    cls_path = cls_name.replace(".", "/")
+    super_path = super_name.replace(".", "/")
+
+    #1. smali de la nueva Application
+    smali = dec / "smali" / (cls_path + ".smali")
+    smali.parent.mkdir(parents=True, exist_ok=True)
+    smali.write_text(
+        TPL.format(cls_path=cls_path, super_path=super_path, lib=args.lib),
+        encoding="utf-8",
+    )
+    notice(f"smali creado: {smali.relative_to(dec)}")
+
+    #2. manifiesto → android:name
+    if nm:
+        new_attrs = attrs[: nm.start()] + f'android:name="{cls_name}"' + attrs[nm.end():]
+    else:
+        new_attrs = f' android:name="{cls_name}"' + attrs
+    nuevo = manifest[: am.start(1)] + new_attrs + manifest[am.end(1):]
+    man_path.write_text(nuevo, encoding="utf-8")
+    notice(f"manifest: application android:name={cls_name}")
+    notice(f"inyeccion lista: System.loadLibrary(\"{args.lib}\") en onCreate (antes de super)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
