@@ -461,6 +461,10 @@ def main(argv=None) -> int:
                 "F12 > Application > Cookies > terabox.com",
                 file=sys.stderr,
             )
+        if os.environ.get("GITHUB_ACTIONS"):
+            # Anotación visible en la UI del run y consultable vía API
+            print(f"::error::TeraBox: {str(exc)}".replace("\n", " "))
+        emit_summary(f"## ❌ Error TeraBox\n\n```\n{exc}\n```")
         return exc.code
     except KeyboardInterrupt:
         return 130
