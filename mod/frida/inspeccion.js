@@ -39,8 +39,20 @@
     } catch (e) { return String(e); }
   }
 
+  /* logger nativo → logcat tag fts15i (visible con cualquier lector) */
+  var alw = null;
+  try {
+    var lp = findExpRaw("__android_log_write");
+    if (lp) alw = new NativeFunction(lp, "int", ["int", "pointer", "pointer"]);
+  } catch (e) {}
+  function nlog(s) {
+    if (!alw) return;
+    try { alw(3, Memory.allocUtf8String("fts15i"), Memory.allocUtf8String(s)); } catch (e) {}
+  }
+
   function out(s) {
     console.log("[fts15] " + s);
+    nlog(s);
     var e1 = write1(OUT1, s + "\n");
     var e2 = write1(OUT2, s + "\n");
     if (e1 === null || e2 === null) escribio = true;
@@ -51,14 +63,16 @@
     }
   }
 
-  function findExp(name) {
+  function findExpRaw(name) {
     try { if (Module.findGlobalExportByName) return Module.findGlobalExportByName(name); } catch (e) {}
     try { return Module.findExportByName(null, name); } catch (e) {}
     try { return Module.getExportByName(null, name); } catch (e) {}
     return null;
   }
+  var findExp = findExpRaw;
 
   toast("fts-inspect: script activo");
+  nlog("script v3 arrancando");
 
   try {
     Java.perform(function () {

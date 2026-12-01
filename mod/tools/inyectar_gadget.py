@@ -30,9 +30,33 @@ TPL = """.class public L{cls_path};
 .end method
 
 .method public onCreate()V
-    .locals 1
+    .locals 3
+
+    const-string v0, "FTS-INIT: onCreate"
+    const/4 v1, 1
+    invoke-static {{p0, v0, v1}}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+    move-result-object v2
+    invoke-virtual {{v2}}, Landroid/widget/Toast;->show()V
+
+    :try_start_0
     const-string v0, "{lib}"
     invoke-static {{v0}}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
+    :try_end_0
+    .catch Ljava/lang/UnsatisfiedLinkError; {{:try_start_0 .. :try_end_0}} :catch_0
+
+    const-string v0, "FTS-INIT: lib OK"
+    goto :toast
+
+    :catch_0
+    move-exception v0
+    const-string v0, "FTS-INIT: lib FAIL"
+
+    :toast
+    const/4 v1, 1
+    invoke-static {{p0, v0, v1}}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+    move-result-object v2
+    invoke-virtual {{v2}}, Landroid/widget/Toast;->show()V
+
     invoke-super {{p0}}, L{super_path};->onCreate()V
     return-void
 .end method
