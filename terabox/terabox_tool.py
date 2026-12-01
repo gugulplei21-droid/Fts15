@@ -464,7 +464,9 @@ def cmd_ls(c: Client, ruta: str) -> int:
         print(f"  {icon} {it.get('server_filename')}  ({human_size(it.get('size'))})")
     if os.environ.get("GITHUB_ACTIONS"):
         nombres = ", ".join(
-            ("📁" if it.get("isdir") == 1 else "📄") + str(it.get("server_filename"))
+            ("📁" if it.get("isdir") == 1 else "📄")
+            + str(it.get("server_filename"))
+            + ("" if it.get("isdir") == 1 else f" ({human_size(it.get('size'))})")
             for it in items[:30]
         )
         print(f"::notice::Contenido de {ruta}: {nombres or '(vacío)'}")

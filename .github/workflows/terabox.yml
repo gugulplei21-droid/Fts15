@@ -129,12 +129,14 @@ jobs:
           set -o pipefail
           python3 terabox/terabox_tool.py mkdir "/$FOLDER" 2>&1 | tee -a "$RUNNER_TEMP/bitacora.log"
 
-      - name: "[ndus] Listar raíz (confirmación)"
+      - name: "[ndus] Listar carpeta y raíz (confirmación)"
         if: steps.detect.outputs.mode == 'ndus'
         env:
           TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
+          FOLDER: ${{ github.event.inputs.folder || 'Fts Mods Ricos' }}
         run: |
           set -o pipefail
+          python3 terabox/terabox_tool.py ls "/$FOLDER" 2>&1 | tee -a "$RUNNER_TEMP/bitacora.log"
           python3 terabox/terabox_tool.py ls / 2>&1 | tee -a "$RUNNER_TEMP/bitacora.log"
 
       - name: "[OAuth] Listar raíz (confirmación)"
