@@ -50,16 +50,38 @@
     try { alw(3, Memory.allocUtf8String("fts15i"), Memory.allocUtf8String(s)); } catch (e) {}
   }
 
+  /* escritura NATIVA vía libc (sin Java, sin puente): open/write/close */
+  function nwrite(path, msg) {
+    try {
+      var openP = findExpRaw("open");
+      var writeP = findExpRaw("write");
+      var closeP = findExpRaw("close");
+      if (!openP || !writeP || !closeP) return "no-libc";
+      var open = new NativeFunction(openP, "int", ["pointer", "int", "int"]);
+      var write = new NativeFunction(writeP, "int", ["int", "pointer", "int"]);
+      var closeF = new NativeFunction(closeP, "int", ["int"]);
+      var fd = open(Memory.allocUtf8String(path), 0x241, 420); /* O_WRONLY|O_CREAT|O_APPEND,0644 */
+      if (fd < 0) return "fd=" + fd;
+      var s = msg + "\n";
+      write(fd, Memory.allocUtf8String(s), s.length);
+      closeF(fd);
+      return null;
+    } catch (e) { return String(e); }
+  }
+
   function out(s) {
     console.log("[fts15] " + s);
     nlog(s);
-    var e1 = write1(OUT1, s + "\n");
-    var e2 = write1(OUT2, s + "\n");
-    if (e1 === null || e2 === null) escribio = true;
+    var en = nwrite(OUT1, s);
+    var en2 = nwrite(OUT2, s);
+    var okN = (en === null || en2 === null);
+    var ej = null;
+    if (!okN) ej = write1(OUT1, s + "\n") || write1(OUT2, s + "\n");
     if (!avisado) {
       avisado = true;
-      if (escribio) toast("fts-inspect: log OK (" + (e1 === null ? OUT1 : OUT2) + ")");
-      else toast("fts-inspect ERR: " + (e1 || e2));
+      if (okN) toast("fts-inspect: log OK");
+      else if (ej === null) toast("fts-inspect: log OK (java)");
+      else toast("fts-inspect ERR n=" + en + " j=" + ej);
     }
   }
 
