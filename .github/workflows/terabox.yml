@@ -105,7 +105,9 @@ jobs:
         if: steps.detect.outputs.mode == 'ndus'
         env:
           TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
-        run: python3 terabox/terabox_tool.py check
+        run: |
+          set -o pipefail
+          python3 terabox/terabox_tool.py check 2>&1 | tee -a "$RUNNER_TEMP/bitacora.log"
 
       # ---------------- carpeta (ambas vías) ----------------
       - name: "[OAuth] Crear carpeta"
@@ -123,13 +125,17 @@ jobs:
         env:
           TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
           FOLDER: ${{ github.event.inputs.folder || 'Fts Mods Ricos' }}
-        run: python3 terabox/terabox_tool.py mkdir "/$FOLDER"
+        run: |
+          set -o pipefail
+          python3 terabox/terabox_tool.py mkdir "/$FOLDER" 2>&1 | tee -a "$RUNNER_TEMP/bitacora.log"
 
       - name: "[ndus] Listar raíz (confirmación)"
         if: steps.detect.outputs.mode == 'ndus'
         env:
           TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
-        run: python3 terabox/terabox_tool.py ls /
+        run: |
+          set -o pipefail
+          python3 terabox/terabox_tool.py ls / 2>&1 | tee -a "$RUNNER_TEMP/bitacora.log"
 
       - name: "[OAuth] Listar raíz (confirmación)"
         if: steps.detect.outputs.mode == 'oauth'
@@ -139,3 +145,13 @@ jobs:
           TERABOX_PRIVATE_SECRET: ${{ secrets.TERABOX_PRIVATE_SECRET }}
           TERABOX_APP_FOLDER: ${{ secrets.TERABOX_APP_FOLDER }}
         run: python3 terabox/terabox_oauth.py ls
+
+      # La bitácora solo interesa cuando algo falla (descargable vía API)
+      - name: "Subir bitácora (si falla)"
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitacora-terabox
+          path: ${{ runner.temp }}/bitacora.log
+          if-no-files-found: ignore
+          retention-days: 3
