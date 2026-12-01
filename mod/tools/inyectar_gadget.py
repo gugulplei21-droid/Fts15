@@ -102,11 +102,19 @@ def main(argv=None) -> int:
     )
     notice(f"smali creado: {smali.relative_to(dec)}")
 
-    #2. manifiesto → android:name
+    #2. manifiesto → android:name + extractNativeLibs=true (CRÍTICO: si es
+    # false, Android no extrae .so y el gadget no encuentra su config/script
+    # en el filesystem → cae en modo listen silencioso).
     if nm:
         new_attrs = attrs[: nm.start()] + f'android:name="{cls_name}"' + attrs[nm.end():]
     else:
         new_attrs = f' android:name="{cls_name}"' + attrs
+    if re.search(r'extractNativeLibs="[^"]*"', new_attrs):
+        new_attrs = re.sub(r'extractNativeLibs="[^"]*"', 'extractNativeLibs="true"', new_attrs)
+        notice("manifest: extractNativeLibs forzado a true")
+    else:
+        new_attrs = ' android:extractNativeLibs="true"' + new_attrs
+        notice("manifest: extractNativeLibs=true insertado")
     nuevo = manifest[: am.start(1)] + new_attrs + manifest[am.end(1):]
     man_path.write_text(nuevo, encoding="utf-8")
     notice(f"manifest: application android:name={cls_name}")

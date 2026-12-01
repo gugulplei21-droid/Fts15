@@ -1,27 +1,54 @@
 /*
- * inspeccion.js — fase2 fts-grass (frida-gadget en modo script, sin root).
- *
- * Corre dentro del APK reempaquetado. Escribe TODO a /sdcard/fts15_inspeccion.txt
- * (y por logcat con tag frida). Los hooks se reintenta cada segundo porque
- * libGLESv2/libEGL todavía no están cargados cuando el gadget arranca.
+ * inspeccion.js v2 — fase2 fts-grass (frida-gadget modo script).
+ * Diagnóstico visible: TOAST al arrancar + toast con éxito/error de escritura.
+ * Escribe a /sdcard/fts15_inspeccion.txt y /sdcard/Download/fts15_inspeccion.txt.
+ * Hooks con reintento cada1s (libGL aún no cargada al arrancar el gadget).
  */
 (function () {
-  var OUT = "/sdcard/fts15_inspeccion.txt";
+  var OUT1 = "/sdcard/fts15_inspeccion.txt";
+  var OUT2 = "/sdcard/Download/fts15_inspeccion.txt";
   var matrixCount = 0;
   var hooked = { str: false, mat: false, swap: false };
+  var avisado = false;
+  var escribio = false;
+
+  function toast(msg) {
+    console.log("[fts15][toast] " + msg);
+    try {
+      Java.scheduleOnMainThread(function () {
+        try {
+          var AT = Java.use("android.app.ActivityThread");
+          var ctx = AT.currentApplication();
+          if (!ctx) { console.log("[fts15] ctx nulo"); return; }
+          var T = Java.use("android.widget.Toast");
+          T.makeText(ctx.getApplicationContext(), msg, T.LENGTH_SHORT.value).show();
+        } catch (e) { console.log("[fts15] toast-err " + e); }
+      });
+    } catch (e) { console.log("[fts15] toast-post-err " + e); }
+  }
+
+  function write1(path, content) {
+    try {
+      Java.perform(function () {
+        var W = Java.use("java.io.FileWriter");
+        var f = W.$new(path, true);
+        f.write(content);
+        f.close();
+      });
+      return null;
+    } catch (e) { return String(e); }
+  }
 
   function out(s) {
     console.log("[fts15] " + s);
-    try {
-      Java.perform(function () {
-        try {
-          var W = Java.use("java.io.FileWriter");
-          var f = W.$new(OUT, true);
-          f.write(s + "\n");
-          f.close();
-        } catch (e) {}
-      });
-    } catch (e) {}
+    var e1 = write1(OUT1, s + "\n");
+    var e2 = write1(OUT2, s + "\n");
+    if (e1 === null || e2 === null) escribio = true;
+    if (!avisado) {
+      avisado = true;
+      if (escribio) toast("fts-inspect: log OK (" + (e1 === null ? OUT1 : OUT2) + ")");
+      else toast("fts-inspect ERR: " + (e1 || e2));
+    }
   }
 
   function findExp(name) {
@@ -31,7 +58,8 @@
     return null;
   }
 
-  /* info del dispositivo (una vez) */
+  toast("fts-inspect: script activo");
+
   try {
     Java.perform(function () {
       try {
@@ -41,10 +69,9 @@
             " android=" + V.RELEASE.value + " sdk=" + V.SDK_INT.value);
       } catch (e) { out("device err " + e); }
     });
-  } catch (e) {}
+  } catch (e) { out("java err " + e); }
 
   function tryHooks() {
-    /* ---1. glGetString: versión y extensiones GL --- */
     if (!hooked.str) {
       var p1 = findExp("glGetString");
       if (p1) {
@@ -71,8 +98,6 @@
         out("hook glGetString OK");
       }
     }
-
-    /* ---2. matrices glUniformMatrix4fv (candidatas a MVP, máx.20) --- */
     if (!hooked.mat) {
       var p2 = findExp("glUniformMatrix4fv");
       if (p2) {
@@ -91,8 +116,6 @@
         out("hook glUniformMatrix4fv OK");
       }
     }
-
-    /* ---3. eglSwapBuffers: presente (puede venir por dlsym) --- */
     if (!hooked.swap) {
       var p3 = findExp("eglSwapBuffers");
       if (p3) {
@@ -100,20 +123,19 @@
         Interceptor.attach(p3, {
           onEnter: function () {
             if (matrixCount === 0) out("swap sin matrices todavia");
-            else if (this._n === undefined) { this._n = 0; }
           }
         });
         out("hook eglSwapBuffers OK");
       }
     }
-
     if (hooked.str && hooked.mat && hooked.swap) {
-      out(">>> hooks completos, jugando un rato y mandame el archivo <<<");
+      out(">>> hooks completos, manda el archivo <<<");
+      toast("fts-inspect: hooks completos");
       clearInterval(timer);
     }
   }
 
-  out("inspeccion fts-grass v1 activa (reintentos on)");
+  out("inspeccion fts-grass v2 activa");
   var timer = setInterval(tryHooks, 1000);
   tryHooks();
 })();

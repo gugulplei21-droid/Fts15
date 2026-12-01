@@ -87,6 +87,8 @@ jobs:
           "$BT/apksigner" verify "$RUNNER_TEMP/fts15-inspect.apk" > /tmp/av.log 2>&1 \
             || { echo "::error::apksigner verify: $(tr '\n' '|' < /tmp/av.log | cut -c1-1500)"; exit 1; }
           echo "::notice::APK firmado y verificado: $(du -h "$RUNNER_TEMP/fts15-inspect.apk" | cut -f1)"
+          unzip -l "$RUNNER_TEMP/fts15-inspect.apk" | grep -E "ftsgadget|ftsgrass" | sed 's/^/::notice::dentro /' || echo "::notice::NO estan las libs gadget!"
+          "$BT/aapt2" dump xmltree "$RUNNER_TEMP/fts15-inspect.apk" --file AndroidManifest.xml 2>/dev/null | grep -iE "extractNativeLibs|GadgetInit" | sed 's/^/::notice::manif /' || true
 
       - name: "📦 APK de inspección"
         uses: actions/upload-artifact@v4
