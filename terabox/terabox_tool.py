@@ -312,19 +312,35 @@ class Client:
         self._require_ok(last, f"listar {d}")
         return []
 
-    def ensure_folder(self, folder: str) -> bool:
-        """Crea `folder` si no existe. True = creada ahora, False = ya existía."""
+    def ensure_folder(self, folder: str) -> tuple[bool, str]:
+        """Crea `folder` si hace falta.
+
+        Devuelve (creada_ahora, nombre_real_en_la_cuenta). TeraBox no
+        distingue mayúsculas/minúsculas: si el nombre existe con otra
+        caja se devuelve ese nombre real y cuenta como "ya existía".
+        """
         norm = "/" + (folder or "").strip().strip("/")
         if norm == "/":
             raise TBError("Ruta inválida: la raíz ya existe.", code=EXIT_USO)
         parent = posixpath.dirname(norm) or "/"
         name = posixpath.basename(norm)
 
-        if any(
-            i.get("server_filename") == name and i.get("isdir") == 1
-            for i in self.list_dir(parent)
-        ):
-            return False
+        def _match(items: list) -> str | None:
+            """Nombre real del directorio: exacto si existe, si no, case-insensitive."""
+            ci = None
+            for i in items:
+                if i.get("isdir") != 1:
+                    continue
+                fn = i.get("server_filename") or ""
+                if fn == name:
+                    return fn
+                if fn.lower() == name.lower() and ci is None:
+                    ci = fn
+            return ci
+
+        hit = _match(self.list_dir(parent))
+        if hit:
+            return False, hit
 
         data = {
             "path": norm,
@@ -363,12 +379,17 @@ class Client:
                 break
 
         # Fuente de verdad: volver a listar el padre
-        if any(
-            i.get("server_filename") == name and i.get("isdir") == 1
-            for i in self.list_dir(parent)
-        ):
-            return True
+        hit = _match(self.list_dir(parent))
+        if hit:
+            # hit == name ⇒ creada ahora; otra caja ⇒ TeraBox fusionó el nombre
+            return (hit == name), hit
 
+        if last.get("errno") == 0:
+            raise TBError(
+                f"La API respondió errno=0 al crear {norm}, pero no aparece "
+                f"al listar {parent}. TeraBox pudo normalizar el nombre "
+                f"(no distingue mayúsculas/minúsculas)."
+            )
         self._require_ok(last, "crear carpeta")
         raise TBError(
             f"No se pudo crear {norm}: errno={last.get('errno')} "
@@ -406,13 +427,21 @@ def cmd_check(c: Client) -> int:
 def cmd_mkdir(c: Client, ruta: str) -> int:
     norm = "/" + (ruta or "").strip().strip("/")
     c.fetch_tokens()
-    created = c.ensure_folder(norm)
+    created, real = c.ensure_folder(norm)
+    shown = "/" + real.lstrip("/")
+    nota = ""
+    if real != norm.strip("/"):
+        nota = f" — TeraBox no distingue mayúsculas: existe como «{real}»"
     if created:
-        print(f"✅ Carpeta creada: {norm}")
-        emit_summary(f"## ✅ Carpeta creada: `{norm}`")
+        print(f"✅ Carpeta creada: {shown}")
+        emit_summary(f"## ✅ Carpeta creada: `{shown}`")
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::notice::Carpeta creada: {shown}")
     else:
-        print(f"ℹ️ La carpeta ya existía: {norm}")
-        emit_summary(f"## ℹ️ Carpeta ya existente: `{norm}`")
+        print(f"ℹ️ La carpeta ya existía: {shown}{nota}")
+        emit_summary(f"## ℹ️ Carpeta ya existente: `{shown}`{nota}")
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::notice::Carpeta ya existente: {shown}{nota}")
     return EXIT_OK
 
 
@@ -423,6 +452,12 @@ def cmd_ls(c: Client, ruta: str) -> int:
     for it in items[:50]:
         icon = "📁" if it.get("isdir") == 1 else "📄"
         print(f"  {icon} {it.get('server_filename')}  ({human_size(it.get('size'))})")
+    if os.environ.get("GITHUB_ACTIONS"):
+        nombres = ", ".join(
+            ("📁" if it.get("isdir") == 1 else "📄") + str(it.get("server_filename"))
+            for it in items[:30]
+        )
+        print(f"::notice::Contenido de {ruta}: {nombres or '(vacío)'}")
     return EXIT_OK
 
 
