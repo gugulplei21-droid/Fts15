@@ -78,7 +78,7 @@ jobs:
             || { echo "::error::apktool b: $(tr '\n' '|' < /tmp/apkb.log | cut -c1-2500)"; exit 1; }
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           echo "::notice::build-tools=$BT"
-          "$BT/zipalign" -p4 "$RUNNER_TEMP/out.unsigned.apk" "$RUNNER_TEMP/out.aligned.apk" > /tmp/za.log 2>&1 \
+          "$BT/zipalign" -f 4 "$RUNNER_TEMP/out.unsigned.apk" "$RUNNER_TEMP/out.aligned.apk" > /tmp/za.log 2>&1 \
             || { echo "::error::zipalign: $(tr '\n' '|' < /tmp/za.log | cut -c1-1500)"; exit 1; }
           "$BT/apksigner" sign --ks mod/keys/inspect.p12 --ks-type PKCS12 \
             --ks-pass pass:fts15mod --key-pass pass:fts15mod \
