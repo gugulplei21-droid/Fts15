@@ -195,6 +195,7 @@ jobs:
           wc -l < "$RUNNER_TEMP/glimp.txt" | sed 's/^/::notice::GL-B imports=/' || true
           tr '\n' ' ' < "$RUNNER_TEMP/glimp.txt" | cut -c1-700 | sed 's/^/::notice::GL-C /' || true
           grep -E "Instanced|Divisor" "$RUNNER_TEMP/syms.txt" | head -8 | sed 's/^/::notice::GL-D /' || true
+          grep -E "eglSwapBuffers|glUniformMatrix4fv|glMapBufferRange|glGenVertexArrays|glBindVertexArray" "$RUNNER_TEMP/syms.txt" | head -8 | sed 's/^/::notice::GL-E /' || true
           {
             echo "## Imports GL de libFTS15.so"
             echo '```'

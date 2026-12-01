@@ -33,7 +33,7 @@ namespace {
 GLuint prog = 0, vbo = 0, instVbo = 0;
 GLint aPos = -1, aIPos = -1, aIRnd = -1;
 GLint uMVP = -1, uTime = -1, uH = -1;
-PFNGLDRAWARRAYSINSTANCEDEXTPROC pDrawInst = nullptr;
+PFNGLDRAWELEMENTSINSTANCEDEXTPROC pDrawInst = nullptr;
 PFNGLVERTEXATTRIBDIVISOREXTPROC pDivisor = nullptr;
 bool ready = false, failed = false;
 int nMax = 24000;
@@ -92,8 +92,8 @@ int initImpl() {
     if (ready) return 0;
     if (failed) return -1;
 
-    pDrawInst = (PFNGLDRAWARRAYSINSTANCEDEXTPROC)
-        eglGetProcAddress("glDrawArraysInstancedEXT");
+    pDrawInst = (PFNGLDRAWELEMENTSINSTANCEDEXTPROC)
+        eglGetProcAddress("glDrawElementsInstancedEXT");
     pDivisor = (PFNGLVERTEXATTRIBDIVISOREXTPROC)
         eglGetProcAddress("glVertexAttribDivisorEXT");
     if (!pDrawInst || !pDivisor) {
@@ -233,7 +233,7 @@ FTS_API void fts_grass_render(const float *mvp, float time) {
     } else {
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
     }
-    pDrawInst(GL_TRIANGLES, GL_UNSIGNED_SHORT, nullptr, 6, n);
+    pDrawInst(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr, n);
 
     /* ---- restaurar ---- */
     glDisableVertexAttribArray(aPos);
