@@ -25,7 +25,7 @@ jobs:
   conexion:
     name: Detectar vía y crear carpeta
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -153,6 +153,13 @@ jobs:
         run: python3 terabox/terabox_oauth.py ls
 
       # La bitácora solo interesa cuando algo falla (descargable vía API)
+      - name: "Cachear OBB (evita re-descargas)"
+        if: steps.detect.outputs.mode == 'ndus' && inputs.modo == 'obb'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/fts15.obb
+          key: obb-fts15-v1
+
       - name: "[ndus] Inspeccionar OBB (descarga + unzip -l)"
         if: steps.detect.outputs.mode == 'ndus' && inputs.modo == 'obb'
         env:
@@ -160,7 +167,11 @@ jobs:
           OBB: /Fts Mods Ricos/main.59.com.firsttouchgames.fts15.obb
         run: |
           set -o pipefail
-          python3 terabox/terabox_tool.py download "$OBB" "$RUNNER_TEMP/fts15.obb" 2>&1 | tee -a "$RUNNER_TEMP/bitacora.log"
+          if [ -f "$RUNNER_TEMP/fts15.obb" ]; then
+            echo "::notice::OBB reutilizado desde caché ($(du -h "$RUNNER_TEMP/fts15.obb" | cut -f1))"
+          else
+            python3 terabox/terabox_tool.py download "$OBB" "$RUNNER_TEMP/fts15.obb" 2>&1 | tee -a "$RUNNER_TEMP/bitacora.log"
+          fi
           if ! unzip -l "$RUNNER_TEMP/fts15.obb" > "$RUNNER_TEMP/obb_list.txt" 2>&1; then
             echo "::error::unzip falló (¿no es ZIP?): $(head -c 300 "$RUNNER_TEMP/obb_list.txt" | tr '\n' ' ')"
             exit 1

@@ -597,9 +597,9 @@ def cmd_download(c: Client, ruta: str, salida: str) -> int:
     try:
         with urllib.request.urlopen(req, timeout=30) as resp, open(salida, "wb") as fh:
             while True:
-                if time.time() - t0 > 480:
+                if time.time() - t0 > 1700:
                     raise TBError(
-                        f"Descarga abortada a los 480s ({human_size(total)} parciales)."
+                        f"Descarga abortada a los 1700s ({human_size(total)} parciales)."
                     )
                 chunk = resp.read(1 << 20)
                 if not chunk:
