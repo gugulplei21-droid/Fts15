@@ -185,6 +185,26 @@ jobs:
           PNGS=$(grep -iE '\.png$' "$RUNNER_TEMP/obb_list.txt" | awk '{$1=$2=$3="";sub(/^ +/,"");print}' | tr '\n' '|' | cut -c1-30000)
           echo "::notice::PNGS($(grep -icE '\.png$' "$RUNNER_TEMP/obb_list.txt")): ${PNGS:-ninguno}"
 
+      - name: "[obb] Extraer cancha e inyectar texturas al HTML"
+        if: steps.detect.outputs.mode == 'ndus' && inputs.modo == 'obb'
+        run: |
+          set -o pipefail
+          PITCH="$RUNNER_TEMP/pitch"
+          mkdir -p "$PITCH" "$RUNNER_TEMP/entrega"
+          unzip -o -j -q "$RUNNER_TEMP/fts15.obb" "data/models/pitch/*" -d "$PITCH"
+          ls -la "$PITCH" | tee -a "$RUNNER_TEMP/bitacora.log"
+          python3 web/inyectar_texturas.py --html web/fts15_webgl.html --dir "$PITCH" --out "$RUNNER_TEMP/entrega/fts15_webgl_obb.html" 2>&1 | tee -a "$RUNNER_TEMP/bitacora.log"
+          cp "$PITCH"/* "$RUNNER_TEMP/entrega/"
+          echo "::notice::Entrega lista: $(ls "$RUNNER_TEMP/entrega" | tr '\n' ' ')· HTML $(du -h "$RUNNER_TEMP/entrega/fts15_webgl_obb.html" | cut -f1)"
+
+      - name: "📦 Entrega: HTML con pasto FTS15 + texturas"
+        if: steps.detect.outputs.mode == 'ndus' && inputs.modo == 'obb'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fts15-webgl-obb
+          path: ${{ runner.temp }}/entrega/
+          retention-days: 7
+
       - name: "Subir bitácora (si falla)"
         if: failure()
         uses: actions/upload-artifact@v4
