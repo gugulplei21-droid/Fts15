@@ -473,6 +473,64 @@ def cmd_ls(c: Client, ruta: str) -> int:
     return EXIT_OK
 
 
+def cmd_download(c: Client, ruta: str, salida: str) -> int:
+    """Descarga un archivo: listado → /api/download (dlink) → stream a disco."""
+    norm = "/" + (ruta or "").strip().strip("/")
+    if norm == "/":
+        raise TBError("Ruta inválida: no puedes descargar la raíz.", code=EXIT_USO)
+    parent = posixpath.dirname(norm) or "/"
+    name = posixpath.basename(norm)
+    c.fetch_tokens()
+    target = None
+    for i in c.list_dir(parent):
+        if i.get("server_filename") == name:
+            target = i
+            break
+    if target is None:
+        raise TBError(f"No existe {norm} en {parent}.", code=EXIT_USO)
+    fsid = target.get("fsid")
+    if fsid is None:
+        raise TBError(f"El listado no incluye fsid para {name}.")
+    j = c._request(
+        "GET",
+        "/api/download",
+        {"bdstoken": c.bd, "jsToken": c.js, "fsid": fsid},
+    )
+    if j.get("errno") not in (0, None):
+        raise TBError(
+            f"api/download: errno={j.get('errno')} "
+            f"{j.get('show_msg') or j.get('error') or ''}".strip(),
+            errno=j.get("errno"),
+        )
+    dlink = j.get("dlink") or j.get("url")
+    if not dlink:
+        raise TBError(f"api/download sin dlink: {json.dumps(j)[:220]}")
+    req = urllib.request.Request(
+        dlink,
+        headers={"User-Agent": UA, "Cookie": c.cookie, "Referer": BASE + "/"},
+    )
+    total = 0
+    try:
+        with urllib.request.urlopen(req, timeout=600) as resp, open(salida, "wb") as fh:
+            while True:
+                chunk = resp.read(1 << 20)
+                if not chunk:
+                    break
+                fh.write(chunk)
+                total += len(chunk)
+    except urllib.error.HTTPError as exc:
+        raise TBError(f"HTTP {exc.code} al descargar el dlink.", code=EXIT_API)
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise TBError(f"Error al descargar/escribir: {exc}", code=EXIT_API)
+    if total == 0:
+        raise TBError("Descarga vacía (0 bytes).")
+    print(f"✅ Descargado: {norm} → {salida} ({human_size(total)})")
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(f"::notice::Descargado {name}: {human_size(total)}")
+    emit_summary(f"## ✅ Descargado `{norm}`\n\n- {human_size(total)} → `{salida}`")
+    return EXIT_OK
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         prog="terabox_tool.py",
@@ -490,6 +548,9 @@ def main(argv=None) -> int:
     p_m.add_argument("ruta", nargs="?", default="/Fts Mods Ricos")
     p_l = sub.add_parser("ls", help="lista un directorio")
     p_l.add_argument("ruta", nargs="?", default="/")
+    p_d = sub.add_parser("download", help="descarga un archivo de TeraBox")
+    p_d.add_argument("ruta", help="ruta remota, p. ej. /Fts Mods Ricos/a.obb")
+    p_d.add_argument("salida", help="ruta local de salida")
     args = ap.parse_args(argv)
 
     try:
@@ -500,6 +561,8 @@ def main(argv=None) -> int:
             return cmd_mkdir(client, args.ruta)
         if args.cmd == "ls":
             return cmd_ls(client, args.ruta)
+        if args.cmd == "download":
+            return cmd_download(client, args.ruta, args.salida)
     except TBError as exc:
         print(f"❌ {exc}", file=sys.stderr)
         if exc.errno == -6:

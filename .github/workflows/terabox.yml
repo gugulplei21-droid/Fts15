@@ -7,6 +7,10 @@ on:
         description: "Nombre de la carpeta a crear"
         required: false
         default: "Fts Mods Ricos"
+      modo:
+        description: "carpeta (ls normal) u obb (descarga e inspección del OBB)"
+        required: false
+        default: "carpeta"
   push:
     branches:
       - arena/b9198f39-fts15
@@ -149,6 +153,25 @@ jobs:
         run: python3 terabox/terabox_oauth.py ls
 
       # La bitácora solo interesa cuando algo falla (descargable vía API)
+      - name: "[ndus] Inspeccionar OBB (descarga + unzip -l)"
+        if: steps.detect.outputs.mode == 'ndus' && inputs.modo == 'obb'
+        env:
+          TERABOX_NDUS: ${{ secrets.TERABOX_NDUS }}
+          OBB: /Fts Mods Ricos/main.59.com.firsttouchgames.fts15.obb
+        run: |
+          set -o pipefail
+          python3 terabox/terabox_tool.py download "$OBB" "$RUNNER_TEMP/fts15.obb" 2>&1 | tee -a "$RUNNER_TEMP/bitacora.log"
+          if ! unzip -l "$RUNNER_TEMP/fts15.obb" > "$RUNNER_TEMP/obb_list.txt" 2>&1; then
+            echo "::error::unzip falló (¿no es ZIP?): $(head -c 300 "$RUNNER_TEMP/obb_list.txt" | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "::notice::OBB listado · $(tail -1 "$RUNNER_TEMP/obb_list.txt")"
+          TOP=$(awk '{print $4}' "$RUNNER_TEMP/obb_list.txt" | sed 's|/.*||' | sort | uniq -c | sort -rn | head -12 | tr '\n' ' ' | cut -c1-600)
+          echo "::notice::OBB raíces: $TOP"
+          HITS=$(grep -iE "grass|pasto|pitch|turf|field|texture|\.png|\.jpg|\.pvr|\.etc|\.ktx|assets" "$RUNNER_TEMP/obb_list.txt" | head -30 | awk '{$1=$2=$3="";sub(/^ +/,"");print}' | tr '\n' '|' | cut -c1-3000)
+          echo "::notice::OBB candidatas: ${HITS:-ninguna}"
+          echo "::notice::Primeras entradas: $(sed -n '4,26p' "$RUNNER_TEMP/obb_list.txt" | awk '{$1=$2=$3="";sub(/^ +/,"");print}' | tr '\n' '|' | cut -c1-2500)"
+
       - name: "Subir bitácora (si falla)"
         if: failure()
         uses: actions/upload-artifact@v4
