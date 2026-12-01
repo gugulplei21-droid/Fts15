@@ -7,10 +7,15 @@
 (function () {
   var OUT1 = "/sdcard/fts15_inspeccion.txt";
   var OUT2 = "/sdcard/Download/fts15_inspeccion.txt";
+  var OUT3 = "/sdcard/fts15_resumen.txt";
+  var O_APPEND = 0x441; /* ARM generic: O_WRONLY|O_CREAT|O_APPEND */
+  var O_TRUNC = 0x241;  /* ARM generic: O_WRONLY|O_CREAT|O_TRUNC */
   var matrixCount = 0;
   var hooked = { str: false, mat: false, swap: false };
   var avisado = false;
   var escribio = false;
+  var clave = [];
+  var mvpCand = null;
 
   function toast(msg) {
     console.log("[fts15][toast] " + msg);
@@ -51,7 +56,7 @@
   }
 
   /* escritura NATIVA vía libc (sin Java, sin puente): open/write/close */
-  function nwrite(path, msg) {
+  function nwrite(path, msg, flags) {
     try {
       var openP = findExpRaw("open");
       var writeP = findExpRaw("write");
@@ -60,7 +65,7 @@
       var open = new NativeFunction(openP, "int", ["pointer", "int", "int"]);
       var write = new NativeFunction(writeP, "int", ["int", "pointer", "int"]);
       var closeF = new NativeFunction(closeP, "int", ["int"]);
-      var fd = open(Memory.allocUtf8String(path), 0x241, 420); /* O_WRONLY|O_CREAT|O_APPEND,0644 */
+      var fd = open(Memory.allocUtf8String(path), flags === undefined ? O_APPEND : flags, 420);
       if (fd < 0) return "fd=" + fd;
       var s = msg + "\n";
       write(fd, Memory.allocUtf8String(s), s.length);
@@ -72,6 +77,7 @@
   function out(s) {
     console.log("[fts15] " + s);
     nlog(s);
+    if (/^(DEVICE|GL_|MVP-CAND|hook |>>>|inspeccion)/.test(s) && clave.length < 80) clave.push(s);
     var en = nwrite(OUT1, s);
     var en2 = nwrite(OUT2, s);
     var okN = (en === null || en2 === null);
@@ -140,13 +146,20 @@
         hooked.mat = true;
         Interceptor.attach(p2, {
           onEnter: function (a) {
-            if (matrixCount >= 20) return;
+            if (matrixCount >= 60) return;
             matrixCount++;
             var loc = a[0].toInt32();
             var ptr = a[3];
-            var v = [];
-            for (var i = 0; i < 16; i++) v.push(ptr.add(i * 4).readFloat().toFixed(4));
-            out("MAT #" + matrixCount + " loc=" + loc + " [" + v.join(",") + "]");
+            var v = [], f = [];
+            for (var i = 0; i < 16; i++) { var x = ptr.add(i * 4).readFloat(); f.push(x); v.push(x.toFixed(4)); }
+            /* perspectiva real: [11]=-1, [15]=1, [0] = f/aspect razonable */
+            var persp = Math.abs(f[11] + 1) < 0.001 && Math.abs(f[15] - 1) < 0.001 && Math.abs(f[0]) > 0.05 && Math.abs(f[0]) < 10;
+            if (persp) {
+              mvpCand = { loc: loc, m: f };
+              out("MVP-CAND loc=" + loc + " [" + v.join(",") + "]");
+            } else if (matrixCount <= 24) {
+              out("MAT #" + matrixCount + " loc=" + loc + " [" + v.join(",") + "]");
+            }
           }
         });
         out("hook glUniformMatrix4fv OK");
@@ -168,6 +181,12 @@
       out(">>> hooks completos, manda el archivo <<<");
       toast("fts-inspect: hooks completos");
       clearInterval(timer);
+      setTimeout(function () {
+        var cuerpo = "RESUMEN fts-grass\n" + clave.join("\n") +
+          (mvpCand ? "\nMVP-FINAL loc=" + mvpCand.loc + " [" + mvpCand.m.join(",") + "]" : "\nMVP-FINAL: ninguna");
+        var r = nwrite(OUT3, cuerpo, O_TRUNC);
+        toast(r === null ? "resumen OK en fts15_resumen.txt" : "resumen ERR " + r);
+      }, 45000);
     }
   }
 
