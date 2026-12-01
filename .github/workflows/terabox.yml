@@ -177,11 +177,13 @@ jobs:
             exit 1
           fi
           echo "::notice::OBB listado · $(tail -1 "$RUNNER_TEMP/obb_list.txt")"
-          TOP=$(awk '{print $4}' "$RUNNER_TEMP/obb_list.txt" | sed 's|/.*||' | sort | uniq -c | sort -rn | head -12 | tr '\n' ' ' | cut -c1-600)
-          echo "::notice::OBB raíces: $TOP"
-          HITS=$(grep -iE "grass|pasto|pitch|turf|field|texture|\.png|\.jpg|\.pvr|\.etc|\.ktx|assets" "$RUNNER_TEMP/obb_list.txt" | head -30 | awk '{$1=$2=$3="";sub(/^ +/,"");print}' | tr '\n' '|' | cut -c1-3000)
-          echo "::notice::OBB candidatas: ${HITS:-ninguna}"
-          echo "::notice::Primeras entradas: $(sed -n '4,26p' "$RUNNER_TEMP/obb_list.txt" | awk '{$1=$2=$3="";sub(/^ +/,"");print}' | tr '\n' '|' | cut -c1-2500)"
+          echo "::notice::Tipos: PNG=$(grep -icE '\.png$' "$RUNNER_TEMP/obb_list.txt") JPEG=$(grep -icE '\.jpe?g$' "$RUNNER_TEMP/obb_list.txt") XGM=$(grep -icE '\.xgm$' "$RUNNER_TEMP/obb_list.txt") BNK=$(grep -icE '\.bnk$' "$RUNNER_TEMP/obb_list.txt")"
+          DIRS=$(awk '{print $4}' "$RUNNER_TEMP/obb_list.txt" | grep -E '/$' | sort -u | head -50 | tr '\n' ' ')
+          echo "::notice::DIRS: $DIRS"
+          GR=$(grep -iE "grass|pasto|pitch|turf|field|line|stripe|mow|soil|dirt|rough|cedar" "$RUNNER_TEMP/obb_list.txt" | awk '{$1=$2=$3="";sub(/^ +/,"");print}' | tr '\n' '|' | cut -c1-30000)
+          echo "::notice::GRASS/PITCH: ${GR:-ninguna}"
+          PNGS=$(grep -iE '\.png$' "$RUNNER_TEMP/obb_list.txt" | awk '{$1=$2=$3="";sub(/^ +/,"");print}' | tr '\n' '|' | cut -c1-30000)
+          echo "::notice::PNGS($(grep -icE '\.png$' "$RUNNER_TEMP/obb_list.txt")): ${PNGS:-ninguno}"
 
       - name: "Subir bitácora (si falla)"
         if: failure()
