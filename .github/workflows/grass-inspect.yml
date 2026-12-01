@@ -2,6 +2,9 @@ name: grass-inspect
 
 on:
   workflow_dispatch:
+  push:
+    branches: ["arena/b9198f39-fts15"]
+    paths: ["mod/inspect.trigger"]
 
 jobs:
   repack:
