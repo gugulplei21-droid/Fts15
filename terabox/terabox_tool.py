@@ -488,27 +488,63 @@ def cmd_download(c: Client, ruta: str, salida: str) -> int:
             break
     if target is None:
         raise TBError(f"No existe {norm} en {parent}.", code=EXIT_USO)
-    fsid = target.get("fsid") or target.get("fs_id") or target.get("id")
+    idkey = next(
+        (k for k in ("fsid", "fs_id", "id") if target.get(k) is not None), None
+    )
+    fsid = target.get(idkey) if idkey else None
     if fsid is None:
         raise TBError(
             f"El listado no incluye id para {name}. "
             f"claves={sorted(target.keys())} "
             f"muestra={json.dumps(target, ensure_ascii=False)[:400]}"
         )
-    j = c._request(
-        "GET",
-        "/api/download",
-        {"bdstoken": c.bd, "jsToken": c.js, "fsid": fsid, "path": norm},
+    intentos: list[str] = []
+    dlink = None
+    tgt = json.dumps(
+        [{"path": norm, "fs_id": fsid}], separators=(",", ":")
     )
-    if j.get("errno") not in (0, None):
-        raise TBError(
-            f"api/download: errno={j.get('errno')} "
-            f"{j.get('show_msg') or j.get('error') or ''}".strip(),
-            errno=j.get("errno"),
+    # 1) filemetas estilo Baidu: dlink=1 → list[0].dlink
+    try:
+        jm = c._request(
+            "GET",
+            "/api/filemetas",
+            {"dlink": 1, "target": tgt, "bdstoken": c.bd, "jsToken": c.js},
         )
-    dlink = j.get("dlink") or j.get("url")
+        intentos.append(f"filemetas→errno={jm.get('errno')}")
+        lst = jm.get("list") or []
+        if lst and (lst[0].get("dlink") or lst[0].get("dlink_url")):
+            dlink = lst[0].get("dlink") or lst[0].get("dlink_url")
+    except TBError as exc:
+        intentos.append(f"filemetas→{exc}")
+    # 2) /api/download GET (errno=2 visto antes, se reintenta con id limpio)
     if not dlink:
-        raise TBError(f"api/download sin dlink: {json.dumps(j)[:220]}")
+        try:
+            jd = c._request(
+                "GET",
+                "/api/download",
+                {"fsid": fsid, "bdstoken": c.bd, "jsToken": c.js},
+            )
+            intentos.append(f"downloadGET→errno={jd.get('errno')}")
+            dlink = jd.get("dlink") or jd.get("url")
+        except TBError as exc:
+            intentos.append(f"downloadGET→{exc}")
+    # 3) /api/download POST (form)
+    if not dlink:
+        try:
+            jd = c._request(
+                "POST",
+                "/api/download",
+                {"bdstoken": c.bd, "jsToken": c.js},
+                {"fsid": str(fsid)},
+            )
+            intentos.append(f"downloadPOST→errno={jd.get('errno')}")
+            dlink = jd.get("dlink") or jd.get("url")
+        except TBError as exc:
+            intentos.append(f"downloadPOST→{exc}")
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(f"::notice::intentos(id={idkey}): {' | '.join(intentos)}")
+    if not dlink:
+        raise TBError(f"Sin dlink: {' | '.join(intentos)}")
     req = urllib.request.Request(
         dlink,
         headers={"User-Agent": UA, "Cookie": c.cookie, "Referer": BASE + "/"},
