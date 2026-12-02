@@ -41,6 +41,7 @@ namespace {
 GLuint prog = 0, vbo = 0, instVbo = 0, ebo = 0, vao = 0;
 GLint aPos = -1, aIPos = -1, aIRnd = -1;
 GLint uMVP = -1, uTime = -1, uH = -1;
+static int diagN = 0;
 PFNGLDRAWELEMENTSINSTANCEDEXTPROC pDrawInst = nullptr;
 PFNGLVERTEXATTRIBDIVISOREXTPROC pDivisor = nullptr;
 PFNGLGENVERTEXARRAYSPROC pGenVA = nullptr;
@@ -212,11 +213,50 @@ FTS_API void fts_grass_shutdown(void) {
     ready = false;
 }
 
-FTS_API FTS_API int fts_grass_render(const float *mvp, float time) {
+FTS_API int fts_grass_render(const float *mvp, float time) {
     if (!mvp) return -2;
     if (!ready) {
         int ir = initImpl();
         if (ir != 0) return ir;
+    }
+
+    /* ---- v16: diagnostico en 1a llamada (estado heredado + sonda MVP) ---- */
+    if (diagN == 0) {
+        diagN = 1;
+        GLboolean sc = glIsEnabled(GL_SCISSOR_TEST);
+        GLint sb[4] = {0, 0, 0, 0};
+        if (sc) glGetIntegerv(GL_SCISSOR_BOX, sb);
+        GLboolean st = glIsEnabled(GL_STENCIL_TEST);
+        GLboolean bl = glIsEnabled(GL_BLEND);
+        GLboolean dp = glIsEnabled(GL_DEPTH_TEST);
+        GLint vp[4] = {0, 0, 0, 0};
+        glGetIntegerv(GL_VIEWPORT, vp);
+        GLboolean cms[4];
+        glGetBooleanv(GL_COLOR_WRITEMASK, cms);
+        GLboolean dms = GL_TRUE;
+        glGetBooleanv(GL_DEPTH_WRITEMASK, &dms);
+        __android_log_print(ANDROID_LOG_INFO, "fts15",
+            "STATE sciss=%d box=[%d,%d,%d,%d] sten=%d blend=%d depth=%d depthMask=%d colorMask=%d%d%d%d vp=[%d,%d,%d,%d]",
+            sc ? 1 : 0, sb[0], sb[1], sb[2], sb[3], st ? 1 : 0, bl ? 1 : 0, dp ? 1 : 0,
+            dms ? 1 : 0, cms[0] ? 1 : 0, cms[1] ? 1 : 0, cms[2] ? 1 : 0, cms[3] ? 1 : 0,
+            vp[0], vp[1], vp[2], vp[3]);
+        __android_log_print(ANDROID_LOG_INFO, "fts15",
+            "RENDER locs uMVP=%d uTime=%d uH=%d prog=%d", uMVP, uTime, uH, prog);
+        const float pts[4][3] = {{0,0,0},{0,1,0},{10.f,1.5f,60.f},{0,0.1f,20.f}};
+        for (int i = 0; i < 4; i++) {
+            float x = pts[i][0], y = pts[i][1], z = pts[i][2];
+            float cx = mvp[0]*x + mvp[4]*y + mvp[8]*z  + mvp[12];
+            float cy = mvp[1]*x + mvp[5]*y + mvp[9]*z  + mvp[13];
+            float cz = mvp[2]*x + mvp[6]*y + mvp[10]*z + mvp[14];
+            float cw = mvp[3]*x + mvp[7]*y + mvp[11]*z + mvp[15];
+            const char* flag = "";
+            if (cw > -1e-6f && cw < 1e-6f) flag = " DEGENERADO";
+            else if (cw < 0) flag = " DETRAS-CAMARA";
+            float iw = (cw > 1e-6f || cw < -1e-6f) ? 1.f / cw : 0.f;
+            __android_log_print(ANDROID_LOG_INFO, "fts15",
+                "PROBE (%.1f,%.1f,%.1f) -> ndc=(%.3f,%.3f,%.3f) w=%.2f%s",
+                x, y, z, cx*iw, cy*iw, cz*iw, cw, flag);
+        }
     }
 
     /* ---- guardar estado global; el VAO propio aísla TODO lo demás ---- */
@@ -225,10 +265,25 @@ FTS_API FTS_API int fts_grass_render(const float *mvp, float time) {
     glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &prevArr);
     glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &prevVao);
     GLboolean cull = glIsEnabled(GL_CULL_FACE);
+    GLboolean sciss = glIsEnabled(GL_SCISSOR_TEST);
+    GLboolean sten = glIsEnabled(GL_STENCIL_TEST);
+    GLboolean bld = glIsEnabled(GL_BLEND);
+    GLboolean dep = glIsEnabled(GL_DEPTH_TEST);
+    GLboolean cm[4];
+    glGetBooleanv(GL_COLOR_WRITEMASK, cm);
+    GLboolean dm = GL_TRUE;
+    glGetBooleanv(GL_DEPTH_WRITEMASK, &dm);
 
     if (!vao) pGenVA(1, &vao);
     pBindVA(vao);
+    /* bloqueo: nada heredado del juego puede ocultar el dibujo */
     if (cull) glDisable(GL_CULL_FACE);
+    if (sciss) glDisable(GL_SCISSOR_TEST);
+    if (sten) glDisable(GL_STENCIL_TEST);
+    if (bld) glDisable(GL_BLEND);
+    if (!dep) glEnable(GL_DEPTH_TEST);
+    if (!cm[0] || !cm[1] || !cm[2] || !cm[3]) glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    if (!dm) glDepthMask(GL_TRUE);
 
     glUseProgram(prog);
     glUniformMatrix4fv(uMVP, 1, GL_FALSE, mvp);
@@ -252,11 +307,28 @@ FTS_API FTS_API int fts_grass_render(const float *mvp, float time) {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
     pDrawInst(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr, n);
 
+    /* v16: overlay de calibracion con MATRIZ IDENTIDAD — rectangulo verde
+       centro-superior en coordenadas de clip. Si NO se ve, el estado del
+       juego lo tapa; si SÍ se ve, el problema es la matriz/posicion. */
+    static const float ident[16] = {
+        1,0,0,0,
+        0,1,0,0,
+        0,0,1,0,
+        0,0,0,1};
+    glUniformMatrix4fv(uMVP, 1, GL_FALSE, ident);
+    pDrawInst(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr, n);
+
     /* ---- restaurar ---- */
     pBindVA((GLuint)prevVao);
     glBindBuffer(GL_ARRAY_BUFFER, prevArr);
     glUseProgram(prevProg);
     if (cull) glEnable(GL_CULL_FACE);
+    if (sciss) glEnable(GL_SCISSOR_TEST);
+    if (sten) glEnable(GL_STENCIL_TEST);
+    if (bld) glEnable(GL_BLEND);
+    if (!dep) glDisable(GL_DEPTH_TEST);
+    glColorMask(cm[0], cm[1], cm[2], cm[3]);
+    glDepthMask(dm);
     return 0;
 }
 
