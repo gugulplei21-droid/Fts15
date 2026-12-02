@@ -21,6 +21,10 @@
   var bufCount = 0;
   var lastInsp = 0;
   var lastProg = -1;
+  var mvpBuf = null;
+  var mvpOk = false;
+  var renderFn = null;
+  var renderCount = 0;
 
   function toast(msg) {
     console.log("[fts15][toast] " + msg);
@@ -82,7 +86,7 @@
   function out(s) {
     console.log("[fts15] " + s);
     nlog(s);
-    if (/^(DEVICE|GL_|MVP-|PROG|LIVE|BUF|V4FV|hook |>>>|inspeccion)/.test(s) && clave.length < 140) clave.push(s);
+    if (/^(DEVICE|GL_|MVP-|PROG|LIVE|BUF|V4FV|RENDER|hook |>>>|inspeccion)/.test(s) && clave.length < 140) clave.push(s);
     var en = nwrite(OUT1, s);
     var en2 = nwrite(OUT2, s);
     var okN = (en === null || en2 === null);
@@ -103,6 +107,14 @@
     return null;
   }
   var findExp = findExpRaw;
+
+  function findExpIn(modName, name) {
+    try { if (Module.findExportByName) { var p = Module.findExportByName(modName, name); if (p) return p; } } catch (e) {}
+    try { var p2 = Module.getExportByName(modName, name); if (p2) return p2; } catch (e) {}
+    try { var m = Process.getModuleByName(modName); if (m.findExportByName) { var p3 = m.findExportByName(name); if (p3) return p3; } } catch (e) {}
+    try { var m2 = Process.getModuleByName(modName); if (m2.getExportByName) return m2.getExportByName(name); } catch (e) {}
+    return null;
+  }
 
   toast("fts-inspect: script activo");
   nlog("script v3 arrancando");
@@ -154,18 +166,23 @@
         hooked.mat = true;
         Interceptor.attach(p2, {
           onEnter: function (a) {
-            if (matrixCount >= 60) return;
-            matrixCount++;
             var loc = a[0].toInt32();
             var ptr = a[3];
-            var v = [], f = [];
-            for (var i = 0; i < 16; i++) { var x = ptr.add(i * 4).readFloat(); f.push(x); v.push(x.toFixed(4)); }
-            /* perspectiva real: [11]=-1, [15]=1, [0] = f/aspect razonable */
-            var persp = Math.abs(f[11] + 1) < 0.001 && Math.abs(f[15] - 1) < 0.001 && Math.abs(f[0]) > 0.05 && Math.abs(f[0]) < 10;
-            if (persp) {
+            var f = [];
+            for (var i = 0; i < 16; i++) f.push(ptr.add(i * 4).readFloat());
+            /* CÁMARA DEL JUEGO: fila-w con perspectiva real (m11 < -0.05).
+               Detección SIN cap — el tope de60 solo limita el log. */
+            if (f[11] < -0.05 && Math.abs(f[15]) > 0.5) {
+              if (!mvpBuf) mvpBuf = Memory.alloc(64);
+              for (var k = 0; k < 16; k++) mvpBuf.add(k * 4).writeFloat(f[k]);
+              if (!mvpOk) { mvpOk = true; out("MVP-GAME via upload loc=" + loc + " m11=" + f[11].toFixed(3)); }
               mvpCand = { loc: loc, m: f };
-              out("MVP-CAND loc=" + loc + " [" + v.join(",") + "]");
-            } else if (matrixCount <= 24) {
+            }
+            if (matrixCount >= 60) return;
+            matrixCount++;
+            if (matrixCount <= 24) {
+              var v = [];
+              for (var j = 0; j < 16; j++) v.push(f[j].toFixed(4));
               out("MAT #" + matrixCount + " loc=" + loc + " [" + v.join(",") + "]");
             }
           }
@@ -233,13 +250,49 @@
                       if (Math.abs(x) > 1e-6) nz = true;
                     }
                     if (!nz) continue;
-                    var persp = Math.abs(f[11] + 1) < 0.001 && Math.abs(f[15] - 1) < 0.001 && Math.abs(f[0]) > 0.05 && Math.abs(f[0]) < 10;
+                    var persp = f[11] < -0.05 && Math.abs(f[15]) > 0.5;
                     if (persp) mvpCand = { loc: M.loc, m: f };
                     if (!M.leido || persp) {
                       M.leido = true;
                       out((persp ? "MVP-LIVE " : "LIVE ") + "prog=" + pid + " " + M.name + " [" + v.join(",") + "]");
                     }
                   }
+                }
+              }
+              /*3) FASE3 — cada frame: MVP de cancha (m11<-0.05) → dibuja briznas */
+              var mvpEsteFrame = false;
+              for (var rp in progs) {
+                if (mvpEsteFrame) break;
+                var RP = progs[rp];
+                for (var rj = 0; rj < RP.mats.length; rj++) {
+                  var RM = RP.mats[rj];
+                  if (RM.name !== "g_matWorldViewProj_VSC") continue;
+                  var rv = Memory.alloc(64);
+                  gufS(parseInt(rp, 10), RM.loc, rv);
+                  var rf = [];
+                  for (var rk = 0; rk < 16; rk++) rf.push(rv.add(rk * 4).readFloat());
+                  if (rf[11] < -0.05 && Math.abs(rf[15]) > 0.5) {
+                    if (!mvpBuf) mvpBuf = Memory.alloc(64);
+                    for (var wm = 0; wm < 16; wm++) mvpBuf.add(wm * 4).writeFloat(rf[wm]);
+                    mvpOk = true;
+                    mvpEsteFrame = true;
+                    break;
+                  }
+                }
+              }
+              if (mvpOk) {
+                if (!renderFn) {
+                  var pr = findExpIn("libftsgrass.so", "fts_grass_render");
+                  if (pr) {
+                    renderFn = new NativeFunction(pr, "void", ["pointer", "float"]);
+                    out("render export encontrado");
+                  }
+                }
+                if (renderFn) {
+                  renderFn(mvpBuf, Date.now() / 1000);
+                  renderCount++;
+                  if (renderCount === 1) out(">>> RENDER ACTIVO — briznas en pantalla <<<");
+                  else if (renderCount % 600 === 0) out("RENDER frames=" + renderCount);
                 }
               }
             } catch (e) { out("insp-err " + e); }
@@ -264,7 +317,7 @@
               v4Count++;
               var f = [], v = [];
               for (var i = 0; i < 16; i++) { var x = ptr.add(i * 4).readFloat(); f.push(x); v.push(x.toFixed(4)); }
-              var persp = Math.abs(f[11] + 1) < 0.001 && Math.abs(f[15] - 1) < 0.001 && Math.abs(f[0]) > 0.05 && Math.abs(f[0]) < 10;
+              var persp = f[11] < -0.05 && Math.abs(f[15]) > 0.5;
               if (persp) { mvpCand = { loc: loc, m: f }; out("MVP-4FV loc=" + loc + " [" + v.join(",") + "]"); }
               else if (v4Count <= 12) out("V4FV #" + v4Count + " loc=" + loc + " [" + v.join(",") + "]");
             } else if (cnt === 1) {
@@ -290,7 +343,7 @@
         bufCount++;
         var f = [], v = [];
         for (var i = 0; i < 16; i++) { var x = ptr.add(i * 4).readFloat(); f.push(x); v.push(x.toFixed(4)); }
-        var persp = Math.abs(f[11] + 1) < 0.001 && Math.abs(f[15] - 1) < 0.001 && Math.abs(f[0]) > 0.05 && Math.abs(f[0]) < 10;
+        var persp = f[11] < -0.05 && Math.abs(f[15]) > 0.5;
         if (persp) { mvpCand = { loc: -1, m: f }; out("MVP-BUF " + tag + " [" + v.join(",") + "]"); }
         else if (bufCount <= 8) out("BUF #" + bufCount + " " + tag + " size=" + tam + " [" + v.join(",") + "]");
       };

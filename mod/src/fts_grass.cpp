@@ -27,14 +27,24 @@ typedef void (GL_APIENTRYP PFNGLVERTEXATTRIBDIVISOREXTPROC)(GLuint index, GLuint
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "ftsgrass", __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "ftsgrass", __VA_ARGS__)
 
+/* GLES2 no trae VAOs; el contexto real es ES3.2 (medido en el dispositivo),
+   así que resolvemos glGenVertexArrays/glBindVertexArray por eglGetProcAddress. */
+#ifndef GL_VERTEX_ARRAY_BINDING
+#define GL_VERTEX_ARRAY_BINDING 0x85B5
+#endif
+typedef void (GL_APIENTRYP PFNGLGENVERTEXARRAYSPROC)(GLsizei n, GLuint *arrays);
+typedef void (GL_APIENTRYP PFNGLBINDVERTEXARRAYPROC)(GLuint array);
+
 namespace {
 
 /* ---------------- estado ---------------- */
-GLuint prog = 0, vbo = 0, instVbo = 0;
+GLuint prog = 0, vbo = 0, instVbo = 0, ebo = 0, vao = 0;
 GLint aPos = -1, aIPos = -1, aIRnd = -1;
 GLint uMVP = -1, uTime = -1, uH = -1;
 PFNGLDRAWELEMENTSINSTANCEDEXTPROC pDrawInst = nullptr;
 PFNGLVERTEXATTRIBDIVISOREXTPROC pDivisor = nullptr;
+PFNGLGENVERTEXARRAYSPROC pGenVA = nullptr;
+PFNGLBINDVERTEXARRAYPROC pBindVA = nullptr;
 bool ready = false, failed = false;
 int nMax = 24000;
 float density = 1.0f;
@@ -109,6 +119,13 @@ int initImpl() {
         failed = true;
         return -1;
     }
+    pGenVA = (PFNGLGENVERTEXARRAYSPROC)eglGetProcAddress("glGenVertexArrays");
+    pBindVA = (PFNGLBINDVERTEXARRAYPROC)eglGetProcAddress("glBindVertexArray");
+    if (!pGenVA || !pBindVA) {
+        LOGE("VAO ES3 no disponible");
+        failed = true;
+        return -1;
+    }
 
     GLuint vs = comp(GL_VERTEX_SHADER, VS);
     GLuint fs = comp(GL_FRAGMENT_SHADER, FS);
@@ -135,18 +152,17 @@ int initImpl() {
     uTime = glGetUniformLocation(prog, "uTime");
     uH    = glGetUniformLocation(prog, "uH");
 
-    /* quad de brizna: x -0.024..0.024, y0..1 (4 vértices, dos triángulos) */
-    const GLfloat quad[] = {-0.024f, 0.f,  0.024f, 0.f,  0.024f, 1.f,  -0.024f, 1.f};
+    /* quad de brizna: x -0.12..0.12 (30 cm — visible a60 m), y0..1 */
+    const GLfloat quad[] = {-0.12f, 0.f,  0.12f, 0.f,  0.12f, 1.f,  -0.12f, 1.f};
     const GLuint idx[] = {0, 1, 2, 0, 2, 3};
     glGenBuffers(1, &vbo);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glBufferData(GL_ARRAY_BUFFER, sizeof(quad), quad, GL_STATIC_DRAW);
-    (void)idx; /* glDrawElements fijo abajo con offset0..5 via ELEMENT buffer */
-    GLuint ebo;
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
     glGenBuffers(1, &ebo);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(idx), idx, GL_STATIC_DRAW);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); /* el VAO del juego no lo espera */
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 
     /* instancias: dispersión determinista en la cancha (semilla fija) */
     std::vector<GLfloat> inst(nMax * 5);
@@ -161,7 +177,7 @@ int initImpl() {
         float ph = rnd();
         float sc = 0.55f + rnd() * 0.9f;
         inst[i * 5 + 0] = x;
-        inst[i * 5 + 1] = 0.0f;
+        inst[i * 5 + 1] = 0.01f; /* sobre el césped: evita z-fighting */
         inst[i * 5 + 2] = z;
         inst[i * 5 + 3] = ph;
         inst[i * 5 + 4] = sc;
@@ -200,12 +216,16 @@ FTS_API void fts_grass_render(const float *mvp, float time) {
     if (!mvp) return;
     if (!ready && initImpl() != 0) return;
 
-    /* ---- guardar ---- */
-    GLint prevProg = 0;
+    /* ---- guardar estado global; el VAO propio aísla TODO lo demás ---- */
+    GLint prevProg = 0, prevArr = 0, prevVao = 0;
     glGetIntegerv(GL_CURRENT_PROGRAM, &prevProg);
-    GLint prevArr = 0, prevEl = 0;
     glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &prevArr);
-    glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &prevEl);
+    glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &prevVao);
+    GLboolean cull = glIsEnabled(GL_CULL_FACE);
+
+    if (!vao) pGenVA(1, &vao);
+    pBindVA(vao);
+    if (cull) glDisable(GL_CULL_FACE);
 
     glUseProgram(prog);
     glUniformMatrix4fv(uMVP, 1, GL_FALSE, mvp);
@@ -226,32 +246,14 @@ FTS_API void fts_grass_render(const float *mvp, float time) {
 
     int n = (int)(nMax * density);
     if (n < 1) n = 1;
-    /* glDrawElements con quad + divisor: dibuja n instancias */
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, vbo); /* placeholder: ver nota */
-    /* Nota: el EBO real se guardó en init como objeto aparte — reusarlo: */
-    /* (se guarda en un static para no regenerarlo) */
-    static GLuint ebo = 0;
-    if (!ebo) {
-        /* recuperar del VAO del juego: lo generamos en init y perdemos la ref;
-           aquí lo regeneramos una vez (mismo contenido) */
-        const GLuint idx[] = {0, 1, 2, 0, 2, 3};
-        glGenBuffers(1, &ebo);
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(idx), idx, GL_STATIC_DRAW);
-    } else {
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-    }
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
     pDrawInst(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr, n);
 
     /* ---- restaurar ---- */
-    glDisableVertexAttribArray(aPos);
-    glDisableVertexAttribArray(aIPos);
-    glDisableVertexAttribArray(aIRnd);
-    pDivisor(aIPos, 0);
-    pDivisor(aIRnd, 0);
+    pBindVA((GLuint)prevVao);
     glBindBuffer(GL_ARRAY_BUFFER, prevArr);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, prevEl);
     glUseProgram(prevProg);
+    if (cull) glEnable(GL_CULL_FACE);
 }
 
 }  // extern "C"
