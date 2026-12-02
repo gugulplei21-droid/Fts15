@@ -16,8 +16,10 @@ extern "C" {
 FTS_API int fts_grass_init(void);
 
 /* Dibuja las briznas con la matriz MVP del juego (column-major,16 floats).
-   time en segundos (animación de viento). Seguro llamar sin init. */
-FTS_API void fts_grass_render(const float *mvp, float time);
+   time en segundos (animación de viento). Seguro llamar sin init.
+   Devuelve:0 ok dibujado · -2 sin mvp · -3 shader · -4 link ·
+   -5 sin instanciado · -6 sin VAO · -1 genérico */
+FTS_API int fts_grass_render(const float *mvp, float time);
 
 /* Densidad0..1 (recorta instancias activas). */
 FTS_API void fts_grass_set_density(float d);

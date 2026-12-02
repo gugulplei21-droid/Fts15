@@ -28,6 +28,7 @@
   var dlopIntentos = 0;
   var dlopUltimo = 0;
   var grassCargada = false;
+  var lastRet = -999;
 
   function toast(msg) {
     console.log("[fts15][toast] " + msg);
@@ -89,7 +90,8 @@
   function out(s) {
     console.log("[fts15] " + s);
     nlog(s);
-    if (/^(DEVICE|GL_|MVP-|PROG|LIVE|BUF|V4FV|RENDER|hook |>>>|inspeccion)/.test(s) && clave.length < 140) clave.push(s);
+    /* resumen = TODO excepto el spam (MAT/LIVE/V4FV/PROG/GL_/MVP-LIVE) */
+    if (!/^(MAT |LIVE |MVP-LIVE|V4FV|PROG |GL_VERSION|GL_RENDERER|GL_VENDOR)/.test(s) && clave.length < 160) clave.push(s);
     var en = nwrite(OUT1, s);
     var en2 = nwrite(OUT2, s);
     var okN = (en === null || en2 === null);
@@ -116,12 +118,33 @@
     try { var p2 = Module.getExportByName(modName, name); if (p2) return p2; } catch (e) {}
     try { var m = Process.getModuleByName(modName); if (m.findExportByName) { var p3 = m.findExportByName(name); if (p3) return p3; } } catch (e) {}
     try { var m2 = Process.getModuleByName(modName); if (m2.getExportByName) return m2.getExportByName(name); } catch (e) {}
+    try {
+      var m3 = Process.getModuleByName(modName);
+      var ex = m3.enumerateExports();
+      for (var i = 0; i < ex.length; i++) if (ex[i].name === name) return ex[i].address;
+    } catch (e) {}
     return null;
   }
 
+  /* ruta absoluta de libftsgrass.so: dladdr sobre libFTS15.so (siempre
+     cargada) → dirname del módulo del juego = nativeLibraryDir */
+  function rutaGrass() {
+    try {
+      var m = Process.getModuleByName("libFTS15.so");
+      var pd = findExpRaw("dladdr");
+      if (!pd || !m) return null;
+      var da = new NativeFunction(pd, "int", ["pointer", "pointer"]);
+      var info = Memory.alloc(32);
+      if (da(m.base, info) === 0) return null;
+      var fn = info.readPointer().readCString();
+      if (!fn || fn.indexOf("/") < 0) return null;
+      return fn.substring(0, fn.lastIndexOf("/")) + "/libftsgrass.so";
+    } catch (e) { out("ruta-err " + e); return null; }
+  }
+
   /* El APK de inspección NADIE hace System.loadLibrary("ftsgrass") —
-     la lib está empaquetada pero sin cargar. La cargamos con dlopen
-     (mismo namespace de classloader → resuelve en nativeLibraryDir). */
+     la lib está empaquetada pero sin cargar. dlopen por soname y,
+     si falla, por ruta absoluta. */
   function cargarGrass() {
     try {
       if (findExpIn("libftsgrass.so", "fts_grass_render")) return true;
@@ -129,8 +152,13 @@
       if (!pd) { out("dlopen? no encontrado"); return false; }
       var dlf = new NativeFunction(pd, "int", ["pointer", "int"]);
       var h = dlf(Memory.allocUtf8String("libftsgrass.so"), 2); /* RTLD_NOW */
-      out("dlopen libftsgrass -> " + h);
-      return !!h;
+      out("dlopen soname -> " + h);
+      if (!h) {
+        var ruta = rutaGrass();
+        if (ruta) { h = dlf(Memory.allocUtf8String(ruta), 2); out("dlopen ruta " + ruta + " -> " + h); }
+        else out("dlopen ruta: no calculada (libFTS15.so?)");
+      }
+      return !!h || !!findExpIn("libftsgrass.so", "fts_grass_render");
     } catch (e) { out("dlopen-err " + e); return false; }
   }
 
@@ -301,29 +329,35 @@
                 }
               }
               if (mvpOk) {
-                if (!renderFn && dlopIntentos < 5) {
+                if (!renderFn && dlopIntentos < 6) {
                   var ahoraD = Date.now();
                   if (ahoraD - dlopUltimo > 2000) {
                     dlopUltimo = ahoraD;
                     dlopIntentos++;
-                    if (dlopIntentos === 1) out("buscando fts_grass_render (intento " + dlopIntentos + ")");
                     if (!grassCargada) grassCargada = cargarGrass();
-                    var pr = grassCargada ? findExpIn("libftsgrass.so", "fts_grass_render") : null;
+                    var pr = findExpIn("libftsgrass.so", "fts_grass_render");
                     if (pr) {
-                      renderFn = new NativeFunction(pr, "void", ["pointer", "float"]);
-                      out("render export encontrado");
-                    } else if (dlopIntentos >= 5) {
-                      out("render export NO encontrado tras 5 intentos (grassCargada=" + grassCargada + ")");
+                      renderFn = new NativeFunction(pr, "int", ["pointer", "float"]);
+                      out("RENDER export encontrado (intento " + dlopIntentos + ")");
+                    } else if (dlopIntentos >= 6) {
+                      out("RENDER export NO encontrado — grassCargada=" + grassCargada + " intentos=" + dlopIntentos);
                     } else {
-                      out("render export? intento " + dlopIntentos + " grassCargada=" + grassCargada);
+                      out("RENDER export? intento " + dlopIntentos + " grassCargada=" + grassCargada);
                     }
                   }
                 }
                 if (renderFn) {
-                  renderFn(mvpBuf, Date.now() / 1000);
+                  var ret = renderFn(mvpBuf, Date.now() / 1000);
                   renderCount++;
-                  if (renderCount === 1) out(">>> RENDER ACTIVO — briznas en pantalla <<<");
-                  else if (renderCount % 600 === 0) out("RENDER frames=" + renderCount);
+                  if (renderCount === 1) {
+                    if (ret === 0) out(">>> RENDER ACTIVO — briznas en pantalla <<<");
+                    else out("RENDER FALLO en C++ ret=" + ret + " (-3 shader -4 link -5 instancing -6 VAO)");
+                  } else if (ret !== lastRet) {
+                    lastRet = ret;
+                    out("RENDER ret cambio=" + ret);
+                  } else if (renderCount % 600 === 0) {
+                    out("RENDER frames=" + renderCount + " ret=" + ret);
+                  }
                 }
               }
             } catch (e) { out("insp-err " + e); }

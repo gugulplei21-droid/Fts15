@@ -117,19 +117,19 @@ int initImpl() {
     if (!pDrawInst || !pDivisor) {
         LOGE("instancing no disponible (ni núcleo ni EXT)");
         failed = true;
-        return -1;
+        return -5;
     }
     pGenVA = (PFNGLGENVERTEXARRAYSPROC)eglGetProcAddress("glGenVertexArrays");
     pBindVA = (PFNGLBINDVERTEXARRAYPROC)eglGetProcAddress("glBindVertexArray");
     if (!pGenVA || !pBindVA) {
         LOGE("VAO ES3 no disponible");
         failed = true;
-        return -1;
+        return -6;
     }
 
     GLuint vs = comp(GL_VERTEX_SHADER, VS);
     GLuint fs = comp(GL_FRAGMENT_SHADER, FS);
-    if (!vs || !fs) { failed = true; return -1; }
+    if (!vs || !fs) { failed = true; return -3; }
     prog = glCreateProgram();
     glAttachShader(prog, vs);
     glAttachShader(prog, fs);
@@ -143,7 +143,7 @@ int initImpl() {
         glGetProgramInfoLog(prog, sizeof(log), nullptr, log);
         LOGE("link: %s", log);
         failed = true;
-        return -1;
+        return -4;
     }
     aPos  = glGetAttribLocation(prog, "aPos");
     aIPos = glGetAttribLocation(prog, "iPos");
@@ -212,9 +212,12 @@ FTS_API void fts_grass_shutdown(void) {
     ready = false;
 }
 
-FTS_API void fts_grass_render(const float *mvp, float time) {
-    if (!mvp) return;
-    if (!ready && initImpl() != 0) return;
+FTS_API int fts_grass_render(const float *mvp, float time) {
+    if (!mvp) return -2;
+    if (!ready) {
+        int ir = initImpl();
+        if (ir != 0) return ir;
+    }
 
     /* ---- guardar estado global; el VAO propio aísla TODO lo demás ---- */
     GLint prevProg = 0, prevArr = 0, prevVao = 0;
@@ -254,6 +257,7 @@ FTS_API void fts_grass_render(const float *mvp, float time) {
     glBindBuffer(GL_ARRAY_BUFFER, prevArr);
     glUseProgram(prevProg);
     if (cull) glEnable(GL_CULL_FACE);
+    return 0;
 }
 
 }  // extern "C"
