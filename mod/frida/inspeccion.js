@@ -175,9 +175,44 @@
       var p3 = findExp("eglSwapBuffers");
       if (p3) {
         hooked.swap = true;
+        /* inspección SEGURA en el swap: escanea programas nuevos y lee sus
+           uniforms MAT4 (valores persistentes por programa = MVP de la pasada 3D) */
+        var gIsP = new NativeFunction(findExpRaw("glIsProgram"), "uchar", ["int"]);
+        var gpvS = new NativeFunction(findExpRaw("glGetProgramiv"), "void", ["int", "int", "pointer"]);
+        var gauS = new NativeFunction(findExpRaw("glGetActiveUniform"), "void", ["int", "int", "int", "pointer", "pointer", "pointer", "pointer"]);
+        var gglS = new NativeFunction(findExpRaw("glGetUniformLocation"), "int", ["int", "pointer"]);
+        var gufS = new NativeFunction(findExpRaw("glGetUniformfv"), "void", ["int", "int", "pointer"]);
+        var vistosProg = {};
+        var nProgs = 0;
         Interceptor.attach(p3, {
           onEnter: function () {
             if (matrixCount === 0 && v4Count === 0) out("swap sin matrices todavia");
+            try {
+              for (var id = 0; id < 64; id++) {
+                if (vistosProg[id]) continue;
+                if (!gIsP(id)) continue;
+                vistosProg[id] = true;
+                nProgs++;
+                if (nProgs > 16) continue;
+                var nbuf = Memory.alloc(4);
+                gpvS(id, 0x8b86, nbuf);
+                var n = nbuf.readU32();
+                var lenB = Memory.alloc(4), sizeB = Memory.alloc(4), typeB = Memory.alloc(4), nameB = Memory.alloc(96);
+                for (var i = 0; i < n && i < 64; i++) {
+                  gauS(id, i, 96, lenB, sizeB, typeB, nameB);
+                  if (typeB.readU32() !== 0x8b5c) continue;
+                  var loc = gglS(id, nameB);
+                  if (loc < 0) continue;
+                  var vals = Memory.alloc(64);
+                  gufS(id, loc, vals);
+                  var f = [], v = [];
+                  for (var k = 0; k < 16; k++) { var x = vals.add(k * 4).readFloat(); f.push(x); v.push(x.toFixed(4)); }
+                  var persp = Math.abs(f[11] + 1) < 0.001 && Math.abs(f[15] - 1) < 0.001 && Math.abs(f[0]) > 0.05 && Math.abs(f[0]) < 10;
+                  if (persp) mvpCand = { loc: loc, m: f };
+                  out((persp ? "MVP-PROG " : "PROG ") + "prog=" + id + " " + nameB.readCString() + " [" + v.join(",") + "]");
+                }
+              }
+            } catch (e) { out("insp-err " + e); }
           }
         });
         out("hook eglSwapBuffers OK");
@@ -208,52 +243,8 @@
       }
     }
 
-    /* inspección en el dibujado: uniforms MAT4 de cada programa (glGetUniformfv) */
-    if (!hooked.draw && hooked.str) {
-      var pE = findExp("glDrawElements");
-      var pA = findExp("glDrawArrays");
-      if (pE && pA) {
-        hooked.draw = true;
-        var gi = new NativeFunction(findExpRaw("glGetIntegerv"), "void", ["int", "pointer"]);
-        var gpv = new NativeFunction(findExpRaw("glGetProgramiv"), "void", ["int", "int", "pointer"]);
-        var gau = new NativeFunction(findExpRaw("glGetActiveUniform"), "void", ["int", "int", "int", "pointer", "pointer", "pointer", "pointer"]);
-        var ggl = new NativeFunction(findExpRaw("glGetUniformLocation"), "int", ["int", "pointer"]);
-        var guf = new NativeFunction(findExpRaw("glGetUniformfv"), "void", ["int", "int", "pointer"]);
-        var insp = function () {
-          var now = Date.now();
-          if (now - lastInsp < 500) return;
-          try {
-            var pbuf = Memory.alloc(4);
-            gi(0x8b5d, pbuf); /* GL_CURRENT_PROGRAM */
-            var prog = pbuf.readU32();
-            if (prog === 0 || prog === lastProg) return;
-            lastInsp = now; lastProg = prog;
-            var nbuf = Memory.alloc(4);
-            gpv(prog, 0x8b86, nbuf); /* GL_ACTIVE_UNIFORMS */
-            var n = nbuf.readU32();
-            var lenB = Memory.alloc(4), sizeB = Memory.alloc(4), typeB = Memory.alloc(4), nameB = Memory.alloc(96);
-            var vistos = 0;
-            for (var i = 0; i < n && i < 64 && vistos < 6; i++) {
-              gau(prog, i, 96, lenB, sizeB, typeB, nameB);
-              if (typeB.readU32() !== 0x8b5c) continue; /* GL_FLOAT_MAT4 */
-              var loc = ggl(prog, nameB);
-              if (loc < 0) continue;
-              var vals = Memory.alloc(64);
-              guf(prog, loc, vals);
-              var f = [], v = [];
-              for (var k = 0; k < 16; k++) { var x = vals.add(k * 4).readFloat(); f.push(x); v.push(x.toFixed(4)); }
-              var persp = Math.abs(f[11] + 1) < 0.001 && Math.abs(f[15] - 1) < 0.001 && Math.abs(f[0]) > 0.05 && Math.abs(f[0]) < 10;
-              if (persp) mvpCand = { loc: loc, m: f };
-              out((persp ? "MVP-PROG " : "PROG ") + "prog=" + prog + " " + nameB.readCString() + " [" + v.join(",") + "]");
-              vistos++;
-            }
-          } catch (e) { out("insp-err " + e); }
-        };
-        Interceptor.attach(pE, { onEnter: function () { insp(); } });
-        Interceptor.attach(pA, { onEnter: function () { insp(); } });
-        out("hook draw-inspeccion OK");
-      }
-    }
+    /* inspección en el dibujado: ELIMINADA en v10 — causaba cierre al abrir.
+       Reemplazada por escaneo de programas en eglSwapBuffers (ver arriba). */
     if (hooked.str && hooked.mat && hooked.swap) {
       out(">>> hooks completos, manda el archivo <<<");
       toast("fts-inspect: hooks completos");
