@@ -80,7 +80,7 @@ const char *VS =
     "uniform mat4 uMVP;\n"
     "uniform float uTime;\n"
     "uniform float uH;\n"
-    "uniform float uFlat;\n"
+    "uniform mediump float uFlat;\n"
     "varying float vT;\n"
     "varying float vR;\n"
     "void main(){\n"
@@ -102,7 +102,7 @@ const char *FS =
     "precision mediump float;\n"
     "varying float vT;\n"
     "varying float vR;\n"
-    "uniform float uFlat;\n"
+    "uniform mediump float uFlat;\n"
     "void main(){\n"
     "  vec3 base = vec3(0.055, 0.235, 0.048);\n"   // sombra (verde FTS15)
     "  vec3 tip  = vec3(0.165, 0.470, 0.130);\n"   // punta iluminada
@@ -214,7 +214,7 @@ extern "C" {
 
 FTS_API int fts_grass_init(void) { return initImpl(); }
 
-FTS_API int fts_grass_version(void) { return 17; }
+FTS_API int fts_grass_version(void) { return 18; }
 
 FTS_API void fts_grass_set_center(float x, float y, float z) {
     (void)y;
@@ -242,6 +242,7 @@ FTS_API int fts_grass_render(const float *mvp, float time) {
         int ir = initImpl();
         if (ir != 0) return ir;
     }
+    for (int gei = 0; gei < 8; gei++) if (glGetError() == GL_NO_ERROR) break;
 
     /* ---- v16: diagnostico en 1a llamada (estado heredado + sonda MVP) ---- */
     if (diagN == 0) {
@@ -296,6 +297,8 @@ FTS_API int fts_grass_render(const float *mvp, float time) {
     glGetBooleanv(GL_COLOR_WRITEMASK, cm);
     GLboolean dm = GL_TRUE;
     glGetBooleanv(GL_DEPTH_WRITEMASK, &dm);
+    GLint prevFbo = 0;
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prevFbo);
 
     if (!vao) pGenVA(1, &vao);
     pBindVA(vao);
@@ -304,9 +307,10 @@ FTS_API int fts_grass_render(const float *mvp, float time) {
     if (sciss) glDisable(GL_SCISSOR_TEST);
     if (sten) glDisable(GL_STENCIL_TEST);
     if (bld) glDisable(GL_BLEND);
-    if (!dep) glEnable(GL_DEPTH_TEST);
+    glDisable(GL_DEPTH_TEST); /* v19: visibilidad primero, sin depth */
     if (!cm[0] || !cm[1] || !cm[2] || !cm[3]) glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     if (!dm) glDepthMask(GL_TRUE);
+    if (prevFbo) glBindFramebuffer(GL_FRAMEBUFFER, 0); /* v19: dibujar al buffer por defecto */
 
     glUseProgram(prog);
     glUniformMatrix4fv(uMVP, 1, GL_FALSE, mvp);
@@ -355,6 +359,7 @@ FTS_API int fts_grass_render(const float *mvp, float time) {
     if (!dep) glDisable(GL_DEPTH_TEST);
     glColorMask(cm[0], cm[1], cm[2], cm[3]);
     glDepthMask(dm);
+    if (prevFbo) glBindFramebuffer(GL_FRAMEBUFFER, prevFbo);
     return 0;
 }
 

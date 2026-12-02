@@ -37,6 +37,11 @@
   var stHecha = false;
   var probeHecha = false;
   var mvpSrc = "none";      /* quien escribio mvpBuf: upload | field */
+  var mvpScore = -1;         /* arbitraje por frame: max |m11| */
+  var mvpSrcProg = "";
+  var mvpSrcLoc = -1;
+  var lastGlErr = 0;
+  var glErrFn = null;
   var mvpSrcLog = "";
   var camZeroLog = false;
 
@@ -286,11 +291,16 @@
             for (var i = 0; i < 16; i++) f.push(ptr.add(i * 4).readFloat());
             /* CÁMARA DEL JUEGO: fila-w con perspectiva real (m11 < -0.05).
                Detección SIN cap — el tope de60 solo limita el log. */
-            if (f[11] < -0.05 && Math.abs(f[15]) > 0.5) {
-              if (!mvpBuf) mvpBuf = Memory.alloc(64);
-              for (var k = 0; k < 16; k++) mvpBuf.add(k * 4).writeFloat(f[k]);
+            if (f[11] < -0.05 && f[15] > 0.5) {
+              var scU = Math.abs(f[11]);
+              if (scU > mvpScore) {
+                if (!mvpBuf) mvpBuf = Memory.alloc(64);
+                for (var k = 0; k < 16; k++) mvpBuf.add(k * 4).writeFloat(f[k]);
+                mvpScore = scU;
+                mvpSrc = "upload";
+                mvpSrcLoc = loc;
+              }
               if (!mvpOk) { mvpOk = true; out("MVP-GAME via upload loc=" + loc + " m11=" + f[11].toFixed(3)); }
-              mvpSrc = "upload";
               mvpCand = { loc: loc, m: f };
             }
             if (matrixCount >= 60) return;
@@ -376,10 +386,8 @@
                   }
                 }
               }
-              /*3) FASE3 — cada frame: MVP de cancha (m11<-0.05) → dibuja briznas */
-              var mvpEsteFrame = false;
+              /*3) FASE3 — cada frame: MEJOR MVP de cancha (max |m11| entre todos) */
               for (var rp in progs) {
-                if (mvpEsteFrame) break;
                 var RP = progs[rp];
                 for (var rj = 0; rj < RP.mats.length; rj++) {
                   var RM = RP.mats[rj];
@@ -388,13 +396,16 @@
                   gufS(parseInt(rp, 10), RM.loc, rv);
                   var rf = [];
                   for (var rk = 0; rk < 16; rk++) rf.push(rv.add(rk * 4).readFloat());
-                  if (rf[11] < -0.05 && Math.abs(rf[15]) > 0.5) {
-                    if (!mvpBuf) mvpBuf = Memory.alloc(64);
-                    for (var wm = 0; wm < 16; wm++) mvpBuf.add(wm * 4).writeFloat(rf[wm]);
-                    mvpOk = true;
-                    mvpEsteFrame = true;
-                    mvpSrc = "field";
-                    break;
+                  if (rf[11] < -0.05 && rf[15] > 0.5) {
+                    var scF = Math.abs(rf[11]);
+                    if (scF > mvpScore) {
+                      if (!mvpBuf) mvpBuf = Memory.alloc(64);
+                      for (var wm = 0; wm < 16; wm++) mvpBuf.add(wm * 4).writeFloat(rf[wm]);
+                      mvpScore = scF;
+                      mvpOk = true;
+                      mvpSrc = "field";
+                      mvpSrcProg = rp;
+                    }
                   }
                 }
               }
@@ -472,7 +483,8 @@
                 if (renderFn) {
                   if (mvpSrc !== mvpSrcLog) {
                     mvpSrcLog = mvpSrc;
-                    out("MVP-SRC " + mvpSrc + " m11=" + mvpBuf.add(44).readFloat().toFixed(3));
+                    out("MVP-SRC " + mvpSrc + (mvpSrc === "field" ? " prog=" + mvpSrcProg : " loc=" + mvpSrcLoc) +
+                        " m11=" + mvpBuf.add(44).readFloat().toFixed(3));
                   }
                   if (!stHecha) {
                     stHecha = true;
@@ -486,9 +498,10 @@
                         var cmB = Memory.alloc(4); gb(0x0C23, cmB);
                         var dmB = Memory.alloc(1); gb(0x0B76, dmB);
                         var vpB = Memory.alloc(16); gi(0x0BA2, vpB);
+                        var fboB = Memory.alloc(4); gi(0x8CA6, fboB);
                         var line = "STATE-JS sciss=" + scJ + " sten=" + stJ + " blend=" + blJ + " depth=" + dpJ + " cull=" + cuJ +
                           " cm=" + cmB.readU8() + cmB.add(1).readU8() + cmB.add(2).readU8() + cmB.add(3).readU8() +
-                          " dm=" + dmB.readU8() +
+                          " fbo=" + fboB.readInt() + " dm=" + dmB.readU8() +
                           " vp=[" + vpB.readInt() + "," + vpB.add(4).readInt() + "," + vpB.add(8).readInt() + "," + vpB.add(12).readInt() + "]";
                         if (scJ) { var bx = Memory.alloc(16); gi(0x0C10, bx); line += " box=[" + bx.readInt() + "," + bx.add(4).readInt() + "," + bx.add(8).readInt() + "," + bx.add(12).readInt() + "]"; }
                         out(line);
@@ -517,6 +530,13 @@
                     } catch (e) { out("PROBE-JS-err " + e); }
                   }
                   var ret = renderFn(mvpBuf, Date.now() / 1000);
+                  try {
+                    if (!glErrFn) { var pge = findExpRaw("glGetError"); if (pge) glErrFn = new NativeFunction(pge, "uint", []); }
+                    if (glErrFn) {
+                      var geJ = glErrFn();
+                      if (geJ !== 0 && geJ !== lastGlErr) { lastGlErr = geJ; out("GLERR 0x" + (geJ >>> 0).toString(16) + " tras render ret=" + ret); }
+                    }
+                  } catch (eGe) {}
                   renderCount++;
                   if (renderCount === 1) {
                     if (ret === 0) out(">>> RENDER ACTIVO — briznas en pantalla <<<");
@@ -529,6 +549,7 @@
                   }
                 }
               }
+              mvpScore = -1; /* arbitraje: cada frame compite de nuevo */
             } catch (e) { out("insp-err " + e); }
           }
         });
