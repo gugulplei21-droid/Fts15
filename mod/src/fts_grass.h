@@ -20,6 +20,8 @@ FTS_API int fts_grass_init(void);
    Devuelve:0 ok dibujado · -2 sin mvp · -3 shader · -4 link ·
    -5 sin instanciado · -6 sin VAO · -1 genérico */
 FTS_API int fts_grass_render(const float *mvp, float time);
+FTS_API int fts_grass_version(void);
+FTS_API void fts_grass_set_center(float x, float y, float z);
 
 /* Densidad0..1 (recorta instancias activas). */
 FTS_API void fts_grass_set_density(float d);

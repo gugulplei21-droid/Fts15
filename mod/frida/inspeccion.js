@@ -31,6 +31,11 @@
   var lastRet = -999;
   var dlopHandle = null;   /* handle devuelto por dlopen (para dlsym) */
   var diagHecha = false;   /* diagnosticos de modulo/exports: solo 1 vez */
+  var setCenterFn = null;  /* fts_grass_set_center */
+  var camLast = [1e9, 1e9, 1e9];
+  var camLogged = false;
+  var stHecha = false;
+  var probeHecha = false;
 
   function toast(msg) {
     console.log("[fts15][toast] " + msg);
@@ -388,6 +393,38 @@
                   }
                 }
               }
+              /* CAM: centro del scatter = camara + adelanto12 m (g_matViewInv) */
+              try {
+                if (setCenterFn) {
+                  var foundCam = false;
+                  for (var cp in progs) {
+                    if (foundCam) break;
+                    var CP = progs[cp];
+                    for (var cj = 0; cj < CP.mats.length; cj++) {
+                      var CM = CP.mats[cj];
+                      if (CM.name !== "g_matViewInv_VSC") continue;
+                      var vb = Memory.alloc(64);
+                      gufS(parseInt(cp, 10), CM.loc, vb);
+                      var vx = vb.add(48).readFloat(), vy = vb.add(52).readFloat(), vz = vb.add(56).readFloat();
+                      var fx = -vb.add(32).readFloat(), fy = -vb.add(36).readFloat(), fz = -vb.add(40).readFloat();
+                      var fl = Math.sqrt(fx * fx + fy * fy + fz * fz) || 1;
+                      var cx2 = vx + (fx / fl) * 12, cz2 = vz + (fz / fl) * 12;
+                      if (Math.abs(cx2 - camLast[0]) > 1 || Math.abs(cz2 - camLast[2]) > 1) {
+                        camLast = [cx2, 0, cz2];
+                        setCenterFn(cx2, 0, cz2);
+                        if (!camLogged) {
+                          camLogged = true;
+                          out("CAM pos=(" + vx.toFixed(1) + "," + vy.toFixed(1) + "," + vz.toFixed(1) +
+                              ") fwd=(" + (fx / fl).toFixed(2) + "," + (fy / fl).toFixed(2) + "," + (fz / fl).toFixed(2) +
+                              ") ctr=(" + cx2.toFixed(1) + ",0," + cz2.toFixed(1) + ")");
+                        }
+                      }
+                      foundCam = true;
+                      break;
+                    }
+                  }
+                }
+              } catch (e) { out("CAM-err " + e); }
               if (mvpOk) {
                 if (!renderFn && dlopIntentos < 6) {
                   var ahoraD = Date.now();
@@ -399,6 +436,18 @@
                     if (pr) {
                       renderFn = new NativeFunction(pr, "int", ["pointer", "float"]);
                       out("RENDER export encontrado (intento " + dlopIntentos + ")");
+                      try {
+                        var dsv = findExpRaw("dlsym");
+                        if (dsv && dlopHandle) {
+                          var dsvF = new NativeFunction(dsv, "pointer", ["pointer", "pointer"]);
+                          var pvv = dsvF(dlopHandle, Memory.allocUtf8String("fts_grass_version"));
+                          if (!pvv.isNull()) { var vfn = new NativeFunction(pvv, "int", []); out("LIB fts-grass version=" + vfn()); }
+                          else out("LIB version: sin simbolo");
+                          var pcs = dsvF(dlopHandle, Memory.allocUtf8String("fts_grass_set_center"));
+                          if (!pcs.isNull()) setCenterFn = new NativeFunction(pcs, "void", ["float", "float", "float"]);
+                          else out("CAM set_center: sin simbolo");
+                        }
+                      } catch (e) { out("LIB version-err " + e); }
                     } else if (dlopIntentos >= 6) {
                       out("RENDER export NO encontrado — grassCargada=" + grassCargada + " intentos=" + dlopIntentos);
                     } else {
@@ -407,6 +456,45 @@
                   }
                 }
                 if (renderFn) {
+                  if (!stHecha) {
+                    stHecha = true;
+                    try {
+                      var fIE = findExpRaw("glIsEnabled"), fGI = findExpRaw("glGetIntegerv"), fGB = findExpRaw("glGetBooleanv");
+                      if (fIE && fGI && fGB) {
+                        var ie = new NativeFunction(fIE, "uchar", ["int"]);
+                        var gi = new NativeFunction(fGI, "void", ["int", "pointer"]);
+                        var gb = new NativeFunction(fGB, "void", ["int", "pointer"]);
+                        var scJ = ie(0x0C11), stJ = ie(0x0B90), blJ = ie(0x0BE2), dpJ = ie(0x0B71), cuJ = ie(0x0B44);
+                        var cmB = Memory.alloc(4); gb(0x0C23, cmB);
+                        var dmB = Memory.alloc(1); gb(0x0B76, dmB);
+                        var vpB = Memory.alloc(16); gi(0x0BA2, vpB);
+                        var line = "STATE-JS sciss=" + scJ + " sten=" + stJ + " blend=" + blJ + " depth=" + dpJ + " cull=" + cuJ +
+                          " cm=" + cmB.readU8() + cmB.add(1).readU8() + cmB.add(2).readU8() + cmB.add(3).readU8() +
+                          " dm=" + dmB.readU8() +
+                          " vp=[" + vpB.readInt() + "," + vpB.add(4).readInt() + "," + vpB.add(8).readInt() + "," + vpB.add(12).readInt() + "]";
+                        if (scJ) { var bx = Memory.alloc(16); gi(0x0C10, bx); line += " box=[" + bx.readInt() + "," + bx.add(4).readInt() + "," + bx.add(8).readInt() + "," + bx.add(12).readInt() + "]"; }
+                        out(line);
+                      } else out("STATE-JS: GL sin resolver ie=" + !!fIE + " gi=" + !!fGI);
+                    } catch (e) { out("STATE-JS-err " + e); }
+                  }
+                  if (!probeHecha) {
+                    probeHecha = true;
+                    try {
+                      var mm16 = [];
+                      for (var qi = 0; qi < 16; qi++) mm16.push(mvpBuf.add(qi * 4).readFloat());
+                      var ptsJ = [[0,0,0],[0,0,-30],[0,0,30],[10,1.5,60]];
+                      for (var pi = 0; pi < ptsJ.length; pi++) {
+                        var X = ptsJ[pi][0], Y = ptsJ[pi][1], Z = ptsJ[pi][2];
+                        var kx = mm16[0]*X + mm16[4]*Y + mm16[8]*Z + mm16[12];
+                        var ky = mm16[1]*X + mm16[5]*Y + mm16[9]*Z + mm16[13];
+                        var kz = mm16[2]*X + mm16[6]*Y + mm16[10]*Z + mm16[14];
+                        var kw = mm16[3]*X + mm16[7]*Y + mm16[11]*Z + mm16[15];
+                        var iwJ = Math.abs(kw) > 1e-6 ? 1 / kw : 0;
+                        out("PROBE-JS (" + X + "," + Y + "," + Z + ") ndc=(" + (kx*iwJ).toFixed(3) + "," + (ky*iwJ).toFixed(3) + "," + (kz*iwJ).toFixed(3) +
+                            ") w=" + kw.toFixed(2) + (Math.abs(kw) <= 1e-6 ? " DEGENERADO" : (kw < 0 ? " DETRAS" : "")));
+                      }
+                    } catch (e) { out("PROBE-JS-err " + e); }
+                  }
                   var ret = renderFn(mvpBuf, Date.now() / 1000);
                   renderCount++;
                   if (renderCount === 1) {

@@ -40,7 +40,7 @@ namespace {
 /* ---------------- estado ---------------- */
 GLuint prog = 0, vbo = 0, instVbo = 0, ebo = 0, vao = 0;
 GLint aPos = -1, aIPos = -1, aIRnd = -1;
-GLint uMVP = -1, uTime = -1, uH = -1;
+GLint uMVP = -1, uTime = -1, uH = -1, uFlat = -1;
 static int diagN = 0;
 PFNGLDRAWELEMENTSINSTANCEDEXTPROC pDrawInst = nullptr;
 PFNGLVERTEXATTRIBDIVISOREXTPROC pDivisor = nullptr;
@@ -49,6 +49,28 @@ PFNGLBINDVERTEXARRAYPROC pBindVA = nullptr;
 bool ready = false, failed = false;
 int nMax = 24000;
 float density = 1.0f;
+static float ctr[3] = {0, 0, 0}, ctrUp[3] = {0, 0, 0};
+static bool ctrDirty = true;
+
+/* dispersion determinista alrededor de (cx, cz) — semilla fija */
+void rellenarInst(std::vector<GLfloat>& inst, float cx, float cz) {
+    unsigned s = 1234567u;
+    auto rnd = [&s]() {
+        s = s * 1664525u + 1013904223u;
+        return (s >> 8) * (1.0f / 16777216.0f);
+    };
+    for (int i = 0; i < nMax; i++) {
+        float x = (rnd() - 0.5f) * 74.0f + cx;
+        float z = (rnd() - 0.5f) * 110.0f + cz;
+        float ph = rnd();
+        float sc = 0.55f + rnd() * 0.9f;
+        inst[i * 5 + 0] = x;
+        inst[i * 5 + 1] = 0.01f;
+        inst[i * 5 + 2] = z;
+        inst[i * 5 + 3] = ph;
+        inst[i * 5 + 4] = sc;
+    }
+}
 
 /* ---------------- shaders ---------------- */
 const char *VS =
@@ -58,6 +80,7 @@ const char *VS =
     "uniform mat4 uMVP;\n"
     "uniform float uTime;\n"
     "uniform float uH;\n"
+    "uniform float uFlat;\n"
     "varying float vT;\n"
     "varying float vR;\n"
     "void main(){\n"
@@ -68,7 +91,11 @@ const char *VS =
     "                iPos.y + t * iRnd.y * uH,\n"
     "                iPos.z + t * 0.04 + sway * 0.35);\n"
     "  vT = t; vR = iRnd.x;\n"
-    "  gl_Position = uMVP * vec4(w, 1.0);\n"
+    "  if (uFlat > 0.5) {\n"
+    "    gl_Position = vec4(aPos.x, aPos.y, 0.0, 1.0);\n"
+    "  } else {\n"
+    "    gl_Position = uMVP * vec4(w, 1.0);\n"
+    "  }\n"
     "}\n";
 
 const char *FS =
@@ -152,6 +179,7 @@ int initImpl() {
     uMVP  = glGetUniformLocation(prog, "uMVP");
     uTime = glGetUniformLocation(prog, "uTime");
     uH    = glGetUniformLocation(prog, "uH");
+    uFlat = glGetUniformLocation(prog, "uFlat");
 
     /* quad de brizna: x -0.12..0.12 (30 cm — visible a60 m), y0..1 */
     const GLfloat quad[] = {-0.12f, 0.f,  0.12f, 0.f,  0.12f, 1.f,  -0.12f, 1.f};
@@ -165,24 +193,10 @@ int initImpl() {
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(idx), idx, GL_STATIC_DRAW);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 
-    /* instancias: dispersión determinista en la cancha (semilla fija) */
+    /* instancias: dispersión determinista (semilla fija) */
     std::vector<GLfloat> inst(nMax * 5);
-    unsigned s = 1234567u;
-    auto rnd = [&s]() {
-        s = s * 1664525u + 1013904223u;
-        return (s >> 8) * (1.0f / 16777216.0f);
-    };
-    for (int i = 0; i < nMax; i++) {
-        float x = (rnd() - 0.5f) * 74.0f;
-        float z = (rnd() - 0.5f) * 110.0f;
-        float ph = rnd();
-        float sc = 0.55f + rnd() * 0.9f;
-        inst[i * 5 + 0] = x;
-        inst[i * 5 + 1] = 0.01f; /* sobre el césped: evita z-fighting */
-        inst[i * 5 + 2] = z;
-        inst[i * 5 + 3] = ph;
-        inst[i * 5 + 4] = sc;
-    }
+    rellenarInst(inst, ctr[0], ctr[2]);
+    ctrUp[0] = ctr[0]; ctrUp[2] = ctr[2]; ctrDirty = false;
     glGenBuffers(1, &instVbo);
     glBindBuffer(GL_ARRAY_BUFFER, instVbo);
     glBufferData(GL_ARRAY_BUFFER, inst.size() * sizeof(GLfloat), inst.data(), GL_STATIC_DRAW);
@@ -198,6 +212,14 @@ int initImpl() {
 extern "C" {
 
 FTS_API int fts_grass_init(void) { return initImpl(); }
+
+FTS_API int fts_grass_version(void) { return 17; }
+
+FTS_API void fts_grass_set_center(float x, float y, float z) {
+    (void)y;
+    float dx = x - ctr[0], dz = z - ctr[2];
+    if (dx * dx + dz * dz > 1.0f) { ctr[0] = x; ctr[2] = z; ctrDirty = true; }
+}
 
 FTS_API void fts_grass_set_density(float d) {
     if (d < 0.f) d = 0.f;
@@ -241,7 +263,7 @@ FTS_API int fts_grass_render(const float *mvp, float time) {
             dms ? 1 : 0, cms[0] ? 1 : 0, cms[1] ? 1 : 0, cms[2] ? 1 : 0, cms[3] ? 1 : 0,
             vp[0], vp[1], vp[2], vp[3]);
         __android_log_print(ANDROID_LOG_INFO, "fts15",
-            "RENDER locs uMVP=%d uTime=%d uH=%d prog=%d", uMVP, uTime, uH, prog);
+            "RENDER locs uMVP=%d uTime=%d uH=%d uFlat=%d prog=%d", uMVP, uTime, uH, uFlat, prog);
         const float pts[4][3] = {{0,0,0},{0,1,0},{10.f,1.5f,60.f},{0,0.1f,20.f}};
         for (int i = 0; i < 4; i++) {
             float x = pts[i][0], y = pts[i][1], z = pts[i][2];
@@ -295,6 +317,13 @@ FTS_API int fts_grass_render(const float *mvp, float time) {
     glVertexAttribPointer(aPos, 2, GL_FLOAT, GL_FALSE, 8, (const void *)0);
 
     glBindBuffer(GL_ARRAY_BUFFER, instVbo);
+    if (ctrDirty) {
+        static std::vector<GLfloat> inst2;
+        inst2.resize(nMax * 5);
+        rellenarInst(inst2, ctr[0], ctr[2]);
+        glBufferSubData(GL_ARRAY_BUFFER, 0, inst2.size() * sizeof(GLfloat), inst2.data());
+        ctrUp[0] = ctr[0]; ctrUp[2] = ctr[2]; ctrDirty = false;
+    }
     glEnableVertexAttribArray(aIPos);
     glVertexAttribPointer(aIPos, 3, GL_FLOAT, GL_FALSE, 20, (const void *)0);
     pDivisor(aIPos, 1);
@@ -310,13 +339,9 @@ FTS_API int fts_grass_render(const float *mvp, float time) {
     /* v16: overlay de calibracion con MATRIZ IDENTIDAD — rectangulo verde
        centro-superior en coordenadas de clip. Si NO se ve, el estado del
        juego lo tapa; si SÍ se ve, el problema es la matriz/posicion. */
-    static const float ident[16] = {
-        1,0,0,0,
-        0,1,0,0,
-        0,0,1,0,
-        0,0,0,1};
-    glUniformMatrix4fv(uMVP, 1, GL_FALSE, ident);
+    glUniform1f(uFlat, 1.0f);
     pDrawInst(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr, n);
+    glUniform1f(uFlat, 0.0f);
 
     /* ---- restaurar ---- */
     pBindVA((GLuint)prevVao);
