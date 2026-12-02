@@ -17,6 +17,8 @@
   var clave = [];
   var mvpCand = null;
   var v4Count = 0;
+  var v4c1 = 0;
+  var bufCount = 0;
   var lastInsp = 0;
   var lastProg = -1;
 
@@ -80,7 +82,7 @@
   function out(s) {
     console.log("[fts15] " + s);
     nlog(s);
-    if (/^(DEVICE|GL_|MVP-|PROG|V4FV|hook |>>>|inspeccion)/.test(s) && clave.length < 120) clave.push(s);
+    if (/^(DEVICE|GL_|MVP-|PROG|LIVE|BUF|V4FV|hook |>>>|inspeccion)/.test(s) && clave.length < 140) clave.push(s);
     var en = nwrite(OUT1, s);
     var en2 = nwrite(OUT2, s);
     var okN = (en === null || en2 === null);
@@ -182,18 +184,18 @@
         var gauS = new NativeFunction(findExpRaw("glGetActiveUniform"), "void", ["int", "int", "int", "pointer", "pointer", "pointer", "pointer"]);
         var gglS = new NativeFunction(findExpRaw("glGetUniformLocation"), "int", ["int", "pointer"]);
         var gufS = new NativeFunction(findExpRaw("glGetUniformfv"), "void", ["int", "int", "pointer"]);
-        var vistosProg = {};
+        var progs = {};
         var nProgs = 0;
+        var lastLive = 0;
         Interceptor.attach(p3, {
           onEnter: function () {
             if (matrixCount === 0 && v4Count === 0) out("swap sin matrices todavia");
             try {
-              for (var id = 0; id < 64; id++) {
-                if (vistosProg[id]) continue;
+              /*1) descubrir programas nuevos (sin cap de16) */
+              for (var id = 0; id < 96 && nProgs < 48; id++) {
+                if (progs[id]) continue;
                 if (!gIsP(id)) continue;
-                vistosProg[id] = true;
-                nProgs++;
-                if (nProgs > 16) continue;
+                var mats = [];
                 var nbuf = Memory.alloc(4);
                 gpvS(id, 0x8b86, nbuf);
                 var n = nbuf.readU32();
@@ -203,13 +205,41 @@
                   if (typeB.readU32() !== 0x8b5c) continue;
                   var loc = gglS(id, nameB);
                   if (loc < 0) continue;
-                  var vals = Memory.alloc(64);
-                  gufS(id, loc, vals);
-                  var f = [], v = [];
-                  for (var k = 0; k < 16; k++) { var x = vals.add(k * 4).readFloat(); f.push(x); v.push(x.toFixed(4)); }
-                  var persp = Math.abs(f[11] + 1) < 0.001 && Math.abs(f[15] - 1) < 0.001 && Math.abs(f[0]) > 0.05 && Math.abs(f[0]) < 10;
-                  if (persp) mvpCand = { loc: loc, m: f };
-                  out((persp ? "MVP-PROG " : "PROG ") + "prog=" + id + " " + nameB.readCString() + " [" + v.join(",") + "]");
+                  mats.push({ loc: loc, name: nameB.readCString(), leido: false });
+                }
+                progs[id] = { mats: mats };
+                nProgs++;
+                if (mats.length) {
+                  var nom = [];
+                  for (var q = 0; q < mats.length; q++) nom.push(mats[q].name);
+                  out("PROG prog=" + id + " mats=" + nom.join(","));
+                }
+              }
+              /*2) re-leer valores cada2s: cuando el juego esté en el campo,
+                  g_matWorldViewProj deja de ser cero */
+              var ahora = Date.now();
+              if (ahora - lastLive > 2000) {
+                lastLive = ahora;
+                for (var pid in progs) {
+                  var P = progs[pid];
+                  for (var j = 0; j < P.mats.length; j++) {
+                    var M = P.mats[j];
+                    var vals = Memory.alloc(64);
+                    gufS(parseInt(pid, 10), M.loc, vals);
+                    var f = [], v = [], nz = false;
+                    for (var k = 0; k < 16; k++) {
+                      var x = vals.add(k * 4).readFloat();
+                      f.push(x); v.push(x.toFixed(4));
+                      if (Math.abs(x) > 1e-6) nz = true;
+                    }
+                    if (!nz) continue;
+                    var persp = Math.abs(f[11] + 1) < 0.001 && Math.abs(f[15] - 1) < 0.001 && Math.abs(f[0]) > 0.05 && Math.abs(f[0]) < 10;
+                    if (persp) mvpCand = { loc: M.loc, m: f };
+                    if (!M.leido || persp) {
+                      M.leido = true;
+                      out((persp ? "MVP-LIVE " : "LIVE ") + "prog=" + pid + " " + M.name + " [" + v.join(",") + "]");
+                    }
+                  }
                 }
               }
             } catch (e) { out("insp-err " + e); }
@@ -226,20 +256,54 @@
         hooked.v4 = true;
         Interceptor.attach(p4, {
           onEnter: function (a) {
-            if (v4Count >= 40) return;
             var cnt = a[1].toInt32();
-            if (cnt !== 4) return;
-            v4Count++;
             var loc = a[0].toInt32();
             var ptr = a[2];
-            var f = [], v = [];
-            for (var i = 0; i < 16; i++) { var x = ptr.add(i * 4).readFloat(); f.push(x); v.push(x.toFixed(4)); }
-            var persp = Math.abs(f[11] + 1) < 0.001 && Math.abs(f[15] - 1) < 0.001 && Math.abs(f[0]) > 0.05 && Math.abs(f[0]) < 10;
-            if (persp) { mvpCand = { loc: loc, m: f }; out("MVP-4FV loc=" + loc + " [" + v.join(",") + "]"); }
-            else if (v4Count <= 12) out("V4FV #" + v4Count + " loc=" + loc + " [" + v.join(",") + "]");
+            if (cnt === 4) {
+              if (v4Count >= 40) return;
+              v4Count++;
+              var f = [], v = [];
+              for (var i = 0; i < 16; i++) { var x = ptr.add(i * 4).readFloat(); f.push(x); v.push(x.toFixed(4)); }
+              var persp = Math.abs(f[11] + 1) < 0.001 && Math.abs(f[15] - 1) < 0.001 && Math.abs(f[0]) > 0.05 && Math.abs(f[0]) < 10;
+              if (persp) { mvpCand = { loc: loc, m: f }; out("MVP-4FV loc=" + loc + " [" + v.join(",") + "]"); }
+              else if (v4Count <= 12) out("V4FV #" + v4Count + " loc=" + loc + " [" + v.join(",") + "]");
+            } else if (cnt === 1) {
+              /* motor puede subir la matriz por columnas (4 llamadas de1 vec4) */
+              if (v4c1 >= 40) return;
+              v4c1++;
+              if (v4c1 <= 24) {
+                var w = [];
+                for (var k = 0; k < 4; k++) w.push(ptr.add(k * 4).readFloat().toFixed(4));
+                out("V4FV1 #" + v4c1 + " loc=" + loc + " [" + w.join(",") + "]");
+              }
+            }
           }
         });
         out("hook glUniform4fv OK");
+      }
+    }
+
+    /* buffers UBO/datos: si la MVP viaja en glBufferSubData/glBufferData */
+    if (!hooked.buf) {
+      var grabaBuf = function (tam, ptr, tag) {
+        if (bufCount >= 30 || tam < 64 || tam > 8192 || ptr.isNull()) return;
+        bufCount++;
+        var f = [], v = [];
+        for (var i = 0; i < 16; i++) { var x = ptr.add(i * 4).readFloat(); f.push(x); v.push(x.toFixed(4)); }
+        var persp = Math.abs(f[11] + 1) < 0.001 && Math.abs(f[15] - 1) < 0.001 && Math.abs(f[0]) > 0.05 && Math.abs(f[0]) < 10;
+        if (persp) { mvpCand = { loc: -1, m: f }; out("MVP-BUF " + tag + " [" + v.join(",") + "]"); }
+        else if (bufCount <= 8) out("BUF #" + bufCount + " " + tag + " size=" + tam + " [" + v.join(",") + "]");
+      };
+      var pBS = findExp("glBufferSubData");
+      var pBD = findExp("glBufferData");
+      if (pBS || pBD) hooked.buf = true;
+      if (pBS) {
+        Interceptor.attach(pBS, { onEnter: function (a) { grabaBuf(a[2].toInt32(), a[3], "sub"); } });
+        out("hook glBufferSubData OK");
+      }
+      if (pBD) {
+        Interceptor.attach(pBD, { onEnter: function (a) { grabaBuf(a[1].toInt32(), a[2], "data"); } });
+        out("hook glBufferData OK");
       }
     }
 
@@ -250,10 +314,14 @@
       toast("fts-inspect: hooks completos");
       clearInterval(timer);
       setTimeout(function () {
-        var cuerpo = "RESUMEN fts-grass\n" + clave.join("\n") +
-          (mvpCand ? "\nMVP-FINAL loc=" + mvpCand.loc + " [" + mvpCand.m.join(",") + "]" : "\nMVP-FINAL: ninguna");
-        var r = nwrite(OUT3, cuerpo, O_TRUNC);
-        toast(r === null ? "resumen OK en fts15_resumen.txt" : "resumen ERR " + r);
+        var nEsc = 0;
+        var iv = setInterval(function () {
+          var cuerpo = "RESUMEN fts-grass\n" + clave.join("\n") +
+            (mvpCand ? "\nMVP-FINAL loc=" + mvpCand.loc + " [" + mvpCand.m.join(",") + "]" : "\nMVP-FINAL: ninguna");
+          var r = nwrite(OUT3, cuerpo, O_TRUNC);
+          if (nEsc === 0) toast(r === null ? "resumen OK (se reescribe c/20s)" : "resumen ERR " + r);
+          if (++nEsc >= 30) clearInterval(iv);
+        }, 20000);
       }, 45000);
     }
   }
