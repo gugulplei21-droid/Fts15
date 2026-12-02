@@ -102,11 +102,12 @@ const char *FS =
     "precision mediump float;\n"
     "varying float vT;\n"
     "varying float vR;\n"
+    "uniform float uFlat;\n"
     "void main(){\n"
     "  vec3 base = vec3(0.055, 0.235, 0.048);\n"   // sombra (verde FTS15)
     "  vec3 tip  = vec3(0.165, 0.470, 0.130);\n"   // punta iluminada
     "  vec3 c = mix(base, tip, vT) * (0.82 + 0.34 * fract(vR * 7.31));\n"
-    "  gl_FragColor = vec4(c, 1.0);\n"
+    "  gl_FragColor = (uFlat > 0.5) ? vec4(0.0, 1.0, 0.35, 1.0) : vec4(c, 1.0);\n"
     "}\n";
 
 GLuint comp(GLenum type, const char *src) {

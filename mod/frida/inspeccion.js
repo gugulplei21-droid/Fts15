@@ -36,6 +36,9 @@
   var camLogged = false;
   var stHecha = false;
   var probeHecha = false;
+  var mvpSrc = "none";      /* quien escribio mvpBuf: upload | field */
+  var mvpSrcLog = "";
+  var camZeroLog = false;
 
   function toast(msg) {
     console.log("[fts15][toast] " + msg);
@@ -287,6 +290,7 @@
               if (!mvpBuf) mvpBuf = Memory.alloc(64);
               for (var k = 0; k < 16; k++) mvpBuf.add(k * 4).writeFloat(f[k]);
               if (!mvpOk) { mvpOk = true; out("MVP-GAME via upload loc=" + loc + " m11=" + f[11].toFixed(3)); }
+              mvpSrc = "upload";
               mvpCand = { loc: loc, m: f };
             }
             if (matrixCount >= 60) return;
@@ -389,11 +393,13 @@
                     for (var wm = 0; wm < 16; wm++) mvpBuf.add(wm * 4).writeFloat(rf[wm]);
                     mvpOk = true;
                     mvpEsteFrame = true;
+                    mvpSrc = "field";
                     break;
                   }
                 }
               }
-              /* CAM: centro del scatter = camara + adelanto12 m (g_matViewInv) */
+              /* CAM: centro del scatter = camara + adelanto12 m (g_matViewInv).
+                 Se salta programas donde el uniform esta en ceros (sin setear). */
               try {
                 if (setCenterFn) {
                   var foundCam = false;
@@ -406,7 +412,14 @@
                       var vb = Memory.alloc(64);
                       gufS(parseInt(cp, 10), CM.loc, vb);
                       var vx = vb.add(48).readFloat(), vy = vb.add(52).readFloat(), vz = vb.add(56).readFloat();
-                      var fx = -vb.add(32).readFloat(), fy = -vb.add(36).readFloat(), fz = -vb.add(40).readFloat();
+                      var r32 = vb.add(32).readFloat(), r36 = vb.add(36).readFloat(), r40 = vb.add(40).readFloat();
+                      /* uniform sin setear = todo cero -> probar otro programa */
+                      if (Math.abs(vx) + Math.abs(vy) + Math.abs(vz) < 1e-6 &&
+                          Math.abs(r32) + Math.abs(r36) + Math.abs(r40) < 1e-6) {
+                        if (!camZeroLog) { camZeroLog = true; out("CAM prog=" + cp + " viewInv en CEROS, busco otro"); }
+                        continue;
+                      }
+                      var fx = -r32, fy = -r36, fz = -r40;
                       var fl = Math.sqrt(fx * fx + fy * fy + fz * fz) || 1;
                       var cx2 = vx + (fx / fl) * 12, cz2 = vz + (fz / fl) * 12;
                       if (Math.abs(cx2 - camLast[0]) > 1 || Math.abs(cz2 - camLast[2]) > 1) {
@@ -414,7 +427,7 @@
                         setCenterFn(cx2, 0, cz2);
                         if (!camLogged) {
                           camLogged = true;
-                          out("CAM pos=(" + vx.toFixed(1) + "," + vy.toFixed(1) + "," + vz.toFixed(1) +
+                          out("CAM prog=" + cp + " pos=(" + vx.toFixed(1) + "," + vy.toFixed(1) + "," + vz.toFixed(1) +
                               ") fwd=(" + (fx / fl).toFixed(2) + "," + (fy / fl).toFixed(2) + "," + (fz / fl).toFixed(2) +
                               ") ctr=(" + cx2.toFixed(1) + ",0," + cz2.toFixed(1) + ")");
                         }
@@ -423,6 +436,7 @@
                       break;
                     }
                   }
+                  if (!foundCam && !camZeroLog) { camZeroLog = true; out("CAM: sin g_matViewInv_VSC util (todos ceros)"); }
                 }
               } catch (e) { out("CAM-err " + e); }
               if (mvpOk) {
@@ -456,6 +470,10 @@
                   }
                 }
                 if (renderFn) {
+                  if (mvpSrc !== mvpSrcLog) {
+                    mvpSrcLog = mvpSrc;
+                    out("MVP-SRC " + mvpSrc + " m11=" + mvpBuf.add(44).readFloat().toFixed(3));
+                  }
                   if (!stHecha) {
                     stHecha = true;
                     try {
@@ -482,6 +500,9 @@
                     try {
                       var mm16 = [];
                       for (var qi = 0; qi < 16; qi++) mm16.push(mvpBuf.add(qi * 4).readFloat());
+                      var ms = [];
+                      for (var qj = 0; qj < 16; qj++) ms.push(mm16[qj].toFixed(3));
+                      out("MVP-MAT src=" + mvpSrc + " [" + ms.join(",") + "]");
                       var ptsJ = [[0,0,0],[0,0,-30],[0,0,30],[10,1.5,60]];
                       for (var pi = 0; pi < ptsJ.length; pi++) {
                         var X = ptsJ[pi][0], Y = ptsJ[pi][1], Z = ptsJ[pi][2];
