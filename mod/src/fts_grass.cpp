@@ -212,7 +212,7 @@ FTS_API void fts_grass_shutdown(void) {
     ready = false;
 }
 
-FTS_API int fts_grass_render(const float *mvp, float time) {
+FTS_API FTS_API int fts_grass_render(const float *mvp, float time) {
     if (!mvp) return -2;
     if (!ready) {
         int ir = initImpl();

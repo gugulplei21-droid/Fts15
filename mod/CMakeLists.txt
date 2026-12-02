@@ -10,7 +10,7 @@ add_library(ftsgrass SHARED
 )
 
 target_include_directories(ftsgrass PRIVATE src)
-target_compile_options(ftsgrass PRIVATE -fvisibility=hidden -O2 -fno-exceptions)
+target_compile_options(ftsgrass PRIVATE -O2 -fno-exceptions)  # sin -visibility=hidden: todos los symbols exportados
 
 find_library(LOG_LIB log)
 find_library(GLESV2_LIB GLESv2)
